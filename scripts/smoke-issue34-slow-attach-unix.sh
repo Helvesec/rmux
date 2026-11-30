@@ -171,7 +171,7 @@ import time
 
 done_file = pathlib.Path(sys.argv[1])
 frames = int(sys.argv[2])
-marker = sys.argv[3]
+marker = {marker!r}
 
 for frame in range(frames):
     sys.stdout.write("\\x1b[H")
@@ -183,10 +183,14 @@ for frame in range(frames):
             "\\x1b[0m\\r\\n"
         )
 sys.stdout.write("\\x1b[H")
+finished_at = time.perf_counter()
 sys.stdout.write(marker + "\\r\\n")
 sys.stdout.write("final frame visible after finite noisy output\\r\\n")
 sys.stdout.flush()
-done_file.write_text(str(time.monotonic()), encoding="utf-8")
+# The consumer treats existence as readiness; publish only the closed file.
+done_tmp = done_file.with_name(done_file.name + ".tmp")
+done_tmp.write_text(str(finished_at), encoding="utf-8")
+done_tmp.replace(done_file)
 time.sleep(0.5)
 """.strip(),
     encoding="utf-8",
@@ -288,21 +292,27 @@ try:
             shlex.quote(str(heavy_script)),
             shlex.quote(str(done_file)),
             str(frames),
-            shlex.quote(marker),
         ]
     )
     run([rmux, "send-keys", "-t", f"{session}:0.0", command, "Enter"])
 
+    producer_deadline = time.perf_counter() + 60.0
     while not done_file.exists():
+        if time.perf_counter() >= producer_deadline:
+            raise SystemExit("timed out waiting for producer completion")
         elapsed, _ = time_cmd("load-list", [rmux, "list-panes", "-t", session])
         observed_ipc.append(elapsed)
         time.sleep(0.1)
 
-    done_at = time.perf_counter()
+    # Producer records the boundary immediately before emitting the final marker.
+    # Polling the done file would date completion too late for a fast reader.
+    done_at = float(done_file.read_text(encoding="utf-8"))
     wait_until("final marker in capture-pane", capture_has_marker, 2.0)
     attach_marker_timeout = max(15.0, (max_attach_delay_ms / 1000.0) + 1.0)
     wait_until("final marker in slow attach output", lambda: attach.marker_seen_at, attach_marker_timeout)
 
+    if attach.marker_seen_at < done_at:
+        raise SystemExit("slow attach marker preceded producer completion")
     attach_delay_ms = int((attach.marker_seen_at - done_at) * 1000)
     if attach_delay_ms > max_attach_delay_ms:
         raise SystemExit(

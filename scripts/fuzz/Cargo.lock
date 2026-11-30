@@ -831,6 +831,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "portable-atomic"
+version = "1.15.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "05c8b63e8d9609db387f0324918f81d68fe27748f084ef092fb35954d0539a85"
+
+[[package]]
 name = "prettyplease"
 version = "0.2.37"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -948,13 +954,29 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "dc897dd8d9e8bd1ed8cdad82b5966c3e0ecae09fb1907d58efaa013543185d0a"
 
 [[package]]
-name = "rmux-core"
-version = "0.10.0"
+name = "rmux-bootstrap"
+version = "0.11.0"
 dependencies = [
+ "libc",
+ "rmux-ipc",
+ "rmux-os",
+ "rmux-proto",
+ "rustix",
+ "tokio",
+ "windows-sys",
+]
+
+[[package]]
+name = "rmux-core"
+version = "0.11.0"
+dependencies = [
+ "base64",
  "chrono",
  "compact_str",
+ "portable-atomic",
  "regex",
  "rmux-proto",
+ "rmux-types",
  "unicode-width",
 ]
 
@@ -969,7 +991,7 @@ dependencies = [
 
 [[package]]
 name = "rmux-ipc"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "getrandom 0.3.4",
  "libc",
@@ -983,7 +1005,7 @@ dependencies = [
 
 [[package]]
 name = "rmux-os"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "libc",
  "rmux-types",
@@ -993,18 +1015,19 @@ dependencies = [
 
 [[package]]
 name = "rmux-proto"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "bincode",
  "rmux-types",
  "serde",
  "serde_json",
+ "sha2",
  "thiserror",
 ]
 
 [[package]]
 name = "rmux-pty"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "getrandom 0.3.4",
  "libc",
@@ -1017,7 +1040,7 @@ dependencies = [
 
 [[package]]
 name = "rmux-server"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "async-recursion",
  "base64",
@@ -1027,7 +1050,9 @@ dependencies = [
  "glob",
  "hkdf",
  "httparse",
+ "portable-atomic",
  "regex",
+ "rmux-bootstrap",
  "rmux-core",
  "rmux-ipc",
  "rmux-os",
@@ -1048,14 +1073,14 @@ dependencies = [
 
 [[package]]
 name = "rmux-types"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "rmux-web-crypto"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "chacha20poly1305",
  "hkdf",

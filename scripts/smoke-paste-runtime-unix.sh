@@ -158,7 +158,9 @@ try:
     if not pump_until(session.encode(), 8):
         sys.exit(2)
     os.write(fd, payload)
-    os.write(fd, b"\x04\x04")
+    # The payload ends in a newline: one EOF finishes cat. A second
+    # EOF reaches the interactive shell and can destroy the pane before capture.
+    os.write(fd, b"\x04")
     if not pump_until(b"RMUX_P4C_CAT_DONE", 8):
         sys.exit(3)
     os.write(fd, b"\x02d")
