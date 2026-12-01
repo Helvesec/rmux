@@ -93,14 +93,14 @@ async fn swap_window_preserves_unrelated_and_grouped_peer_silence_deadlines() {
     insert_window(&handler, &alpha, 1).await;
     insert_window(&handler, &alpha, 2).await;
     create_grouped_session(&handler, beta.as_str(), &alpha).await;
+    handler.wait_for_initial_panes_for_test().await;
     enable_global_monitor_silence(&handler).await;
 
     let unrelated = WindowTarget::with_window(alpha.clone(), 0);
     let beta_one = WindowTarget::with_window(beta.clone(), 1);
     let beta_two = WindowTarget::with_window(beta.clone(), 2);
-    let unrelated_before = handler
-        .silence_timer_snapshot_for_test(&unrelated)
-        .expect("unrelated timer is armed");
+    let unrelated_before =
+        super::silence_fanout::settled_timer_snapshot(&handler, &unrelated).await;
     let one_before = handler
         .silence_timer_snapshot_for_test(&beta_one)
         .expect("first grouped timer is armed");
@@ -215,18 +215,18 @@ async fn swap_window_across_sessions_preserves_silence_deadlines_and_identities(
     create_session(&handler, alpha.as_str()).await;
     create_session(&handler, beta.as_str()).await;
     insert_window(&handler, &alpha, 1).await;
+    handler.wait_for_initial_panes_for_test().await;
     enable_global_monitor_silence(&handler).await;
 
     let unrelated = WindowTarget::with_window(alpha.clone(), 0);
     let source = WindowTarget::with_window(alpha.clone(), 1);
     let target = WindowTarget::with_window(beta.clone(), 0);
+    let unrelated_before =
+        super::silence_fanout::settled_timer_snapshot(&handler, &unrelated).await;
     let base_deadline = tokio::time::Instant::now() + Duration::from_secs(120);
     handler.replace_silence_timer_deadline_for_test(&source, base_deadline);
     handler
         .replace_silence_timer_deadline_for_test(&target, base_deadline + Duration::from_secs(13));
-    let unrelated_before = handler
-        .silence_timer_snapshot_for_test(&unrelated)
-        .expect("unrelated timer is armed");
     let source_before = handler
         .silence_timer_snapshot_for_test(&source)
         .expect("cross-session source timer is armed");

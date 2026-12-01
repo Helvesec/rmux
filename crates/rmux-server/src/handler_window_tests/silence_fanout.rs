@@ -20,7 +20,7 @@ fn timer_snapshot(handler: &RequestHandler, target: &WindowTarget) -> (u64, toki
         .expect("silence timer is armed")
 }
 
-async fn settled_timer_snapshot(
+pub(super) async fn settled_timer_snapshot(
     handler: &RequestHandler,
     target: &WindowTarget,
 ) -> (u64, tokio::time::Instant) {
