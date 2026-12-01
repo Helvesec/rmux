@@ -37,7 +37,7 @@
   <a href="#verification"><img src="https://img.shields.io/badge/unsafe-restricted-success.svg" alt="Unsafe policy"></a>
   <a href="https://github.com/Helvesec/rmux/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/Helvesec/rmux/ci.yml?branch=main&amp;event=push&amp;label=CI" alt="CI"></a>
   <a href="https://www.bestpractices.dev/projects/13290"><img src="https://www.bestpractices.dev/projects/13290/badge" alt="OpenSSF Best Practices"></a>
-  <a href="#installation"><img src="https://img.shields.io/badge/rmux-0.11.0%20candidate-informational.svg" alt="rmux 0.11.0 candidate"></a>
+  <a href="https://github.com/Helvesec/rmux/releases/tag/v0.11.0"><img src="https://img.shields.io/badge/rmux-0.11.0-informational.svg" alt="rmux 0.11.0"></a>
 </p>
 
 </div>
@@ -45,7 +45,7 @@
 <br clear="all">
 
 > [!NOTE]
-> This branch targets the RMUX 0.11.0 candidate. Publication and final artifact qualification are pending. Web Share is experimental; qualification beyond loopback is pending. [Learn more in the docs.](docs/web-share.md)
+> RMUX 0.11.0 is published. Upgrading from 0.10 requires restarting the daemon: wire 8 and wire 9 are incompatible, and stopping the old daemon ends its open sessions. Save your work first and follow the [migration guide](https://github.com/Helvesec/rmux/blob/d9f8563c07478319ed595c56cbe4cbeba1d483a7/docs/migration/0.10-to-0.11.md). Web Share remains experimental; qualification beyond loopback is pending.
 >
 > Historical Python/TypeScript packages target RMUX 0.6: [librmux 0.6.1](https://pypi.org/project/librmux/0.6.1/) and [@rmux/sdk 0.6.5](https://www.npmjs.com/package/@rmux/sdk/v/0.6.5). They are excluded from RMUX 0.11 distributions and SDK support; see [SDK scope](docs/scripting-sdk.md#additional-language-sdk-scope).
 >
@@ -133,24 +133,26 @@ Use `rmux -V` for the installed version.
 
 ## 📦 Installation
 
-The 0.11.0 release URL and downloads are **pending**; no 0.11 package is advertised as already published.
+Download [RMUX v0.11.0](https://github.com/Helvesec/rmux/releases/tag/v0.11.0) or use a channel below. Save your work before restarting an older daemon; the upgrade does not preserve live sessions.
 
-| Planned served channel | Installation after publication |
+| Available 0.11.0 channel | Installation |
 | :--- | :--- |
-| tar / ZIP archives with `install.sh` / `install.ps1` | Versioned 0.11 release downloads: pending |
-| deb / rpm (APT / DNF) | Versioned setup guides: pending; immutable installer sources below |
-| Homebrew tap | `brew install Helvesec/rmux/rmux` after tap publication |
-| crates.io | `cargo install rmux --version 0.11.0 --locked` after crate publication |
+| tar / ZIP archives with `install.sh` / `install.ps1` | [Release downloads](https://github.com/Helvesec/rmux/releases/tag/v0.11.0) |
+| Quick installer, Linux / macOS | `curl -fsSL https://rmux.io/install.sh \| sh` |
+| Quick installer, Windows | `irm https://rmux.io/install.ps1 \| iex` |
+| deb / rpm (APT / DNF) | [Signed repository setup](https://rmux.io/docs/get-started/) |
+| Homebrew tap | `brew install Helvesec/rmux/rmux` |
+| Scoop | `scoop bucket add rmux https://github.com/Helvesec/scoop-rmux && scoop install rmux` |
+| crates.io | `cargo install rmux --version 0.11.0 --locked` |
 
 | Submitted channel | 0.11 status |
 | :--- | :--- |
-| WinGet | submission pending; external review, availability not guaranteed |
-| Chocolatey | submission pending; external review, availability not guaranteed |
-| homebrew-core | submission pending; external review, availability not guaranteed |
-| Scoop | submission pending; availability not guaranteed |
+| WinGet | 0.10.0 live; [0.11.0 submitted](https://github.com/microsoft/winget-pkgs/pull/494018), awaiting review |
+| Chocolatey | 0.10.0 live; [0.11.0 submitted](https://community.chocolatey.org/packages/rmux/0.11.0), awaiting review |
+| homebrew-core | 0.10.0 live; [0.11.0 PR](https://github.com/Homebrew/homebrew-core/pull/329023) requires maintainer review; use the tap above |
 
 Use a verified release archive if a submitted channel has no matching package.
-These are release plans; final publication receipts establish which channels are served.
+Store approval is separate from submission; check the linked update before relying on a pending channel.
 
 On Windows, extract the complete `.zip` and add the extracted package root to
 `PATH`. Keep `rmux.exe`, `rmux-daemon.exe`, and `libexec/rmux/rmux.exe`
@@ -369,12 +371,11 @@ They are excluded from new RMUX 1.0 distributions, bundled implementations and
 positive SDK support, artifact, build and package manifests. Their qualification
 is the explicit [Post-1.0 Python/TypeScript SDK qualification](docs/ROADMAP.md#post-10-pythontypescript-sdk-qualification) milestone, after RMUX 1.0.
 
-For a 0.11.0 daemon (wire 9), run this command in your Rust project.
-Replace `/path/to/rmux` with the checkout used to build the daemon.
-The released 0.10.0 SDK uses wire 8.
+For a 0.11.0 daemon (wire 9), add the matching published Rust SDK.
+The 0.10.0 SDK uses wire 8 and cannot connect to that daemon.
 
 ```sh
-cargo add --path "/path/to/rmux/crates/rmux-sdk"
+cargo add rmux-sdk@0.11.0
 ```
 
 Historical examples only: `librmux 0.6.1` targets RMUX 0.6.1; `@rmux/sdk 0.6.5`
@@ -395,22 +396,21 @@ npm install @rmux/sdk@0.6.5
 
 ## 📚 Documentation
 
-Versioned hosted guides for 0.11 are **pending**. A published guide must name its
-immutable source ref and carry that SHA in its URL. The 0.11.0 installer and
-configuration sources are the linked files of this release; the refs below are
-the earlier public snapshots of the same paths:
+Installation and migration guidance is available on [rmux.io/docs](https://rmux.io/docs/).
+The immutable 0.11.0 sources below identify the published implementation:
 
-- [Unix installation source](scripts/install-unix-archive.sh): `1f4571e74f36be0c033c6294d1616c7d3a6fbda1:scripts/install-unix-archive.sh`
-- [Windows installation source](scripts/install-windows.ps1): `1f4571e74f36be0c033c6294d1616c7d3a6fbda1:scripts/install-windows.ps1`
-- [Configuration source](docs/human-friendly-config.md): `1f4571e74f36be0c033c6294d1616c7d3a6fbda1:docs/human-friendly-config.md`
+- [Installation guides](https://rmux.io/docs/get-started/)
+- [Rust SDK 0.11.0 reference](https://docs.rs/rmux-sdk/0.11.0/rmux_sdk/)
+- [Migration from 0.10](https://github.com/Helvesec/rmux/blob/d9f8563c07478319ed595c56cbe4cbeba1d483a7/docs/migration/0.10-to-0.11.md)
+- [Unix installation source](https://github.com/Helvesec/rmux/blob/d9f8563c07478319ed595c56cbe4cbeba1d483a7/scripts/install-unix-archive.sh)
+- [Windows installation source](https://github.com/Helvesec/rmux/blob/d9f8563c07478319ed595c56cbe4cbeba1d483a7/scripts/install-windows.ps1)
+- [Configuration source](https://github.com/Helvesec/rmux/blob/d9f8563c07478319ed595c56cbe4cbeba1d483a7/docs/human-friendly-config.md)
 - [Repository CLI reference](docs/man/rmux.1); use `rmux <command> --help` for the installed binary.
 - [Repository SDK overview](docs/scripting-sdk.md)
 - [Repository Web Share overview](docs/web-share.md), experimental; qualification beyond loopback pending.
 
-The exact refs above identify local guide input snapshots. Their public source
-URLs are pending; the relative links open the current checkout for inspection.
-Hosted installation, CLI, API, examples and security guides stay pending until
-their source/ref and versioned URL are bound to the published candidate.
+The repository links above retain the source identity of the published release;
+hosted guides may receive later documentation corrections.
 
 ## 🏗️ Architecture
 

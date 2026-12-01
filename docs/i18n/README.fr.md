@@ -34,14 +34,14 @@
   <a href="#verification"><img src="https://img.shields.io/badge/unsafe-restricted-success.svg" alt="Unsafe policy"></a>
   <a href="https://github.com/Helvesec/rmux/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/Helvesec/rmux/ci.yml?branch=main&amp;event=push&amp;label=CI" alt="CI"></a>
   <a href="https://www.bestpractices.dev/projects/13290"><img src="https://www.bestpractices.dev/projects/13290/badge" alt="OpenSSF Best Practices"></a>
-  <a href="https://github.com/Helvesec/rmux/releases/tag/v0.10.0"><img src="https://img.shields.io/badge/rmux-0.10.0-informational.svg" alt="rmux 0.10.0"></a>
+  <a href="https://github.com/Helvesec/rmux/releases/tag/v0.11.0"><img src="https://img.shields.io/badge/rmux-0.11.0-informational.svg" alt="rmux 0.11.0"></a>
 </p>
 
 </div>
 
 
 > [!NOTE]
-> RMUX dispose maintenant d'une fonctionnalité de multiplexage web E2E. [En savoir plus dans la documentation.](../web-share.md)
+> RMUX 0.11.0 est publiée. Le passage du protocole 8 au protocole 9 impose de redémarrer l'ancien daemon et termine ses sessions ouvertes. Sauvegardez votre travail avant de suivre le [guide de migration](https://github.com/Helvesec/rmux/blob/d9f8563c07478319ed595c56cbe4cbeba1d483a7/docs/migration/0.10-to-0.11.md). Web Share reste expérimental ; son usage au-delà de la boucle locale n'est pas qualifié.
 >
 > Les SDK Python/TypeScript historiques ciblent RMUX 0.6 : [librmux 0.6.1](https://pypi.org/project/librmux/0.6.1/) et [@rmux/sdk 0.6.5](https://www.npmjs.com/package/@rmux/sdk/v/0.6.5). Ils sont exclus des distributions et du support SDK de RMUX 1.0.
 >
@@ -114,18 +114,22 @@ Quelques exemples courts de ce que RMUX permet de faire.
 
 ## 📦 Installation
 
+La 0.11.0 est disponible dans les archives, les dépôts APT/RPM, le tap Homebrew, Scoop et Cargo. Homebrew Core, WinGet et Chocolatey proposent encore la 0.10.0 : leurs mises à jour 0.11.0 ne sont pas encore approuvées.
+
 | Plateforme / gestionnaire | Commande |
 | :--- | :--- |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="../install/apple.svg"><img src="../install/apple-light.svg" width="28" alt="macOS"></picture> / Homebrew | `brew install rmux` |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="../install/apple.svg"><img src="../install/apple-light.svg" width="28" alt="macOS"></picture> / Homebrew tap | `brew install Helvesec/rmux/rmux` |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/windows.svg"><img src="../install/windows-light.svg" width="28" alt="Windows"></picture> / WinGet | `winget install rmux` |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/windows.svg"><img src="../install/windows-light.svg" width="28" alt="Windows"></picture> / Scoop | `scoop bucket add rmux https://github.com/Helvesec/scoop-rmux && scoop install rmux` |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/windows.svg"><img src="../install/windows-light.svg" width="28" alt="Windows"></picture> / Chocolatey | `choco install rmux` |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/linux.svg"><img src="../install/linux-light.svg" width="28" alt="Linux"></picture> / APT | Voir le [guide APT](https://rmux.io/docs/get-started/) |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/linux.svg"><img src="../install/linux-light.svg" width="28" alt="Linux"></picture> / DNF | Voir le [guide DNF](https://rmux.io/docs/get-started/) |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/linux.svg"><img src="../install/linux-light.svg" width="28" alt="Linux"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../install/apple.svg"><img src="../install/apple-light.svg" width="28" alt="macOS"></picture> / Nix | `nix profile install github:Helvesec/rmux` |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="../install/rust.svg"><img src="../install/rust-light.svg" width="28" alt="Rust"></picture> / Cargo | `cargo install rmux --locked` |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="../install/rust.svg"><img src="../install/rust-light.svg" width="28" alt="Rust"></picture> / Cargo | `cargo install rmux --version 0.11.0 --locked` |
 
-Les téléchargements directs (`.tar.gz`, `.deb`, `.rpm`, `.zip`) sont disponibles dans la [GitHub Release v0.10.0](https://github.com/Helvesec/rmux/releases/tag/v0.10.0).
+Les téléchargements directs (`.tar.gz`, `.deb`, `.rpm`, `.zip`) sont disponibles dans la [GitHub Release v0.11.0](https://github.com/Helvesec/rmux/releases/tag/v0.11.0). Les installateurs [Unix](https://rmux.io/install.sh) et [Windows](https://rmux.io/install.ps1) livrent également cette version.
+
+Suivi des mises à jour : [WinGet](https://github.com/microsoft/winget-pkgs/pull/494018), [Chocolatey](https://community.chocolatey.org/packages/rmux/0.11.0), [Homebrew Core](https://github.com/Homebrew/homebrew-core/pull/329023). Core nécessite une revue du mainteneur ; utilisez le tap ci-dessus en attendant.
 
 Les gestionnaires de paquets peuvent avoir du retard pendant la revue des registres ; utilisez le téléchargement versionné de la GitHub Release tant qu'un gestionnaire n'est pas à jour.
 
@@ -245,13 +249,11 @@ entrées positives de support SDK, d’artefacts, de build et de packaging.
 Le jalon [Post-1.0 Python/TypeScript SDK qualification](../ROADMAP.md#post-10-pythontypescript-sdk-qualification)
 a lieu après RMUX 1.0 ; voir le [périmètre SDK](../scripting-sdk.md#additional-language-sdk-scope).
 
-Avec le daemon 0.10.0 publié (protocole 8), utilisez le SDK 0.10.0.
-Pour un daemon 0.11.0 (protocole 9), exécutez cette commande dans votre projet
-Rust en remplaçant `/path/to/rmux` par le chemin des sources utilisées pour
-compiler le daemon.
+Avec le daemon 0.11.0 (protocole 9), utilisez le SDK Rust publié correspondant.
+Le SDK 0.10.0 utilise le protocole 8 et ne peut pas s'y connecter.
 
 ```sh
-cargo add --path "/path/to/rmux/crates/rmux-sdk"
+cargo add rmux-sdk@0.11.0
 ```
 
 Exemples historiques uniquement : `librmux 0.6.1` cible RMUX 0.6.1 ;
@@ -278,6 +280,7 @@ Elle inclut :
 - [Référence CLI](https://rmux.io/docs/cli/)
 - [Exemples](https://rmux.io/docs/examples/)
 - [Référence API](https://rmux.io/docs/api/)
+- [Référence Rust SDK 0.11.0](https://docs.rs/rmux-sdk/0.11.0/rmux_sdk/)
 - [Vue d'ensemble SDK du dépôt](../scripting-sdk.md)
 - [Web Share](https://rmux.io/docs/web-share/)
 

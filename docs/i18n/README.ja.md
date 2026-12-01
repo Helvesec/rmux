@@ -34,14 +34,14 @@
   <a href="#verification"><img src="https://img.shields.io/badge/unsafe-restricted-success.svg" alt="Unsafe policy"></a>
   <a href="https://github.com/Helvesec/rmux/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/Helvesec/rmux/ci.yml?branch=main&amp;event=push&amp;label=CI" alt="CI"></a>
   <a href="https://www.bestpractices.dev/projects/13290"><img src="https://www.bestpractices.dev/projects/13290/badge" alt="OpenSSF Best Practices"></a>
-  <a href="https://github.com/Helvesec/rmux/releases/tag/v0.10.0"><img src="https://img.shields.io/badge/rmux-0.10.0-informational.svg" alt="rmux 0.10.0"></a>
+  <a href="https://github.com/Helvesec/rmux/releases/tag/v0.11.0"><img src="https://img.shields.io/badge/rmux-0.11.0-informational.svg" alt="rmux 0.11.0"></a>
 </p>
 
 </div>
 
 
 > [!NOTE]
-> RMUX には E2E Web 多重化機能があります。[詳しくはドキュメントを参照してください。](../web-share.md)
+> RMUX 0.11.0 を公開しました。プロトコル 8 から 9 への更新には旧 daemon の再起動が必要です。停止すると開いているセッションは終了します。作業を保存してから[移行ガイド](https://github.com/Helvesec/rmux/blob/d9f8563c07478319ed595c56cbe4cbeba1d483a7/docs/migration/0.10-to-0.11.md)に従ってください。Web Share は引き続き実験的機能であり、ループバック以外の利用は未検証です。
 >
 > 過去に公開された Python/TypeScript SDK は RMUX 0.6 向けです：[librmux 0.6.1](https://pypi.org/project/librmux/0.6.1/)、[@rmux/sdk 0.6.5](https://www.npmjs.com/package/@rmux/sdk/v/0.6.5)。RMUX 1.0 の配布と SDK サポートの対象外です。
 >
@@ -114,18 +114,22 @@ RMUX を何に使えるかを示す短い例です。
 
 ## 📦 インストール
 
+0.11.0 はリリースアーカイブ、APT/RPM、Homebrew tap、Scoop、Cargo から利用できます。Homebrew Core、WinGet、Chocolatey は現在 0.10.0 を提供しており、0.11.0 はまだ承認されていません。
+
 | プラットフォーム / マネージャー | コマンド |
 | :--- | :--- |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="../install/apple.svg"><img src="../install/apple-light.svg" width="28" alt="macOS"></picture> / Homebrew | `brew install rmux` |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="../install/apple.svg"><img src="../install/apple-light.svg" width="28" alt="macOS"></picture> / Homebrew tap | `brew install Helvesec/rmux/rmux` |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/windows.svg"><img src="../install/windows-light.svg" width="28" alt="Windows"></picture> / WinGet | `winget install rmux` |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/windows.svg"><img src="../install/windows-light.svg" width="28" alt="Windows"></picture> / Scoop | `scoop bucket add rmux https://github.com/Helvesec/scoop-rmux && scoop install rmux` |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/windows.svg"><img src="../install/windows-light.svg" width="28" alt="Windows"></picture> / Chocolatey | `choco install rmux` |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/linux.svg"><img src="../install/linux-light.svg" width="28" alt="Linux"></picture> / APT | [APT セットアップガイド](https://rmux.io/docs/get-started/)を参照 |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/linux.svg"><img src="../install/linux-light.svg" width="28" alt="Linux"></picture> / DNF | [DNF セットアップガイド](https://rmux.io/docs/get-started/)を参照 |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/linux.svg"><img src="../install/linux-light.svg" width="28" alt="Linux"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../install/apple.svg"><img src="../install/apple-light.svg" width="28" alt="macOS"></picture> / Nix | `nix profile install github:Helvesec/rmux` |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="../install/rust.svg"><img src="../install/rust-light.svg" width="28" alt="Rust"></picture> / Cargo | `cargo install rmux --locked` |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="../install/rust.svg"><img src="../install/rust-light.svg" width="28" alt="Rust"></picture> / Cargo | `cargo install rmux --version 0.11.0 --locked` |
 
-直接ダウンロード（`.tar.gz`、`.deb`、`.rpm`、`.zip`）は [v0.10.0 GitHub Release](https://github.com/Helvesec/rmux/releases/tag/v0.10.0) から利用できます。
+直接ダウンロード（`.tar.gz`、`.deb`、`.rpm`、`.zip`）は [v0.11.0 GitHub Release](https://github.com/Helvesec/rmux/releases/tag/v0.11.0) から利用できます。[Unix](https://rmux.io/install.sh) と [Windows](https://rmux.io/install.ps1) のインストーラも同じバージョンを提供します。
+
+更新状況：[WinGet](https://github.com/microsoft/winget-pkgs/pull/494018)、[Chocolatey](https://community.chocolatey.org/packages/rmux/0.11.0)、[Homebrew Core](https://github.com/Homebrew/homebrew-core/pull/329023)。Core はメンテナーのレビュー待ちのため、上記の tap を使用してください。
 
 パッケージマネージャはレジストリ審査中に遅れることがあります。更新が反映されるまでは、バージョンが固定された GitHub Release のダウンロードを使用してください。
 
@@ -244,12 +248,11 @@ Rust SDK はローカル daemon の型付き IPC を利用します。過去の 
 [Post-1.0 Python/TypeScript SDK qualification](../ROADMAP.md#post-10-pythontypescript-sdk-qualification)
 は RMUX 1.0 後の明示的なマイルストーンです。[SDK の範囲](../scripting-sdk.md#additional-language-sdk-scope)を参照してください。
 
-リリース済みの 0.10.0 daemon（プロトコル 8）には 0.10.0 の SDK を使用します。
-0.11.0 daemon（プロトコル 9）を使う場合は、`/path/to/rmux` を daemon のビルドに使った
-ソースのパスに置き換えて、Rust プロジェクト内で次のコマンドを実行してください。
+0.11.0 daemon（プロトコル 9）には、対応する公開済みの Rust SDK を使用します。
+0.10.0 SDK はプロトコル 8 を使用するため、この daemon には接続できません。
 
 ```sh
-cargo add --path "/path/to/rmux/crates/rmux-sdk"
+cargo add rmux-sdk@0.11.0
 ```
 
 以下は過去のバージョン向けの例です。`librmux 0.6.1` は RMUX 0.6.1、
@@ -276,6 +279,7 @@ RMUX の完全なドキュメントは [rmux.io/docs](https://rmux.io/docs/) で
 - [CLI リファレンス](https://rmux.io/docs/cli/)
 - [例](https://rmux.io/docs/examples/)
 - [API reference](https://rmux.io/docs/api/)
+- [Rust SDK 0.11.0 リファレンス](https://docs.rs/rmux-sdk/0.11.0/rmux_sdk/)
 - [リポジトリ SDK 概要](../scripting-sdk.md)
 - [Web Share](https://rmux.io/docs/web-share/)
 

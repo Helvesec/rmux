@@ -51,12 +51,20 @@ class ReleaseMigrationDocs(unittest.TestCase):
                 self.assertIsNotNone(match)
                 self.assertEqual(match.group(1), expected)
 
-    def test_sdk_install_commands_use_the_checkout_in_every_readme(self):
+    def test_readmes_link_the_published_release_and_matching_sdk(self):
         for path in [ROOT / "README.md", *sorted((ROOT / "docs/i18n").glob("README.*.md"))]:
             with self.subTest(document=path.relative_to(ROOT)):
-                commands = re.findall(r"^cargo add [^\n]*rmux-sdk[^\n]*$", path.read_text(encoding="utf-8"), re.M)
+                text = path.read_text(encoding="utf-8")
+                commands = re.findall(r"^cargo add [^\n]*rmux-sdk[^\n]*$", text, re.M)
                 self.assertEqual([shlex.split(line) for line in commands],
-                                 [["cargo", "add", "--path", "/path/to/rmux/crates/rmux-sdk"]])
+                                 [["cargo", "add", "rmux-sdk@0.11.0"]])
+                self.assertIn("releases/tag/v0.11.0", text)
+                self.assertIn("rmux-0.11.0-informational.svg", text)
+                self.assertNotIn("rmux-0.10.0-informational.svg", text)
+                self.assertIn("brew install Helvesec/rmux/rmux", text)
+                self.assertIn("docs/migration/0.10-to-0.11.md", text)
+                self.assertIn("pull/494018", text)
+                self.assertIn("packages/rmux/0.11.0", text)
 
     def test_sdk_install_examples_select_the_matching_checkout(self):
         guides = {

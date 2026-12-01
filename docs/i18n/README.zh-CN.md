@@ -34,14 +34,14 @@
   <a href="#verification"><img src="https://img.shields.io/badge/unsafe-restricted-success.svg" alt="Unsafe policy"></a>
   <a href="https://github.com/Helvesec/rmux/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/Helvesec/rmux/ci.yml?branch=main&amp;event=push&amp;label=CI" alt="CI"></a>
   <a href="https://www.bestpractices.dev/projects/13290"><img src="https://www.bestpractices.dev/projects/13290/badge" alt="OpenSSF Best Practices"></a>
-  <a href="https://github.com/Helvesec/rmux/releases/tag/v0.10.0"><img src="https://img.shields.io/badge/rmux-0.10.0-informational.svg" alt="rmux 0.10.0"></a>
+  <a href="https://github.com/Helvesec/rmux/releases/tag/v0.11.0"><img src="https://img.shields.io/badge/rmux-0.11.0-informational.svg" alt="rmux 0.11.0"></a>
 </p>
 
 </div>
 
 
 > [!NOTE]
-> RMUX 现在具备 E2E Web 复用功能。[在文档中了解更多。](../web-share.md)
+> RMUX 0.11.0 已发布。协议从 8 升级到 9，必须重启旧 daemon；停止旧 daemon 会终止其所有会话。请先保存工作，再按照[迁移指南](https://github.com/Helvesec/rmux/blob/d9f8563c07478319ed595c56cbe4cbeba1d483a7/docs/migration/0.10-to-0.11.md)升级。Web Share 仍为实验性功能，尚未验证本机回环之外的使用场景。
 >
 > 历史 Python/TypeScript SDK 面向 RMUX 0.6：[librmux 0.6.1](https://pypi.org/project/librmux/0.6.1/)、[@rmux/sdk 0.6.5](https://www.npmjs.com/package/@rmux/sdk/v/0.6.5)。它们不属于 RMUX 1.0 的分发和 SDK 支持范围。
 >
@@ -114,18 +114,22 @@ rmux web-share --help
 
 ## 📦 安装
 
+0.11.0 已通过发布归档、APT/RPM、Homebrew tap、Scoop 和 Cargo 提供。Homebrew Core、WinGet 和 Chocolatey 当前仍提供 0.10.0，0.11.0 更新尚未获批。
+
 | 平台 / 管理器 | 命令 |
 | :--- | :--- |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="../install/apple.svg"><img src="../install/apple-light.svg" width="28" alt="macOS"></picture> / Homebrew | `brew install rmux` |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="../install/apple.svg"><img src="../install/apple-light.svg" width="28" alt="macOS"></picture> / Homebrew tap | `brew install Helvesec/rmux/rmux` |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/windows.svg"><img src="../install/windows-light.svg" width="28" alt="Windows"></picture> / WinGet | `winget install rmux` |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/windows.svg"><img src="../install/windows-light.svg" width="28" alt="Windows"></picture> / Scoop | `scoop bucket add rmux https://github.com/Helvesec/scoop-rmux && scoop install rmux` |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/windows.svg"><img src="../install/windows-light.svg" width="28" alt="Windows"></picture> / Chocolatey | `choco install rmux` |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/linux.svg"><img src="../install/linux-light.svg" width="28" alt="Linux"></picture> / APT | 参见 [APT 设置指南](https://rmux.io/docs/get-started/) |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/linux.svg"><img src="../install/linux-light.svg" width="28" alt="Linux"></picture> / DNF | 参见 [DNF 设置指南](https://rmux.io/docs/get-started/) |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/linux.svg"><img src="../install/linux-light.svg" width="28" alt="Linux"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../install/apple.svg"><img src="../install/apple-light.svg" width="28" alt="macOS"></picture> / Nix | `nix profile install github:Helvesec/rmux` |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="../install/rust.svg"><img src="../install/rust-light.svg" width="28" alt="Rust"></picture> / Cargo | `cargo install rmux --locked` |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="../install/rust.svg"><img src="../install/rust-light.svg" width="28" alt="Rust"></picture> / Cargo | `cargo install rmux --version 0.11.0 --locked` |
 
-直接下载（`.tar.gz`、`.deb`、`.rpm`、`.zip`）可在 [v0.10.0 GitHub Release](https://github.com/Helvesec/rmux/releases/tag/v0.10.0) 获取。
+直接下载（`.tar.gz`、`.deb`、`.rpm`、`.zip`）可在 [v0.11.0 GitHub Release](https://github.com/Helvesec/rmux/releases/tag/v0.11.0) 获取。[Unix](https://rmux.io/install.sh) 和 [Windows](https://rmux.io/install.ps1) 安装器也提供该版本。
+
+更新进度：[WinGet](https://github.com/microsoft/winget-pkgs/pull/494018)、[Chocolatey](https://community.chocolatey.org/packages/rmux/0.11.0)、[Homebrew Core](https://github.com/Homebrew/homebrew-core/pull/329023)。Core 仍需维护者审核，请暂用上方 tap。
 
 包管理器在注册表审核新版本时可能会滞后；在管理器更新前，请使用固定版本的 GitHub Release 下载。
 
@@ -240,12 +244,11 @@ RMUX CLI。它们被排除在新的 RMUX 1.0 分发、捆绑实现以及 SDK 支
 [Post-1.0 Python/TypeScript SDK qualification](../ROADMAP.md#post-10-pythontypescript-sdk-qualification)
 安排在 RMUX 1.0 之后；参见 [SDK 范围](../scripting-sdk.md#additional-language-sdk-scope)。
 
-已发布的 0.10.0 守护进程使用协议 8，应搭配 0.10.0 SDK。
-如果使用 0.11.0 守护进程（协议 9），请将 `/path/to/rmux` 替换为构建该守护进程时使用的
-源码目录，然后在你的 Rust 项目中运行以下命令。
+0.11.0 守护进程使用协议 9，请安装对应的已发布 Rust SDK。
+0.10.0 SDK 使用协议 8，无法连接该守护进程。
 
 ```sh
-cargo add --path "/path/to/rmux/crates/rmux-sdk"
+cargo add rmux-sdk@0.11.0
 ```
 
 以下仅为历史版本示例：`librmux 0.6.1` 面向 RMUX 0.6.1；
@@ -272,6 +275,7 @@ npm install @rmux/sdk@0.6.5
 - [CLI 参考](https://rmux.io/docs/cli/)
 - [示例](https://rmux.io/docs/examples/)
 - [API reference](https://rmux.io/docs/api/)
+- [Rust SDK 0.11.0 参考](https://docs.rs/rmux-sdk/0.11.0/rmux_sdk/)
 - [仓库 SDK 概览](../scripting-sdk.md)
 - [Web Share](https://rmux.io/docs/web-share/)
 
