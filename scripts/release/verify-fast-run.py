@@ -274,12 +274,15 @@ def verify(
         repository.get("visibility"), repository_contract["visibility"], "visibility"
     )
 
-    run_contract = contract[f"{args.kind}_run"]
+    # Controller recovery may use a fresh manual run, never candidate evidence.
+    controller = args.kind == "controller"
+    run_contract = contract["fast_run" if controller else f"{args.kind}_run"]
     require_equal(run.get("id"), args.run_id, "run ID")
     require_equal(run.get("workflow_id"), run_contract["workflow_id"], "workflow ID")
     require_equal(run.get("path"), run_contract["workflow_path"], "workflow path")
     require_equal(run.get("name"), run_contract["workflow_name"], "workflow name")
-    require_equal(run.get("event"), run_contract["event"], "run event")
+    expected_event = "workflow_dispatch" if controller else run_contract["event"]
+    require_equal(run.get("event"), expected_event, "run event")
     require_equal(run.get("head_branch"), route.branch, "head branch")
     require_equal(run.get("head_sha"), args.expected_source_sha, "source SHA")
     require_equal(
@@ -421,7 +424,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--run-id", required=True, type=int)
     parser.add_argument("--expected-source-sha", required=True)
     parser.add_argument(
-        "--kind", choices=("fast", "qualification", "candidate"), required=True
+        "--kind",
+        choices=("fast", "qualification", "candidate", "controller"),
+        required=True,
     )
     parser.add_argument("--repository-root", type=Path, default=ROOT)
     parser.add_argument("--now")

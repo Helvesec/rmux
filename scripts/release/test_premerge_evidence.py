@@ -149,6 +149,83 @@ class EvidenceTest(unittest.TestCase):
                     else:
                         self.assertNotIn('candidate_profile', proof)
 
+    def test_controller_manual_run_keeps_the_full_fast_job_contract(self):
+        original = self.run_fixture('fast', CANONICAL)
+        original[0].kind = 'controller'
+        original[2]['event'] = 'workflow_dispatch'
+        proof = self.verify(original)
+        self.assertEqual(proof['kind'], 'controller')
+        self.assertEqual(len(proof['jobs']), len(original[3]))
+        with self.assertRaisesRegex(ValueError, 'identity changed'):
+            validate_proof(proof, 'fast', 'candidate consumer')
+        mutations = [
+            lambda f: f[2].update(event='push'),
+            lambda f: f[2].update(head_branch='other'),
+            lambda f: f[2].update(head_sha='f' * 40),
+            lambda f: f[2].update(head_repository={'id': 99}),
+            lambda f: f[2].update(run_attempt=2),
+            lambda f: f[2].update(conclusion='failure'),
+            lambda f: setattr(f[0], 'now', '2026-10-29T02:00:00Z'),
+            lambda f: f[3].pop(),
+            lambda f: f[3].append(copy.deepcopy(f[3][0])),
+        ]
+        for index, mutate in enumerate(mutations):
+            fixture = copy.deepcopy(original)
+            mutate(fixture)
+            with self.subTest(mutation=index), self.assertRaises(ValueError):
+                self.verify(fixture)
+        for index, job in enumerate(original[3]):
+            if job['conclusion'] != 'success':
+                continue
+            for field, changed in [('conclusion', 'skipped'), ('run_attempt', 2),
+                                   ('head_sha', 'f' * 40), ('labels', ['self-hosted'])]:
+                fixture = copy.deepcopy(original)
+                fixture[3][index][field] = changed
+                with self.subTest(job=job['name'], field=field), self.assertRaises(ValueError):
+                    self.verify(fixture)
+        # Manual controller evidence never enters the unchanged canonical route.
+        original[0].kind = 'fast'
+        with self.assertRaises(ValueError):
+            self.verify(original)
+
+    def test_controller_recovery_reuses_exact_run_and_committed_contract_verification(self):
+        from datetime import datetime, timedelta, timezone
+        recovery = load('receipt-recovery')
+        fixture = self.run_fixture('fast', CANONICAL)
+        fixture[2]['event'] = 'workflow_dispatch'
+        now = datetime.now(timezone.utc)
+        fixture[2]['run_started_at'] = (now - timedelta(minutes=5)).isoformat()
+        for job in fixture[3]:
+            for field, minutes in [('created_at', 5), ('started_at', 4), ('completed_at', 1)]:
+                job[field] = (now - timedelta(minutes=minutes)).isoformat()
+        verifier = self.verifier
+        with patch.object(recovery.importlib.util, 'module_from_spec', return_value=verifier), \
+             patch.object(recovery.importlib.util, 'spec_from_file_location') as spec, \
+             patch.object(recovery, 'gh_api', return_value={'workflow_runs': [fixture[2]]}), \
+             patch.object(verifier, 'load_committed_contract', return_value=(self.contract_bytes, 'e' * 40)) as contract, \
+             patch.object(verifier, 'load_inputs', return_value=fixture[1:]) as inputs:
+            spec.return_value.loader.exec_module.return_value = None
+            recovery.verify_manual_controller_ci(SHA)
+            contract.assert_called_once_with(ROOT, SHA)
+            self.assertEqual(inputs.call_args.args[0].kind, 'controller')
+            self.assertIs(inputs.call_args.args[0].fixture_mode, False)
+            baseline = copy.deepcopy(fixture[2])
+            for field, changed in [('event', 'push'), ('head_branch', 'other'),
+                                   ('head_sha', 'f' * 40), ('run_attempt', 2),
+                                   ('repository', {'id': 99}), ('conclusion', 'failure')]:
+                invalid = copy.deepcopy(baseline)
+                invalid[field] = changed
+                with self.subTest(field=field), \
+                     patch.object(recovery, 'gh_api', return_value={'workflow_runs': [invalid]}), \
+                     self.assertRaises(ValueError):
+                    recovery.verify_manual_controller_ci(SHA)
+            with patch.object(recovery, 'gh_api', return_value={'workflow_runs': [baseline, baseline]}), \
+                 self.assertRaises(ValueError):
+                recovery.verify_manual_controller_ci(SHA)
+            fixture[3].pop()
+            with self.assertRaises(ValueError):
+                recovery.verify_manual_controller_ci(SHA)
+
     def test_runs_reject_neighbor_refs_forks_reruns_stale_and_incomplete_jobs(self):
         for kind in ('fast', 'candidate'):
             original = self.run_fixture(kind)

@@ -4,6 +4,8 @@
 from __future__ import annotations
 
 import argparse
+import importlib.util
+import json
 import re
 import sys
 from pathlib import Path
@@ -22,6 +24,57 @@ RECEIPT_WORKFLOW_ID = 316435347
 CI_WORKFLOW_ID = 277622540
 SHA40 = re.compile(r"[0-9a-f]{40}")
 RELEASE_REF = re.compile(r"v[0-9]+\.[0-9]+\.[0-9]+(?:-rc\.[0-9]+)?")
+
+
+def verify_manual_controller_ci(control_sha: str) -> None:
+    """Verify a complete fresh manual main run without qualifying a candidate."""
+    root = Path(__file__).resolve().parents[2]
+    spec = importlib.util.spec_from_file_location(
+        "controller_ci_verifier", root / "scripts/release/verify-fast-run.py"
+    )
+    verifier = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(verifier)
+    value = gh_api(
+        f"repos/{REPOSITORY}/actions/workflows/ci.yml/runs"
+        f"?branch=main&event=workflow_dispatch&status=success&head_sha={control_sha}&per_page=100"
+    )
+    if not isinstance(value, dict):
+        raise ValueError("manual controller CI query did not return an object")
+    runs = value.get("workflow_runs")
+    if not isinstance(runs, list):
+        raise ValueError("manual controller CI query has no workflow_runs array")
+    matches = [
+        run
+        for run in runs
+        if isinstance(run, dict)
+        and run.get("workflow_id") == CI_WORKFLOW_ID
+        and run.get("head_sha") == control_sha
+        and run.get("head_branch") == "main"
+        and run.get("event") == "workflow_dispatch"
+        and run.get("run_attempt") == 1
+        and run.get("status") == "completed"
+        and run.get("conclusion") == "success"
+        and run.get("repository", {}).get("id") == REPOSITORY_ID
+    ]
+    if len(matches) != 1:
+        raise ValueError("recovery control SHA lacks one complete fresh manual main CI")
+    contract_bytes, oid = verifier.load_committed_contract(root, control_sha)
+    args = argparse.Namespace(
+        repository=REPOSITORY,
+        run_id=matches[0]["id"],
+        expected_source_sha=control_sha,
+        kind="controller",
+        now=None,
+        contract_blob_oid=oid,
+        fixture_mode=False,
+        repository_json=None,
+        run_json=None,
+        jobs_json=None,
+    )
+    repository, run, jobs = verifier.load_inputs(args)
+    verifier.verify(
+        args, contract_bytes, json.loads(contract_bytes), repository, run, jobs
+    )
 
 
 def object_fixture(path: Path | None, endpoint: str) -> dict[str, Any]:
@@ -313,7 +366,9 @@ def verify(args: argparse.Namespace) -> None:
         and run.get("conclusion") == "success"
         and run.get("repository", {}).get("id") == REPOSITORY_ID
     ]
-    if len(matches) != 1:
+    if not matches and args.ci_runs_json is None:
+        verify_manual_controller_ci(args.control_sha)
+    elif len(matches) != 1:
         raise ValueError("recovery control SHA lacks one exact successful main CI run")
 
     name = f"rmux-publication-receipt-{args.source_sha}-{args.release_id}"
