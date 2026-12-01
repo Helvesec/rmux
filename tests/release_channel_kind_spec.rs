@@ -252,9 +252,13 @@ def run_worker(root, worker, channel, entry, kind):
         label = step.get('name', step.get('id', step.get('uses')))
         condition = step.get('if')
         if condition is not None:
-            if condition != "steps.decision.outputs.execute == 'true'":
+            conditions = {
+                "steps.decision.outputs.execute == 'true'": executes,
+                "steps.decision.outputs.execute == 'true' && inputs.channel == 'web_share'": executes and channel == 'web_share',
+            }
+            if condition not in conditions:
                 raise ValueError(f'{worker} step condition is not interpretable: {condition}')
-            if not executes:
+            if not conditions[condition]:
                 continue
         if executes:
             return 'executes', None, None, notes
