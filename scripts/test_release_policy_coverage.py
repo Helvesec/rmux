@@ -151,6 +151,11 @@ class ReleasePolicyCoverage(unittest.TestCase):
         self.assertIn("validator_binary()", block)
         self.assertIn("toolchain: 1.96.1", action[:prepare])
 
+    def test_receipt_recovery_artifacts_remain_exact_tooling(self):
+        declarations = json.loads((ROOT / "scripts/source-inventory/declarations.json").read_text())
+        self.assertIn("scripts/release/receipt_recovery_artifacts.py", declarations["files"]["tooling"])
+        self.assertNotIn("scripts/release/unlisted_recovery.py", declarations["files"]["tooling"])
+
     def test_inventory_and_benchmark_dependencies_are_listed(self):
         paths = self.policy_paths()
         for path in REQUIRED_DEPENDENCIES:
