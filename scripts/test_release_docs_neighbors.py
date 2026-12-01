@@ -30,7 +30,8 @@ class DocumentNeighbors(unittest.TestCase):
                             str(ROOT), str(repo)], check=True)
             paths = ["README.md", "docs/README.md", "docs/benchmarks.md",
                      "scripts/check-worktree-hygiene.sh", "scripts/release_docs_allowlist.py",
-                     "scripts/source-inventory/declarations.json", docs.POLICY]
+                     "scripts/source-inventory/declarations.json", docs.POLICY,
+                     ".github/release/schemas/publication-receipt-predicate.schema.json"]
             policy = json.loads((ROOT / docs.POLICY).read_text())
             for path in paths + policy["issue_forms"]:
                 target = repo / path
@@ -74,6 +75,7 @@ class GuideSourceAssertions(unittest.TestCase):
         self.policy = json.loads((ROOT / docs.POLICY).read_text(encoding="utf-8"))
         paths = ["README.md", "docs/README.md", "docs/benchmarks.md", docs.POLICY,
                  "scripts/release_docs_allowlist.py", "scripts/source-inventory/declarations.json",
+                 ".github/release/schemas/publication-receipt-predicate.schema.json",
                  *self.policy["issue_forms"],
                  *(guide["source_path"] for guide in self.policy["external_guides"].values())]
         for path in paths:
@@ -211,6 +213,9 @@ class PublicationPhase(unittest.TestCase):
         self.pending = dict(status="pending", url=None, source_ref=None,
                             receipt_ref=None, receipt_path=None)
         self.policy["release"] = dict(self.pending)
+        for path in ("README.md", "docs/README.md"):
+            target = self.repo / path
+            target.write_text(target.read_text().replace(self.url, "release-pending"))
         self.tag = self.git("mktag", content=(
             f"object {self.source}\ntype commit\ntag v0.11.0\n"
             "tagger Synthetic <fixture@example.invalid> 1700000000 +0000\n\n"
@@ -403,7 +408,7 @@ class PublicationPhase(unittest.TestCase):
         original = path.read_text()
         for disclosure in ("Windows 10 is not qualified", "Speed is not qualified",
                            "Kitty Keyboard is disabled by default", "Web Share is experimental",
-                           "Floating panes are experimental", "submission pending"):
+                           "Floating panes are experimental", "publication pending"):
             with self.subTest(disclosure=disclosure):
                 path.write_text(original.replace(disclosure, "removed"))
                 self.assert_gate(1)

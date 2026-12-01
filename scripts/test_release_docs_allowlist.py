@@ -62,7 +62,8 @@ class ReleaseDocsAllowlist(unittest.TestCase):
                         (ROOT / guide["source_path"]).read_bytes()).hexdigest()
             paths = ["README.md", "docs/README.md", "docs/benchmarks.md",
                      "scripts/check-worktree-hygiene.sh", "scripts/release_docs_allowlist.py",
-                     "scripts/source-inventory/declarations.json", ".github/release/docs-allowlist.json"]
+                     "scripts/source-inventory/declarations.json", ".github/release/docs-allowlist.json",
+                     ".github/release/schemas/publication-receipt-predicate.schema.json"]
             sources = [guide["source_path"] for guide in policy["external_guides"].values()]
             for path in paths + policy["issue_forms"] + sources:
                 target = repo / path
@@ -79,9 +80,9 @@ class ReleaseDocsAllowlist(unittest.TestCase):
                      (policy["issue_forms"][0], None, "allowlisted issue form missing")]
             release_url = "https://github.com/Helvesec/rmux/releases/tag/v0.11.0"
             for path in ("README.md", "docs/README.md"):
-                cases.append((path, (ROOT / path).read_text() + f"\n[Release]({release_url})\n",
+                cases.append((path, (ROOT / path).read_text() + f"\n[Release]({release_url}?unverified)\n",
                               "published receipt evidence"))
-            for field, value in (("status", "unknown"), ("url", release_url)):
+            for field, value in (("status", "unknown"), ("url", release_url + "?unverified")):
                 changed = json.loads(json.dumps(policy))
                 changed["release"][field] = value
                 cases.append((".github/release/docs-allowlist.json", json.dumps(changed),

@@ -139,7 +139,7 @@ def check():
     required = ("rmux-0.11.0", "Windows 10 is not qualified", "Speed is not qualified",
                 "Floating panes are experimental", "Web Share is experimental",
                 "Kitty Keyboard is disabled by default", "homebrew-core", "Scoop",
-                "WinGet", "Chocolatey", "submission pending")
+                "WinGet", "Chocolatey", "publication pending")
     for value in required:
         if value not in readme:
             errors.append(f"README.md: required release disclosure missing: {value}")

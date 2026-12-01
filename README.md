@@ -140,7 +140,7 @@ Download [RMUX v0.11.0](https://github.com/Helvesec/rmux/releases/tag/v0.11.0) o
 | tar / ZIP archives with `install.sh` / `install.ps1` | [Release downloads](https://github.com/Helvesec/rmux/releases/tag/v0.11.0) |
 | Quick installer, Linux / macOS | `curl -fsSL https://rmux.io/install.sh \| sh` |
 | Quick installer, Windows | `irm https://rmux.io/install.ps1 \| iex` |
-| deb / rpm (APT / DNF) | [Signed repository setup](https://rmux.io/docs/get-started/) |
+| deb / rpm (APT / DNF) | [Signed repository setup](https://rmux.io) |
 | Homebrew tap | `brew install Helvesec/rmux/rmux` |
 | Scoop | `scoop bucket add rmux https://github.com/Helvesec/scoop-rmux && scoop install rmux` |
 | crates.io | `cargo install rmux --version 0.11.0 --locked` |
@@ -152,7 +152,7 @@ Download [RMUX v0.11.0](https://github.com/Helvesec/rmux/releases/tag/v0.11.0) o
 | homebrew-core | 0.10.0 live; [0.11.0 PR](https://github.com/Homebrew/homebrew-core/pull/329023) requires maintainer review; use the tap above |
 
 Use a verified release archive if a submitted channel has no matching package.
-Store approval is separate from submission; check the linked update before relying on a pending channel.
+Store approval is separate from submission: publication pending for WinGet and Chocolatey. Check the linked update before relying on a pending channel.
 
 On Windows, extract the complete `.zip` and add the extracted package root to
 `PATH`. Keep `rmux.exe`, `rmux-daemon.exe`, and `libexec/rmux/rmux.exe`
@@ -389,22 +389,21 @@ npm install @rmux/sdk@0.6.5
 - Rust SDK: [`rmux-sdk`](https://crates.io/crates/rmux-sdk)
 - Historical Python SDK: [`librmux 0.6.1`](https://pypi.org/project/librmux/0.6.1/)
 - Historical TypeScript SDK: [`@rmux/sdk 0.6.5`](https://www.npmjs.com/package/@rmux/sdk/v/0.6.5)
-- Hosted API reference and examples: pending; see [guide sources](#documentation).
+- [Rust SDK 0.11.0 API reference](https://docs.rs/rmux-sdk/0.11.0/rmux_sdk/)
 - [Repository SDK overview](docs/scripting-sdk.md)
 
 <a id="documentation"></a>
 
 ## 📚 Documentation
 
-Installation and migration guidance is available on [rmux.io/docs](https://rmux.io/docs/).
+Installation and migration guidance is available on [rmux.io](https://rmux.io).
 The immutable 0.11.0 sources below identify the published implementation:
 
-- [Installation guides](https://rmux.io/docs/get-started/)
 - [Rust SDK 0.11.0 reference](https://docs.rs/rmux-sdk/0.11.0/rmux_sdk/)
 - [Migration from 0.10](https://github.com/Helvesec/rmux/blob/d9f8563c07478319ed595c56cbe4cbeba1d483a7/docs/migration/0.10-to-0.11.md)
-- [Unix installation source](https://github.com/Helvesec/rmux/blob/d9f8563c07478319ed595c56cbe4cbeba1d483a7/scripts/install-unix-archive.sh)
-- [Windows installation source](https://github.com/Helvesec/rmux/blob/d9f8563c07478319ed595c56cbe4cbeba1d483a7/scripts/install-windows.ps1)
-- [Configuration source](https://github.com/Helvesec/rmux/blob/d9f8563c07478319ed595c56cbe4cbeba1d483a7/docs/human-friendly-config.md)
+- [Unix installation source](https://github.com/Helvesec/rmux/blob/d9f8563c07478319ed595c56cbe4cbeba1d483a7/scripts/install-unix-archive.sh): `d9f8563c07478319ed595c56cbe4cbeba1d483a7:scripts/install-unix-archive.sh`
+- [Windows installation source](https://github.com/Helvesec/rmux/blob/d9f8563c07478319ed595c56cbe4cbeba1d483a7/scripts/install-windows.ps1): `d9f8563c07478319ed595c56cbe4cbeba1d483a7:scripts/install-windows.ps1`
+- [Configuration source](https://github.com/Helvesec/rmux/blob/d9f8563c07478319ed595c56cbe4cbeba1d483a7/docs/human-friendly-config.md): `d9f8563c07478319ed595c56cbe4cbeba1d483a7:docs/human-friendly-config.md`
 - [Repository CLI reference](docs/man/rmux.1); use `rmux <command> --help` for the installed binary.
 - [Repository SDK overview](docs/scripting-sdk.md)
 - [Repository Web Share overview](docs/web-share.md), experimental; qualification beyond loopback pending.
