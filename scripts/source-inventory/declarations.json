@@ -4567,6 +4567,11 @@
     }
   },
   "provenance": {
+    ".github/release/publication/v0.11.0.json": {
+      "generator": ".github/workflows/release-receipt.yml; scripts/release/publication-receipt.py",
+      "source": "GitHub Actions run 46738777863 attempt 1; immutable release 464688028; source d9f8563c07478319ed595c56cbe4cbeba1d483a7",
+      "evidence": "Archived predicate from artifact 15536079144, SHA256 6181875527fb3ab0fbf07b6e5c6cd2ff88e92a32a1dbc7d9f6f1da88cf5a3db6; Sigstore receipt verified before archival. Documentation identity binding only; no new runtime or native qualification credit."
+    },
     "Cargo.lock": {
       "evidence": "tracked dependency lock; regenerate only with its package manager, no reduction credit",
       "generator": "Cargo",
