@@ -138,6 +138,19 @@ class ReleasePolicyCoverage(unittest.TestCase):
     def test_shipped_policy_covers_every_workflow_reachable_file(self):
         self.validator.validate_candidate()
 
+    def test_web_share_validator_is_prepared_before_writer_token(self):
+        action = (ROOT / ".github/actions/release-owned-repository-publish/action.yml").read_text()
+        prepare = action.index("name: Prepare the exact offline Rust regex validator")
+        token = action.index("    - id: app\n")
+        self.assertLess(prepare, token)
+        block = action[prepare:token]
+        self.assertIn("inputs.channel == 'web_share'", block)
+        self.assertIn("steps.decision.outputs.execute == 'true'", block)
+        self.assertIn("cargo fetch --locked --manifest-path scripts/rust-regex-validator/Cargo.toml", block)
+        self.assertIn("verify_engine(", block)
+        self.assertIn("validator_binary()", block)
+        self.assertIn("toolchain: 1.96.1", action[:prepare])
+
     def test_inventory_and_benchmark_dependencies_are_listed(self):
         paths = self.policy_paths()
         for path in REQUIRED_DEPENDENCIES:

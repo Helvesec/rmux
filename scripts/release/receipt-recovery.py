@@ -10,10 +10,10 @@ from pathlib import Path
 from typing import Any
 
 from github_actions import gh_api, read_json
+from receipt_recovery_artifacts import verify_failed_downstream_artifacts
 from receipt_recovery_topology import (
     ACTIVE,
     REPOSITORY_ID,
-    verify_failed_downstream_artifacts,
     verify_failed_downstream_jobs,
 )
 
@@ -97,7 +97,6 @@ def verify_failed_attempt(
     if (
         not isinstance(failed_control_sha, str)
         or SHA40.fullmatch(failed_control_sha) is None
-        or failed_control_sha == args.source_sha
     ):
         raise ValueError("failed downstream control SHA is invalid")
     exact_run(
@@ -105,7 +104,9 @@ def verify_failed_attempt(
         common
         | {
             "head_sha": failed_control_sha,
-            "head_branch": "main",
+            "head_branch": (
+                args.release_ref if failed_control_sha == args.source_sha else "main"
+            ),
             "conclusion": "failure",
         },
         "failed downstream receipt run",

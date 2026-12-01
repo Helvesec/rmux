@@ -474,7 +474,7 @@
     "scripts/release/publish-chocolatey-package.ps1", "scripts/release/publish-crate-set.py",
     "scripts/release/publish-github-release.py", "scripts/release/publish-linux-repository.py",
     "scripts/release/publish-owned-repository.py", "scripts/release/receipt-recovery.py",
-    "scripts/release/receipt_recovery_topology.py", "scripts/release/release-tag-message.py",
+    "scripts/release/receipt_recovery_artifacts.py", "scripts/release/receipt_recovery_topology.py", "scripts/release/release-tag-message.py",
     "scripts/release/release_authority.py", "scripts/release/release_evidence.py",
     "scripts/release/release_publish_security.py", "scripts/release/release_sbom.py",
     "scripts/release/release_tag_policy.py", "scripts/release/retry_input_validation.py",

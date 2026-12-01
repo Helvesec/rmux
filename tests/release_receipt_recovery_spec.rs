@@ -67,6 +67,7 @@ fn run_recovery_with_prior(
     existing: Value,
     prior_attempts: Option<Value>,
 ) -> Output {
+    let failed_sha = failed["head_sha"].clone();
     let failed = write(root, "failed.json", &failed);
     let current = write(
         root,
@@ -90,7 +91,7 @@ fn run_recovery_with_prior(
     let failed_commit = write(
         root,
         "failed-commit.json",
-        &json!({"sha": FAILED_CONTROL, "commit": {"verification": {"verified": true, "reason": "valid"}}}),
+        &json!({"sha": failed_sha, "commit": {"verification": {"verified": true, "reason": "valid"}}}),
     );
     let main_ref = write(
         root,
@@ -1301,4 +1302,136 @@ fn receipt_recovery_is_explicit_and_normal_dispatch_remains_tag_bound() {
     assert!(RECEIPT_CREATE.contains("test \"$GITHUB_REF\" = refs/heads/main"));
     assert!(RECEIPT_CREATE.contains("test \"$GITHUB_REF\" = \"refs/tags/$RMUX_RELEASE_REF\""));
     assert!(RECEIPT_CREATE.contains("--recovered-from-run-id \"$RMUX_FAILED_RECEIPT_RUN_ID\""));
+}
+
+fn partial_owned_failure(mask: u8, tag_origin: bool) -> (Value, Value, Value) {
+    let mut jobs = linux_rebuild_failure_jobs();
+    let channels = ["homebrew_tap", "scoop", "web_share"];
+    let names = [
+        "Publish exact Homebrew tap formula",
+        "Publish exact Scoop manifest",
+        "Publish exact Web Share WASM bytes",
+    ];
+    for job in jobs["jobs"].as_array_mut().expect("jobs") {
+        let conclusion = if job["name"] == "Build exact signed Linux repository trees" {
+            Some("success")
+        } else {
+            names.iter().position(|name| job["name"] == *name).map(|i| {
+                if mask & (1 << i) != 0 {
+                    "success"
+                } else {
+                    "failure"
+                }
+            })
+        };
+        if let Some(conclusion) = conclusion {
+            job["conclusion"] = json!(conclusion);
+            for step in job["steps"].as_array_mut().expect("steps") {
+                if step["name"]
+                    .as_str()
+                    .expect("step name")
+                    .starts_with("Run ./")
+                {
+                    step["conclusion"] = json!(conclusion);
+                }
+            }
+        }
+    }
+    let (mut artifacts, receipt_id) = package_writer_failure_artifacts();
+    let entries = artifacts["artifacts"].as_array_mut().expect("artifacts");
+    entries.retain(|artifact| {
+        let name = artifact["name"].as_str().expect("artifact name");
+        !channels.iter().enumerate().any(|(i, channel)| {
+            mask & (1 << i) == 0 && name.starts_with(&format!("rmux-downstream-{channel}-result"))
+        })
+    });
+    if tag_origin {
+        for artifact in entries.iter_mut() {
+            artifact["workflow_run"]["head_sha"] = json!(SOURCE);
+            artifact["workflow_run"]["head_branch"] = json!("v0.10.0");
+        }
+    }
+    let existing = json!({"total_count": 1, "artifacts": [{
+        "id": receipt_id,
+        "name": format!("rmux-publication-receipt-{SOURCE}-{RELEASE_ID}"),
+        "expired": false,
+        "workflow_run": {"id": FAILED_RUN},
+    }]});
+    artifacts["total_count"] = json!(entries.len());
+    (jobs, artifacts, existing)
+}
+
+#[test]
+fn protected_main_recovery_accepts_each_exact_partial_owned_writer_state() {
+    for tag_origin in [false, true] {
+        for mask in 1..7 {
+            let root = fixture_root("partial-owned");
+            let (jobs, artifacts, existing) = partial_owned_failure(mask, tag_origin);
+            let (sha, branch) = if tag_origin {
+                (SOURCE, "v0.10.0")
+            } else {
+                (FAILED_CONTROL, "main")
+            };
+            let output = run_recovery(
+                &root,
+                failed_run(sha, branch, "failure"),
+                jobs,
+                artifacts,
+                existing,
+            );
+            fs::remove_dir_all(root).expect("remove fixture");
+            assert!(
+                output.status.success(),
+                "mask={mask} tag={tag_origin}: {}",
+                String::from_utf8_lossy(&output.stderr)
+            );
+        }
+    }
+}
+
+#[test]
+fn protected_main_recovery_rejects_partial_owned_evidence_drift() {
+    for mutation in 0..8 {
+        let root = fixture_root("partial-owned-drift");
+        let (mut jobs, mut artifacts, existing) = partial_owned_failure(3, true);
+        let mut failed = failed_run(SOURCE, "v0.10.0", "failure");
+        let entries = artifacts["artifacts"].as_array_mut().expect("artifacts");
+        match mutation {
+            0 => {
+                entries.pop();
+            }
+            1 => {
+                entries[0]["expired"] = json!(true);
+            }
+            2 => {
+                entries[0]["workflow_run"]["head_branch"] = json!("main");
+            }
+            3 => {
+                entries[0]["workflow_run"]["id"] = json!(CURRENT_RUN);
+            }
+            4 => {
+                entries[0]["workflow_run"]["repository_id"] = json!(42);
+            }
+            5 => {
+                failed["head_branch"] = json!("main");
+            }
+            6 => {
+                failed["run_attempt"] = json!(2);
+            }
+            7 => {
+                let writer = jobs["jobs"]
+                    .as_array_mut()
+                    .expect("jobs")
+                    .iter_mut()
+                    .find(|job| job["name"] == "Publish exact Web Share WASM bytes")
+                    .expect("writer");
+                writer["steps"][2]["conclusion"] = json!("success");
+            }
+            _ => unreachable!(),
+        }
+        artifacts["total_count"] = json!(entries.len());
+        let output = run_recovery(&root, failed, jobs, artifacts, existing);
+        fs::remove_dir_all(root).expect("remove fixture");
+        assert!(!output.status.success(), "mutation={mutation}");
+    }
 }

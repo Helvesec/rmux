@@ -2,8 +2,7 @@
 
 from __future__ import annotations
 
-import argparse
-import re
+from dataclasses import dataclass
 from typing import Any
 
 REPOSITORY_ID = 1239918790
@@ -295,7 +294,29 @@ def verify_chocolatey_result_seal_failure(
     return True
 
 
-def verify_failed_downstream_jobs(value: dict[str, Any]) -> str:
+@dataclass(frozen=True)
+class FailedDownstreamTopology:
+    mode: str
+    completed_owned_channels: tuple[str, ...] = ()
+
+
+def verify_failed_downstream_jobs(value: dict[str, Any]) -> FailedDownstreamTopology:
+    mode = failed_downstream_mode(value)
+    completed = ()
+    if mode == "partial-owned-writer-failure":
+        jobs, _ = canonical_failed_jobs({job["name"]: job for job in value["jobs"]})
+        completed = tuple(
+            channel
+            for channel in POST_MUTATION_RESULT_CHANNELS
+            if jobs[next(name for name in OWNED_WRITER_JOBS if name.endswith(channel))][
+                "conclusion"
+            ]
+            == "success"
+        )
+    return FailedDownstreamTopology(mode, completed)
+
+
+def failed_downstream_mode(value: dict[str, Any]) -> str:
     jobs = value.get("jobs")
     if not isinstance(jobs, list) or value.get("total_count") != len(jobs):
         raise ValueError("failed downstream job set is malformed")
@@ -342,6 +363,36 @@ def verify_failed_downstream_jobs(value: dict[str, Any]) -> str:
         owned_conclusions = {
             by_name[name].get("conclusion") for name in OWNED_WRITER_JOBS
         }
+        if owned_conclusions == {"success", "failure"}:
+            if linux_conclusion != "success":
+                raise ValueError(
+                    "partial owned writers require successful Linux signing"
+                )
+            preflight = by_name.get(CRATES_PREFLIGHT_JOB)
+            if preflight is None:
+                raise ValueError("partial owned writers lost crates.io preflight")
+            exact_job_shape(
+                preflight,
+                name=CRATES_PREFLIGHT_JOB,
+                conclusion="success",
+                steps={
+                    "Set up job": "success",
+                    "Exchange and revoke a preflight crates.io token": "success",
+                    "Post Exchange and revoke a preflight crates.io token": "success",
+                    "Complete job": "success",
+                },
+            )
+            verify_skipped_jobs(by_name, POST_MUTATION_SKIPPED_AFTER_FAILURE)
+            for name in OWNED_WRITER_JOBS:
+                conclusion = by_name[name]["conclusion"]
+                exact_job_shape(
+                    by_name[name],
+                    name=name,
+                    conclusion=conclusion,
+                    steps=writer_prefix
+                    | {action: conclusion, f"Post {action}": "success"},
+                )
+            return "partial-owned-writer-failure"
         if owned_conclusions == {"failure"}:
             if linux_conclusion != "success":
                 raise ValueError(
@@ -491,107 +542,3 @@ def verify_failed_downstream_jobs(value: dict[str, Any]) -> str:
             name,
         )
     return "pre-mutation-failure"
-
-
-def verify_failed_downstream_artifacts(
-    value: dict[str, Any],
-    args: argparse.Namespace,
-    failed_control_sha: str,
-    failure_mode: str,
-) -> int:
-    artifacts = value.get("artifacts")
-    if not isinstance(artifacts, list) or value.get("total_count") != len(artifacts):
-        raise ValueError("failed downstream artifact set is malformed")
-    expected_names = {
-        f"rmux-publication-receipt-{args.source_sha}-{args.release_id}",
-        f"rmux-publication-receipt-envelope-{args.source_sha}-{args.release_id}",
-        f"rmux-downstream-authority-{args.source_sha}-{args.failed_run_id}",
-        f"rmux-downstream-plan-{args.source_sha}-{args.release_id}",
-        *(
-            f"rmux-downstream-{channel}-payload-{args.source_sha}-{args.release_id}"
-            for channel in PAYLOAD_CHANNELS
-        ),
-    }
-    allowed_names = (expected_names,)
-    if failure_mode == CHOCOLATEY_RESULT_SEAL_FAILURE_MODE:
-        expected_names.add(
-            f"rmux-downstream-apt_rpm-signed-{args.source_sha}-{args.release_id}"
-        )
-        for channel in set(PAYLOAD_CHANNELS) - {"chocolatey", "snap_candidate"}:
-            for suffix in ("result", "result-envelope", "result-reference"):
-                expected_names.add(
-                    f"rmux-downstream-{channel}-{suffix}-{args.source_sha}-{args.release_id}"
-                )
-        for suffix in ("result", "result-envelope"):
-            expected_names.add(
-                f"rmux-downstream-chocolatey-{suffix}-{args.source_sha}-{args.release_id}"
-            )
-    elif failure_mode == LINUX_REBUILD_FAILURE_MODE:
-        expected_names.update(
-            f"rmux-downstream-{channel}-result-{args.source_sha}-{args.release_id}"
-            for channel in POST_MUTATION_RESULT_CHANNELS
-        )
-        expected_names.update(result_envelope_names(args.source_sha, args.release_id))
-        expected_names.update(result_reference_names(args.source_sha, args.release_id))
-        allowed_names = (expected_names,)
-    elif failure_mode != "pre-mutation-failure":
-        expected_names.add(
-            f"rmux-downstream-apt_rpm-signed-{args.source_sha}-{args.release_id}"
-        )
-        expected_names.update(
-            f"rmux-downstream-{channel}-result-{args.source_sha}-{args.release_id}"
-            for channel in POST_MUTATION_RESULT_CHANNELS
-        )
-        if failure_mode == "owned-writer-failure":
-            allowed_names = (
-                expected_names,
-                expected_names
-                | result_envelope_names(args.source_sha, args.release_id),
-            )
-        elif failure_mode in PACKAGE_FAILURE_MODES:
-            expected_names.update(
-                result_envelope_names(args.source_sha, args.release_id)
-            )
-            expected_names.update(
-                result_reference_names(args.source_sha, args.release_id)
-            )
-            if failure_mode in APT_SUCCESS_FAILURE_MODES:
-                for suffix in ("result", "result-envelope", "result-reference"):
-                    expected_names.add(
-                        f"rmux-downstream-apt_rpm-{suffix}-{args.source_sha}-{args.release_id}"
-                    )
-            if failure_mode in CRATES_RESULT_FAILURE_MODES:
-                expected_names.add(
-                    f"rmux-downstream-crates_io-result-{args.source_sha}-{args.release_id}"
-                )
-            allowed_names = (expected_names,)
-        else:
-            raise ValueError("failed downstream recovery mode differs")
-    by_name: dict[str, dict[str, Any]] = {}
-    for artifact in artifacts:
-        if not isinstance(artifact, dict) or not isinstance(artifact.get("name"), str):
-            raise ValueError("failed downstream artifact identity is malformed")
-        name = artifact["name"]
-        if name in by_name:
-            raise ValueError("failed downstream artifact names are not unique")
-        by_name[name] = artifact
-    if set(by_name) not in allowed_names:
-        raise ValueError("failed downstream artifact topology differs")
-    for name, artifact in by_name.items():
-        workflow_run = artifact.get("workflow_run", {})
-        if (
-            type(artifact.get("id")) is not int
-            or artifact["id"] <= 0
-            or artifact.get("expired") is not False
-            or not isinstance(artifact.get("digest"), str)
-            or re.fullmatch(r"sha256:[0-9a-f]{64}", artifact["digest"]) is None
-            or workflow_run.get("id") != args.failed_run_id
-            or workflow_run.get("head_sha") != failed_control_sha
-            or workflow_run.get("head_branch") != "main"
-            or workflow_run.get("repository_id") != REPOSITORY_ID
-            or workflow_run.get("head_repository_id") != REPOSITORY_ID
-        ):
-            raise ValueError(f"failed downstream artifact {name} identity differs")
-    return by_name[f"rmux-publication-receipt-{args.source_sha}-{args.release_id}"][
-        "id"
-    ]
