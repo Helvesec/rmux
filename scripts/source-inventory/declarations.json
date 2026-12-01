@@ -3356,6 +3356,7 @@
       "docs/release/publication-runbook.md"
     ],
     "generated": [
+      ".github/release/publication/v0.11.0.json",
       ".github/release/web-compatibility-matrix.json",
       "Cargo.lock",
       "crates/rmux-sdk/tests/fixtures/command-boundary/Cargo.lock",
