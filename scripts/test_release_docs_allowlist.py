@@ -61,6 +61,7 @@ class ReleaseDocsAllowlist(unittest.TestCase):
                     guide["source_sha256"] = hashlib.sha256(
                         (ROOT / guide["source_path"]).read_bytes()).hexdigest()
             paths = ["README.md", "docs/README.md", "docs/benchmarks.md",
+                     "docs/windows.md", "docs/terminal-graphics.md",
                      "scripts/check-worktree-hygiene.sh", "scripts/release_docs_allowlist.py",
                      "scripts/source-inventory/declarations.json", ".github/release/docs-allowlist.json",
                      ".github/release/schemas/publication-receipt-predicate.schema.json"]
@@ -398,7 +399,8 @@ with patch.object(candidate_identity, "source_identity"), \\
                 subprocess.run(["git", "clone", "--shared", "--quiet", "--no-checkout",
                                 str(ROOT), str(repo)], check=True)
                 subprocess.run(["git", "-C", str(repo), "checkout", "HEAD", "--", "scripts",
-                                "README.md", "docs/README.md", "docs/benchmarks.md", ".github"],
+                                "README.md", "docs/README.md", "docs/benchmarks.md",
+                                "docs/windows.md", "docs/terminal-graphics.md", ".github"],
                                check=True)
                 shutil.copy2(ROOT / "scripts/qualification_recipe.py", repo / "scripts")
                 bin_dir = repo / ".rmux-audit/bin"

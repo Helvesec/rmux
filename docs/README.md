@@ -1,26 +1,32 @@
 # RMUX Documentation
 
-Versioned hosted guides for RMUX 0.11 are **pending**. The [README documentation
-index](../README.md#documentation) links the immutable installer and configuration
-source snapshots. Hosted guides must publish the same source SHA in their URL;
-unversioned live pages do not qualify the candidate.
+Start with the [hosted documentation](https://rmux.io/docs/) or the guides below.
+The [0.11.0 release](https://github.com/Helvesec/rmux/releases/tag/v0.11.0)
+includes downloads for Linux, macOS and Windows.
 
-Release downloads remain pending independently of hosted guides. The `release`
-entry in [the documentation allowlist](../.github/release/docs-allowlist.json)
-keeps its URL and evidence fields null while pending. A `published` entry must
-bind the release source commit and an archived publication receipt through
-`source_ref` and `receipt_ref:receipt_path`; its version, source and annotated
-tag must agree. This offline consistency check consumes the existing publication
-receipt format; publication and attestation verification remain separate release
-steps. A passing pending check establishes no external availability.
-
-Repository docs:
-
+- [Upgrading from 0.10](migration/0.10-to-0.11.md)
+- [Windows setup](windows.md)
+- [Configuration](human-friendly-config.md)
+- [Terminal graphics](terminal-graphics.md)
+- [Program status in the status bar](program-status.md)
+- [Rust SDK](scripting-sdk.md)
+- [Web Share](web-share.md)
+- [CLI reference](man/rmux.1)
 - [Architecture](ARCHITECTURE.md)
-- [Web Share](web-share.md) — experimental; beyond-loopback qualification pending
-- [RMUX SDK](scripting-sdk.md)
+- [tmux compatibility decisions](tmux-compat-decisions.md)
 - [Roadmap](ROADMAP.md)
 - [Security assurance case](assurance-case.md)
-- [tmux compatibility decisions](tmux-compat-decisions.md)
-- [Human-friendly starter config](human-friendly-config.md)
-- [Benchmark campaign artifact policy](benchmarks.md) — speed qualification pending
+- [Benchmark methodology](benchmarks.md)
+
+Floating panes are experimental. Web Share is experimental and starts with a
+local connection by default. See each guide for configuration and limitations.
+
+## Published source snapshots
+
+These sources describe the installers and configuration shipped in 0.11.0.
+The hosted documentation is updated separately; these links retain the original
+source version.
+
+- [Unix installer](https://github.com/Helvesec/rmux/blob/d9f8563c07478319ed595c56cbe4cbeba1d483a7/scripts/install-unix-archive.sh): `d9f8563c07478319ed595c56cbe4cbeba1d483a7:scripts/install-unix-archive.sh`
+- [Windows installer](https://github.com/Helvesec/rmux/blob/d9f8563c07478319ed595c56cbe4cbeba1d483a7/scripts/install-windows.ps1): `d9f8563c07478319ed595c56cbe4cbeba1d483a7:scripts/install-windows.ps1`
+- [Configuration](https://github.com/Helvesec/rmux/blob/d9f8563c07478319ed595c56cbe4cbeba1d483a7/docs/human-friendly-config.md): `d9f8563c07478319ed595c56cbe4cbeba1d483a7:docs/human-friendly-config.md`

@@ -12,6 +12,17 @@
     ".github/ISSUE_TEMPLATE/feature_request.yml",
     ".github/ISSUE_TEMPLATE/config.yml"
   ],
+  "hosted_reference_urls": [
+    "https://rmux.io/docs/",
+    "https://rmux.io/docs/get-started/",
+    "https://rmux.io/docs/cli/",
+    "https://rmux.io/docs/api/",
+    "https://rmux.io/docs/examples/",
+    "https://rmux.io/docs/faq/",
+    "https://rmux.io/docs/web-share/",
+    "https://rmux.io/docs/web-share/#/security",
+    "https://rmux.io/docs/web-share/#/tunnels"
+  ],
   "external_guides": {
     "unix_installation": {
       "source_path": "scripts/install-unix-archive.sh",

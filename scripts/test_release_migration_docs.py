@@ -9,6 +9,7 @@ import subprocess
 import tempfile
 import textwrap
 import unittest
+from urllib.parse import unquote, urlsplit
 
 from toml_reader import loads
 
@@ -62,7 +63,10 @@ class ReleaseMigrationDocs(unittest.TestCase):
                 self.assertIn("rmux-0.11.0-informational.svg", text)
                 self.assertNotIn("rmux-0.10.0-informational.svg", text)
                 self.assertIn("brew install Helvesec/rmux/rmux", text)
-                self.assertIn("docs/migration/0.10-to-0.11.md", text)
+                links = re.findall(r"\]\(([^)]+)\)", text)
+                migrations = [(path.parent / link).resolve() for link in links
+                              if link.endswith("migration/0.10-to-0.11.md")]
+                self.assertIn(GUIDE.resolve(), migrations)
                 self.assertIn("pull/494018", text)
                 self.assertIn("packages/rmux/0.11.0", text)
 
@@ -86,10 +90,27 @@ class ReleaseMigrationDocs(unittest.TestCase):
                     self.assertEqual(dependency["path"], f"{checkout}/crates/{crate}")
 
     def test_uninstall_example_names_the_matching_windows_archive(self):
-        readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        example = next(line for line in readme.splitlines() if " -Uninstall " in line)
+        guide = (ROOT / "docs/windows.md").read_text(encoding="utf-8")
+        example = next(line for line in guide.splitlines() if " -Uninstall " in line)
+        self.assertTrue(example.startswith(r"& .\install.ps1 -Uninstall "))
         version = loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["package"]["version"]
         self.assertRegex(example, rf"-PreviousPackageRoot '[^']*\\rmux-{re.escape(version)}-windows-x86_64'")
+
+    def test_readme_local_links_assets_and_explicit_anchors_resolve(self):
+        for path in [ROOT / "README.md", *sorted((ROOT / "docs/i18n").glob("README.*.md"))]:
+            text = path.read_text(encoding="utf-8")
+            destinations = re.findall(r'\b(?:href|src|srcset)="([^"]+)"', text)
+            destinations += re.findall(r"\]\(([^)]+)\)", text)
+            for destination in destinations:
+                with self.subTest(document=path.relative_to(ROOT), link=destination):
+                    url = urlsplit(destination)
+                    if url.scheme or url.netloc:
+                        continue
+                    if url.path:
+                        target = (path.parent / unquote(url.path)).resolve()
+                        self.assertTrue(target.is_relative_to(ROOT) and target.is_file(), destination)
+                    elif url.fragment:
+                        self.assertIn(f'id="{url.fragment}"', text)
 
     @unittest.skipUnless(os.name == "posix", "Unix shell and permission bits required")
     def test_unix_saves_are_private_and_keep_each_inventory(self):
