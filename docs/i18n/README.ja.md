@@ -117,7 +117,7 @@ rmux diagnose --human
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/apple.svg"><img src="../install/apple-light.svg" width="28" alt="macOS"></picture> / Homebrew | `brew install Helvesec/rmux/rmux` |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/windows.svg"><img src="../install/windows-light.svg" width="28" alt="Windows"></picture> / WinGet （0.11 審査待ち） | `winget install rmux` |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/windows.svg"><img src="../install/windows-light.svg" width="28" alt="Windows"></picture> / Scoop | `scoop bucket add rmux https://github.com/Helvesec/scoop-rmux && scoop install rmux` |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="../install/windows.svg"><img src="../install/windows-light.svg" width="28" alt="Windows"></picture> / Chocolatey （0.11 審査待ち） | `choco install rmux` |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="../install/windows.svg"><img src="../install/windows-light.svg" width="28" alt="Windows"></picture> / Chocolatey | `choco install rmux` |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/linux.svg"><img src="../install/linux-light.svg" width="28" alt="Linux"></picture> / APT | [APT 導入ガイド](https://rmux.io/docs/get-started/) |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/linux.svg"><img src="../install/linux-light.svg" width="28" alt="Linux"></picture> / DNF | [DNF 導入ガイド](https://rmux.io/docs/get-started/) |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/linux.svg"><img src="../install/linux-light.svg" width="28" alt="Linux"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../install/apple.svg"><img src="../install/apple-light.svg" width="28" alt="macOS"></picture> / Nix | `nix profile install github:Helvesec/rmux/v0.11.0` |
@@ -127,9 +127,9 @@ rmux diagnose --human
 `.tar.gz`、`.deb`、`.rpm`、`.zip` を直接ダウンロードできます。
 アーカイブの構成を保ったまま、付属の `install.sh` または `install.ps1` を実行してください。
 
-Homebrew tap、APT、DNF、Scoop、Cargo は 0.11.0 に更新済みです。
+Homebrew tap、APT、DNF、Scoop、Cargo、
+[Chocolatey](https://community.chocolatey.org/packages/rmux/0.11.0) は 0.11.0 に更新済みです。
 [WinGet](https://github.com/microsoft/winget-pkgs/pull/494018)、
-[Chocolatey](https://community.chocolatey.org/packages/rmux/0.11.0)、
 [Homebrew Core](https://github.com/Homebrew/homebrew-core/pull/329023) は
 まだ 0.10.0 です。更新されるまでは tap または直接ダウンロードをご利用ください。
 ZIP の導入と削除は [Windows ガイド](../windows.md)をご覧ください。

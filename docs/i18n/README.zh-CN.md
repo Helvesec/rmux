@@ -117,7 +117,7 @@ rmux diagnose --human
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/apple.svg"><img src="../install/apple-light.svg" width="28" alt="macOS"></picture> / Homebrew | `brew install Helvesec/rmux/rmux` |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/windows.svg"><img src="../install/windows-light.svg" width="28" alt="Windows"></picture> / WinGet （0.11 待审核） | `winget install rmux` |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/windows.svg"><img src="../install/windows-light.svg" width="28" alt="Windows"></picture> / Scoop | `scoop bucket add rmux https://github.com/Helvesec/scoop-rmux && scoop install rmux` |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="../install/windows.svg"><img src="../install/windows-light.svg" width="28" alt="Windows"></picture> / Chocolatey （0.11 待审核） | `choco install rmux` |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="../install/windows.svg"><img src="../install/windows-light.svg" width="28" alt="Windows"></picture> / Chocolatey | `choco install rmux` |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/linux.svg"><img src="../install/linux-light.svg" width="28" alt="Linux"></picture> / APT | 参阅 [APT 安装指南](https://rmux.io/docs/get-started/) |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/linux.svg"><img src="../install/linux-light.svg" width="28" alt="Linux"></picture> / DNF | 参阅 [DNF 安装指南](https://rmux.io/docs/get-started/) |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/linux.svg"><img src="../install/linux-light.svg" width="28" alt="Linux"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../install/apple.svg"><img src="../install/apple-light.svg" width="28" alt="macOS"></picture> / Nix | `nix profile install github:Helvesec/rmux/v0.11.0` |
@@ -127,9 +127,9 @@ rmux diagnose --human
 直接下载 `.tar.gz`、`.deb`、`.rpm` 和 `.zip`。
 请保留归档中的完整目录结构，并运行其中的 `install.sh` 或 `install.ps1`。
 
-Homebrew tap、APT、DNF、Scoop 和 Cargo 已提供 0.11.0。
-[WinGet](https://github.com/microsoft/winget-pkgs/pull/494018)、
-[Chocolatey](https://community.chocolatey.org/packages/rmux/0.11.0) 和
+Homebrew tap、APT、DNF、Scoop、Cargo 和
+[Chocolatey](https://community.chocolatey.org/packages/rmux/0.11.0) 已提供 0.11.0。
+[WinGet](https://github.com/microsoft/winget-pkgs/pull/494018) 和
 [Homebrew Core](https://github.com/Homebrew/homebrew-core/pull/329023)
 仍为 0.10.0。更新完成前，请使用 tap 或直接下载。
 ZIP 的安装和卸载方法见 [Windows 指南](../windows.md)。

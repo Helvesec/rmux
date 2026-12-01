@@ -117,7 +117,7 @@ Use `rmux -V` for the installed version.
 | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/install/apple.svg"><img src="docs/install/apple-light.svg" width="28" alt="macOS"></picture> / Homebrew | `brew install Helvesec/rmux/rmux` |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/install/windows.svg"><img src="docs/install/windows-light.svg" width="28" alt="Windows"></picture> / WinGet (0.11 pending) | `winget install rmux` |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/install/windows.svg"><img src="docs/install/windows-light.svg" width="28" alt="Windows"></picture> / Scoop | `scoop bucket add rmux https://github.com/Helvesec/scoop-rmux && scoop install rmux` |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/install/windows.svg"><img src="docs/install/windows-light.svg" width="28" alt="Windows"></picture> / Chocolatey (0.11 pending) | `choco install rmux` |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/install/windows.svg"><img src="docs/install/windows-light.svg" width="28" alt="Windows"></picture> / Chocolatey | `choco install rmux` |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/install/linux.svg"><img src="docs/install/linux-light.svg" width="28" alt="Linux"></picture> / APT | See the [APT setup guide](https://rmux.io/docs/get-started/) |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/install/linux.svg"><img src="docs/install/linux-light.svg" width="28" alt="Linux"></picture> / DNF | See the [DNF setup guide](https://rmux.io/docs/get-started/) |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/install/linux.svg"><img src="docs/install/linux-light.svg" width="28" alt="Linux"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="docs/install/apple.svg"><img src="docs/install/apple-light.svg" width="28" alt="macOS"></picture> / Nix | `nix profile install github:Helvesec/rmux/v0.11.0` |
@@ -127,9 +127,9 @@ Direct downloads (`.tar.gz`, `.deb`, `.rpm`, `.zip`) are available from the
 [v0.11.0 release](https://github.com/Helvesec/rmux/releases/tag/v0.11.0).
 Keep the full archive together and run its `install.sh` or `install.ps1`.
 
-The Homebrew tap, APT, DNF, Scoop and Cargo provide 0.11.0.
-[WinGet](https://github.com/microsoft/winget-pkgs/pull/494018),
-[Chocolatey](https://community.chocolatey.org/packages/rmux/0.11.0) and
+The Homebrew tap, APT, DNF, Scoop, Cargo and
+[Chocolatey](https://community.chocolatey.org/packages/rmux/0.11.0) provide 0.11.0.
+[WinGet](https://github.com/microsoft/winget-pkgs/pull/494018) and
 [Homebrew Core](https://github.com/Homebrew/homebrew-core/pull/329023) are
 still on 0.10.0. Use the tap or direct download while their updates are pending.
 See [Windows setup](docs/windows.md) for ZIP installation and removal.
