@@ -191,7 +191,7 @@ class ReleaseDocsAllowlist(unittest.TestCase):
             self.assertEqual(depths, dict.fromkeys(depths, 0), red.stderr)
 
             # actions/checkout fetch-depth: 0 recovers history even in an existing shallow clone.
-            recovered = git("fetch", "--quiet", "--unshallow", "origin")
+            recovered = git("fetch", "--quiet", "--unshallow", "--tags", "origin")
             self.assertEqual(recovered.returncode, 0, recovered.stderr)
             self.assertEqual(git("rev-parse", "HEAD").stdout.strip(), head)
             self.assertEqual(git("cat-file", "-t", source).stdout.strip(), "commit")

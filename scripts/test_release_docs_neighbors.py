@@ -482,7 +482,9 @@ class DeliveredDocumentAllowlist(unittest.TestCase):
             policy = json.loads((ROOT / docs.POLICY).read_text())
             for path in ["README.md", "docs/README.md", "docs/benchmarks.md",
                          "scripts/release_docs_allowlist.py", docs.POLICY,
-                         "scripts/source-inventory/declarations.json", *policy["issue_forms"]]:
+                         "scripts/source-inventory/declarations.json",
+                         ".github/release/schemas/publication-receipt-predicate.schema.json",
+                         *policy["issue_forms"]]:
                 target = repo / path
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(ROOT / path, target)
