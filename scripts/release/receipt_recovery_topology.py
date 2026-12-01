@@ -82,6 +82,7 @@ PACKAGE_WRITER_JOB_MAP = POST_MUTATION_JOB_MAP | {
 POST_MUTATION_RESULT_CHANNELS = ("homebrew_tap", "scoop", "web_share")
 PACKAGE_FAILURE_MODES = frozenset(
     {
+        "apt-writer-failure",
         "package-writer-failure",
         "package-execution-failure",
         "package-result-seal-failure",
@@ -453,8 +454,6 @@ def failed_downstream_mode(value: dict[str, Any]) -> str:
         )
 
         crates = by_name[CRATES_PUBLISH_JOB]
-        if crates.get("conclusion") != "failure":
-            raise ValueError("crates.io package writer did not fail closed")
         actual_crates_steps = job_steps(crates, CRATES_PUBLISH_JOB)
         release_checkout = "Check out the exact release source"
         post_release_checkout = f"Post {release_checkout}"
@@ -480,6 +479,15 @@ def failed_downstream_mode(value: dict[str, Any]) -> str:
                 post_release_checkout: "success",
             }
             return common, with_release_checkout
+
+        if apt_conclusion == "failure" and crates.get("conclusion") == "success":
+            if actual_crates_steps not in crates_steps(
+                auth="success", writer="success", outcome="success", seal="success"
+            ):
+                raise ValueError("completed crates.io package writer steps differ")
+            return "apt-writer-failure"
+        if crates.get("conclusion") != "failure":
+            raise ValueError("crates.io package writer did not fail closed")
 
         modes = {
             "writer-failure": crates_steps(

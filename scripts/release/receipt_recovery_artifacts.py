@@ -93,6 +93,11 @@ def verify_failed_downstream_artifacts(
             expected_names.update(
                 result_reference_names(args.source_sha, args.release_id)
             )
+            if failure_mode == "apt-writer-failure":
+                for suffix in ("result", "result-envelope", "result-reference"):
+                    expected_names.add(
+                        f"rmux-downstream-crates_io-{suffix}-{args.source_sha}-{args.release_id}"
+                    )
             if failure_mode in APT_SUCCESS_FAILURE_MODES:
                 for suffix in ("result", "result-envelope", "result-reference"):
                     expected_names.add(

@@ -440,6 +440,36 @@ fn package_execution_failure_jobs() -> Value {
     value
 }
 
+fn apt_writer_failure_jobs() -> Value {
+    let mut value = package_execution_failure_jobs();
+    for job in value["jobs"].as_array_mut().expect("jobs array") {
+        if job["name"]
+            == "Publish exact crates.io package set / Publish exact crates.io package set"
+        {
+            job["conclusion"] = json!("success");
+            for item in job["steps"].as_array_mut().expect("crates steps") {
+                item["conclusion"] = json!("success");
+            }
+        }
+    }
+    value
+}
+
+fn apt_writer_failure_artifacts() -> (Value, u64) {
+    let (mut value, receipt_id) = package_writer_failure_artifacts();
+    let artifacts = value["artifacts"].as_array_mut().expect("artifacts array");
+    for suffix in ["result", "result-envelope", "result-reference"] {
+        let mut artifact = artifacts[0].clone();
+        artifact["id"] = json!(receipt_id + artifacts.len() as u64);
+        artifact["name"] = json!(format!(
+            "rmux-downstream-crates_io-{suffix}-{SOURCE}-{RELEASE_ID}"
+        ));
+        artifacts.push(artifact);
+    }
+    value["total_count"] = json!(artifacts.len());
+    (value, receipt_id)
+}
+
 fn linux_rebuild_failure_jobs() -> Value {
     let mut value = post_mutation_failure_jobs();
     let jobs = value["jobs"].as_array_mut().expect("jobs array");
@@ -996,6 +1026,73 @@ fn protected_main_recovery_accepts_exact_package_execution_failures() {
         String::from_utf8_lossy(&output.stdout),
         String::from_utf8_lossy(&output.stderr)
     );
+}
+
+#[test]
+fn protected_main_recovery_requires_complete_crates_evidence_after_apt_failure() {
+    for mutation in 0..8 {
+        let root = fixture_root(&format!("apt-only-failure-{mutation}"));
+        let mut jobs = apt_writer_failure_jobs();
+        let (mut artifacts, receipt_id) = apt_writer_failure_artifacts();
+        if (1..=3).contains(&mutation) {
+            let suffix = ["result", "result-envelope", "result-reference"][mutation - 1];
+            artifacts["artifacts"]
+                .as_array_mut()
+                .expect("artifacts")
+                .retain(|item| {
+                    item["name"]
+                        != format!("rmux-downstream-crates_io-{suffix}-{SOURCE}-{RELEASE_ID}")
+                });
+            artifacts["total_count"] = json!(artifacts["artifacts"].as_array().unwrap().len());
+        } else if (4..=6).contains(&mutation) {
+            let name = [
+                "Publish and redownload every exact crate",
+                "Normalize executable and policy-only outcomes",
+                "Seal exact crates.io result evidence",
+            ][mutation - 4];
+            for job in jobs["jobs"].as_array_mut().expect("jobs") {
+                if job["name"]
+                    == "Publish exact crates.io package set / Publish exact crates.io package set"
+                {
+                    for item in job["steps"].as_array_mut().expect("steps") {
+                        if item["name"] == name {
+                            item["conclusion"] = json!("skipped");
+                        }
+                    }
+                }
+            }
+        } else if mutation == 7 {
+            let mut extra = artifacts["artifacts"][0].clone();
+            extra["name"] = json!(format!(
+                "rmux-downstream-apt_rpm-result-{SOURCE}-{RELEASE_ID}"
+            ));
+            artifacts["artifacts"].as_array_mut().unwrap().push(extra);
+            artifacts["total_count"] = json!(artifacts["artifacts"].as_array().unwrap().len());
+        }
+        let output = run_recovery(
+            &root,
+            failed_run(FAILED_CONTROL, "main", "failure"),
+            jobs,
+            artifacts,
+            json!({
+                "total_count": 1,
+                "artifacts": [{
+                    "id": receipt_id,
+                    "name": format!("rmux-publication-receipt-{SOURCE}-{RELEASE_ID}"),
+                    "expired": false,
+                    "workflow_run": {"id": FAILED_RUN},
+                }],
+            }),
+        );
+        fs::remove_dir_all(&root).expect("remove fixture root");
+        assert_eq!(
+            output.status.success(),
+            mutation == 0,
+            "mutation {mutation}: stdout={} stderr={}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        );
+    }
 }
 
 #[test]
