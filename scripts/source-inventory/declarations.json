@@ -983,7 +983,7 @@
         "README.md links benchmark report",
         "RMUX maintainers: benchmark evidence review"
       ],
-      "freshness": "Release scope and immutable guide input links reviewed; exact Git blob bound. Manual semantic review remains required.",
+      "freshness": "Published 0.11.0 campaign linked separately from the source tree; script and binary revisions are distinguished. No measured table or general speed claim added to source. Exact Git blob bound.",
       "owner": "RMUX maintainers",
       "role": "Maintained campaign artifact policy and renderer methodology; no measured results in source",
       "source": [
@@ -991,6 +991,7 @@
         "scripts/bench/render.py"
       ],
       "source_blobs": [
+        "322507c539a1914849165eaeb9324111287608aa",
         "e9062ef144c7864007e39214c2d596739988a2ca",
         "9a946ff775b6d3f1bebf6dd1243bc402a5bafb13",
         "ef36f225393773601ffe23350c4a0d347333f03b"
