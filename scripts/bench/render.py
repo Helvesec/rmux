@@ -14,6 +14,11 @@ from io import StringIO
 from pathlib import Path
 from typing import Any
 
+if __package__:
+    from .publication import load_campaign, methodology, published_markdown
+else:
+    from publication import load_campaign, methodology, published_markdown
+
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -336,7 +341,8 @@ def visible_operations(operations: list[dict[str, Any]], summary_rows: int) -> l
     return visible[:summary_rows]
 
 
-def platform_section(payload: dict[str, Any], summary_rows: int, asset_dir: Path) -> str:
+def platform_section(payload: dict[str, Any], summary_rows: int, asset_dir: Path,
+                     *, with_icons: bool = False) -> str:
     platform = payload["platform"]
     platform_id = str(platform["id"])
     operations = list(payload["operations"])
@@ -350,14 +356,9 @@ def platform_section(payload: dict[str, Any], summary_rows: int, asset_dir: Path
         f'<a href="{html.escape(raw_link(payload, asset_dir))}">Full Raw Benchmarks</a>'
     )
     note_line = ""
-    if platform_id == "macos":
-        note_line += (
-            "\n<p align=\"center\"><sub>macOS note: measured on a MacBook Pro. "
-            "Most operations finish around 5 ms on this machine; read those rows "
-            "as \"same speed\".</sub></p>\n"
-        )
     title = (f'<h2 align="center">{html.escape(str(platform["name"]))}</h2>'
-             if payload.get("native_only") else platform_title(platform_id, str(platform['name'])))
+             if payload.get("native_only") and not with_icons
+             else platform_title(platform_id, str(platform['name'])))
     return (
         f'<a id="{html.escape(platform_id)}"></a>\n'
         f"{title}\n\n"
@@ -367,7 +368,7 @@ def platform_section(payload: dict[str, Any], summary_rows: int, asset_dir: Path
     )
 
 
-def render_hero(mode: str) -> str:
+def render_hero(mode: str, version: str = "0.9.0") -> str:
     colors = DARK if mode == "dark" else LIGHT
     logo = logo_markup(mode)
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="156" viewBox="0 0 1500 156" role="img" aria-label="RMUX benchmark overview">
@@ -383,7 +384,7 @@ def render_hero(mode: str) -> str:
   <text x="145" y="96" fill="{colors['muted']}" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="21">Performance comparison between RMUX and tmux across common operations.</text>
   <text x="145" y="129" fill="#7dff58" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="21">Lower is faster.</text>
   <rect x="1268" y="38" width="205" height="54" rx="15" fill="{colors['panel']}" stroke="{colors['line']}"/>
-  <text x="1370" y="72" fill="{colors['text']}" text-anchor="middle" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="20" font-weight="700">RMUX v0.9.0</text>
+  <text x="1370" y="72" fill="{colors['text']}" text-anchor="middle" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="20" font-weight="700">RMUX v{version}</text>
 </svg>
 """
 
@@ -404,11 +405,11 @@ def logo_markup(mode: str) -> str:
     return f'<g transform="translate({dx:.3f} {dy:.3f}) scale({scale:.6f})">{body}</g>'
 
 
-def write_static_assets(asset_dir: Path) -> None:
+def write_static_assets(asset_dir: Path, version: str = "0.9.0") -> None:
     asset_dir.mkdir(parents=True, exist_ok=True)
     for mode in ("dark", "light"):
-        (asset_dir / f"{HERO_ASSET_STEM}-{mode}.svg").write_text(
-            render_hero(mode), encoding="utf-8"
+        (asset_dir / f"hero-v{version}-rmux-{mode}.svg").write_text(
+            render_hero(mode, version), encoding="utf-8", newline="\n"
         )
 
 
@@ -453,47 +454,9 @@ def csv_text(payload: dict[str, Any]) -> str:
 def write_csv_assets(payloads: list[dict[str, Any]], asset_dir: Path) -> None:
     asset_dir.mkdir(parents=True, exist_ok=True)
     for payload in payloads:
-        (asset_dir / csv_name(payload)).write_text(csv_text(payload), encoding="utf-8")
+        (asset_dir / csv_name(payload)).write_text(csv_text(payload), encoding="utf-8", newline="\n")
 
 
-def methodology(
-    generated: str,
-    commit: str,
-    *,
-    low: float = SAME_SPEED_RATIO_LOW,
-    high: float = SAME_SPEED_RATIO_HIGH,
-) -> str:
-    return f"""## Reproducing
-
-Run the scripts locally on each OS, gather the JSON files, and generate the Markdown:
-
-```bash
-scripts/bench/run-unix.sh --out ../rmux-benchmarks/linux.json
-scripts/bench/run-windows.ps1 -Out ../rmux-benchmarks/windows.json
-scripts/bench/run-unix.sh --out ../rmux-benchmarks/macos.json
-python3 scripts/bench/render.py ../rmux-benchmarks/*.json --native-only --output ../rmux-benchmarks/report.md --asset-dir ../rmux-benchmarks/assets
-```
-
-Each OS measures itself locally, so no number here includes SSH or remote-shell latency.
-
-Note: Scripts run safely in isolated sessions and only kill their own test processes.
-
-## Methodology
-
-The `render.py` script writes campaign Markdown and linked CSVs outside the source content, based on the JSON results. Attach them with the original JSON evidence to the campaign; publication URL pending until that campaign exists.
-
-Each JSON artifact records the commit, platform, tool versions and every p50/p95 sample behind a cell.
-
-`-`: Operation is unavailable or not comparable. Missing adapters and failed samples are omitted, never estimated.
-
-Zellij and GNU screen: results only show exact equivalents or close approximations.
-
-The campaign command uses `--native-only`: compatibility-layer columns and ratios are omitted. Windows comparators need an explicit native environment; RMUX is the native Windows collector. Without a native comparator, no ratio is displayed. The original JSON and raw CSV evidence retain all measurements. Without `--native-only`, the diagnostic renderer labels compatibility-layer tools; that output is not the publication campaign.
-
-`≈ same speed` spans {low:.2f}x to {high:.2f}x, the spread repeated samples actually show on these hosts; a narrower claim would publish host noise as a result.
-
-Generated at `{generated}` from commit `{commit}`.
-"""
 
 
 def benchmark_commit(payloads: list[dict[str, Any]]) -> str:
@@ -539,17 +502,29 @@ def main() -> int:
     parser.add_argument("--native-only", action="store_true", help="omit compatibility-layer columns and ratios for publication campaigns")
     parser.add_argument("--summary-rows", type=int, default=10)
     parser.add_argument("--write-assets", action="store_true", help="rewrite static hero SVG assets")
+    parser.add_argument("--publish-docs", action="store_true", help="publish the checked campaign page")
+    parser.add_argument("--campaign", type=Path, help="published campaign identity and hashes")
     args = parser.parse_args()
+    if args.publish_docs:
+        if (not args.native_only or not args.campaign or not args.inputs
+                or args.campaign.resolve() != REPO_ROOT / "docs/benchmarks/campaign.json"
+                or args.output.resolve() != REPO_ROOT / "docs/benchmarks.md"
+                or args.asset_dir.resolve() != REPO_ROOT / "docs/benchmarks"):
+            parser.error("publication requires native-only, campaign, and the exact docs destinations")
+    elif args.campaign:
+        parser.error("--campaign requires --publish-docs")
 
     for destination in (args.output, args.asset_dir):
         try:
             relative = destination.resolve().relative_to(REPO_ROOT)
         except ValueError:
             continue
+        if args.publish_docs:
+            continue
         if not relative.parts or relative.parts[0] != ".rmux-audit":
             parser.error("benchmark output must be outside source content or under .rmux-audit")
 
-    if args.write_assets:
+    if args.write_assets and not args.publish_docs:
         write_static_assets(args.asset_dir)
 
     if not args.inputs:
@@ -561,11 +536,21 @@ def main() -> int:
     for payload in payloads:
         payload["native_only"] = args.native_only
     payloads.sort(key=lambda payload: PLATFORM_ORDER.get(payload["platform"]["id"], 99))
+    campaign = None
+    if args.publish_docs:
+        try:
+            campaign = load_campaign(args.campaign, payloads, args.inputs, csv_text)
+        except (ValueError, TypeError, KeyError, OSError) as error:
+            parser.error(str(error))
+        write_static_assets(args.asset_dir, campaign["version"])
     write_csv_assets(payloads, args.asset_dir)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(
-        markdown(payloads, args.asset_dir, args.summary_rows).rstrip() + "\n",
+        (published_markdown(payloads, args.asset_dir, args.summary_rows, campaign,
+                            platform_section, picture) if campaign
+         else markdown(payloads, args.asset_dir, args.summary_rows)).rstrip() + "\n",
         encoding="utf-8",
+        newline="\n",
     )
     return 0
 

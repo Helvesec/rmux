@@ -11,6 +11,9 @@ ROOT = Path(__file__).resolve().parents[1]
 POLICY = ".github/release/docs-allowlist.json"
 RELEASE_REF = "v0.11.0"
 RELEASE_URL = f"https://github.com/Helvesec/rmux/releases/tag/{RELEASE_REF}"
+BENCHMARK_ASSETS = tuple("docs/benchmarks/" + name for name in (
+    "campaign.json", "linux.csv", "macos.csv", "windows.csv",
+    "hero-v0.11.0-rmux-dark.svg", "hero-v0.11.0-rmux-light.svg"))
 
 
 def git(*args):
@@ -121,7 +124,7 @@ def check():
             errors.append(f"{path}: document absent from source-inventory allowlist")
         if path.startswith(".github/ISSUE_TEMPLATE/") and path not in forms:
             errors.append(f"{path}: issue form absent from release allowlist")
-        if path.startswith("docs/benchmarks/"):
+        if path.startswith("docs/benchmarks/") and path not in BENCHMARK_ASSETS:
             errors.append(f"{path}: benchmark results belong in campaign artifacts")
     for path in sorted(forms):
         if path not in tracked:
@@ -136,7 +139,7 @@ def check():
             for field in ("version", "platform", "reproduction"):
                 if not fields.get(field, {}).get("validations", {}).get("required"):
                     errors.append(f"{path}: required {field} field missing")
-    required = ("rmux-0.11.0", "Windows 10 is not qualified", "Speed is not qualified",
+    required = ("rmux-0.11.0", "Windows 10 is not qualified", "docs/benchmarks.md",
                 "Floating panes are experimental", "Web Share is experimental",
                 "Kitty Keyboard is disabled by default", "homebrew-core", "Scoop",
                 "WinGet", "Chocolatey", "submission pending")
@@ -183,15 +186,15 @@ def check():
         for url in re.findall(r'https://rmux\.io/docs/[^\s"<>)]*', text):
             if url not in published_urls:
                 errors.append(f"{path}: replace floating hosted guides with immutable sources or pending")
-    if re.search(r"<table|\d+(?:\.\d+)?x faster|\d+\.\d+ ms", (ROOT / "docs/benchmarks.md").read_text(encoding="utf-8")):
-        errors.append("docs/benchmarks.md: measured tables belong in campaign artifacts")
+    from bench.publication import snapshot_errors
+    errors.extend(snapshot_errors(ROOT))
     return errors
 
 
 def main():
     try:
         errors = check()
-    except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError) as error:
+    except (OSError, ValueError, KeyError, TypeError, ImportError, subprocess.CalledProcessError) as error:
         errors = claim_errors((ROOT / "README.md").read_text(encoding="utf-8"), "README.md") + [str(error)]
     for error in errors:
         print(f"release-docs: {error}", file=sys.stderr)

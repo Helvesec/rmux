@@ -1,0 +1,22 @@
+{
+  "version": "0.11.0",
+  "scripts_sha": "b640f340201fcd77f2317d9fcd285fd19f4c604b",
+  "binary_sha": "d9f8563c07478319ed595c56cbe4cbeba1d483a7",
+  "campaign_url": "https://github.com/Helvesec/rmux-packages/releases/tag/benchmarks-0.11.0-20261201",
+  "comparison_url": "https://github.com/Helvesec/rmux-packages/releases/download/benchmarks-0.11.0-20261201/annexe-0.10.0-contre-0.11.0.md",
+  "generated_at": "2026-12-01T21:58:55Z",
+  "inputs": {
+    "linux": {
+      "json_sha256": "8e1a7b7f1c7f7f2b255396ed37e31b10306af2d6941e9fb27bdaef88e2857f60",
+      "csv_sha256": "658da793fb20150670e8fc1eeec701bfcc2c6b1625c87a67e5a4c02177b25116"
+    },
+    "macos": {
+      "json_sha256": "ac2aeb1c678420ea43670b1750b449809dd1bbdb6aa44c852d4cfd036d308464",
+      "csv_sha256": "224d72e77f9bf6d1591d3ed840fe7129ac099baed33c88e3c28b7c23e06f2eef"
+    },
+    "windows": {
+      "json_sha256": "ad6601a9550a2786db5a21bc65bd2deff941bf0d579ffc140ec97ad4a4520653",
+      "csv_sha256": "b0bee8f0faaed18ac59a6e5ea876fd92013ea60f84e957a26f4764a877c22e0f"
+    }
+  }
+}

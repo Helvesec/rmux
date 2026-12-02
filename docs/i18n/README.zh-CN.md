@@ -70,6 +70,7 @@ RMUX 是一个现代、异步、类型化的 Rust <strong>复用器</strong>，�
 - 本地 daemon 架构，用于 shell、pane、window、session 和 scrollback。
 - 类 tmux 命令界面，并配有聚焦的兼容性测试。
 - 原生 Linux、macOS 和 Windows 后端。
+- **基准测试：** [Linux、macOS 和 Windows 测量结果](../benchmarks.md)，附原始样本及可用的 tmux 对比。
 - 公共 Rust SDK，用于类型化自动化和终端状态断言。
 - Ratatui widget，用于在 Rust 终端应用中渲染 RMUX pane。
 - 浏览器 Web Share，提供混合后量子端到端加密。

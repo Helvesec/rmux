@@ -334,13 +334,14 @@
       "consumers": [
         "RMUX maintainers: declared responsibility to review this reference when changing its subject"
       ],
-      "freshness": "Release scope and immutable guide input links reviewed; exact Git blob bound. Manual semantic review remains required. Windows job-bound startup text introduced in cccc611a4f03e299187769e00695168f0d7a3c30; checked against the Windows CLI/SDK launch_hidden_daemon paths and readiness marker. This is source review, not native Windows certification. The current README blob includes the Ctrl+A paragraph added by d4125ee8f6b5a6add495ed7db6bab9b78d4354d6; this metadata binding does not renew native or tmux oracle evidence. S996 recomposition retains the exact README from landed lot65 commit d4125ee8f6b5a6add495ed7db6bab9b78d4354d6, including its shell-specific Ctrl+A paragraph; source correspondence is preserved from S967/S983 and R2113/R2121. This declaration adds source identity only; no new native Windows or tmux parity credit.",
+      "freshness": "Published 0.11.0 benchmark tables and CSVs reviewed against the delivered campaign; script and binary source revisions are distinct. Exact document blob bound.",
       "owner": "RMUX maintainers",
       "role": "maintained reference for README.md",
       "source": [
         "README.md"
       ],
       "source_blobs": [
+        "65f3272bfb6ac14e2ead8fe998aa18e2c362601c",
         "c4f4d5b764a1533d2f4bc49951bab8cf298d4dc1",
         "b542a9618e700e64f5fb2fb12a4a92bf786904d3",
         "97adc7b690285e5a7ed83fdd350a90d3e3d4c062",
@@ -983,14 +984,17 @@
         "README.md links benchmark report",
         "RMUX maintainers: benchmark evidence review"
       ],
-      "freshness": "Published 0.11.0 campaign linked separately from the source tree; script and binary revisions are distinguished. No measured table or general speed claim added to source. Exact Git blob bound.",
+      "freshness": "Published 0.11.0 benchmark tables and CSVs reviewed against the delivered campaign; script and binary source revisions are distinct. Exact document blob bound.",
       "owner": "RMUX maintainers",
-      "role": "Maintained campaign artifact policy and renderer methodology; no measured results in source",
+      "role": "Generated native benchmark tables, linked raw CSV samples and campaign methodology",
       "source": [
         "docs/benchmarks.md",
-        "scripts/bench/render.py"
+        "docs/benchmarks/campaign.json",
+        "scripts/bench/render.py",
+        "scripts/bench/publication.py"
       ],
       "source_blobs": [
+        "2a951eabac294685e4a9a8968d46e26d87f6ef96",
         "322507c539a1914849165eaeb9324111287608aa",
         "e9062ef144c7864007e39214c2d596739988a2ca",
         "9a946ff775b6d3f1bebf6dd1243bc402a5bafb13",
@@ -1017,13 +1021,14 @@
       "consumers": [
         "RMUX maintainers: declared responsibility to review this reference when changing its subject"
       ],
-      "freshness": "integrator067 exact80575 blob binding; retained manual semantic review duty. Source identity only, not runtime equivalence.",
+      "freshness": "Published 0.11.0 benchmark tables and CSVs reviewed against the delivered campaign; script and binary source revisions are distinct. Exact document blob bound.",
       "owner": "RMUX maintainers",
       "role": "maintained reference for docs/i18n/README.fr.md",
       "source": [
         "docs/i18n/README.fr.md"
       ],
       "source_blobs": [
+        "2ddea08f243cd5015229195dcfa9d7099b8ade8d",
         "387e2efcfb1df15d83d43384bce5c96a61ab321b",
         "62159a9e8a0719c1312960e8156c12bd2f46cd43",
         "d2d9560e21edf7127fe3cc0cb5086c41450a3cfb",
@@ -1036,13 +1041,14 @@
       "consumers": [
         "RMUX maintainers: declared responsibility to review this reference when changing its subject"
       ],
-      "freshness": "integrator067 exact80575 blob binding; retained manual semantic review duty. Source identity only, not runtime equivalence.",
+      "freshness": "Published 0.11.0 benchmark tables and CSVs reviewed against the delivered campaign; script and binary source revisions are distinct. Exact document blob bound.",
       "owner": "RMUX maintainers",
       "role": "maintained reference for docs/i18n/README.ja.md",
       "source": [
         "docs/i18n/README.ja.md"
       ],
       "source_blobs": [
+        "8a44606e5543b1d672927b2870b85fcee93ca203",
         "702e4314981edf842180fd354ddab1ffc3caa65c",
         "00a98b4c1f6fa6ade9dc15033618f6cdaec3f352",
         "952ce68235360852e7e5350fbd41445b8ac2c2dc",
@@ -1055,13 +1061,14 @@
       "consumers": [
         "RMUX maintainers: declared responsibility to review this reference when changing its subject"
       ],
-      "freshness": "integrator067 exact80575 blob binding; retained manual semantic review duty. Source identity only, not runtime equivalence.",
+      "freshness": "Published 0.11.0 benchmark tables and CSVs reviewed against the delivered campaign; script and binary source revisions are distinct. Exact document blob bound.",
       "owner": "RMUX maintainers",
       "role": "maintained reference for docs/i18n/README.zh-CN.md",
       "source": [
         "docs/i18n/README.zh-CN.md"
       ],
       "source_blobs": [
+        "5dac881c1b6c73d924a784e820bbf1ec23f4eb98",
         "35e6df201960a23798792d91930452fb45e97181",
         "b8113a96c16baf8a3da310c612087fd4c1ac8cdc",
         "254a2faec05f18885818f953392eac34cf92e785",
@@ -3278,7 +3285,8 @@
       "docs/sidebar/zh-rx-33.svg",
       "docs/sidebar/zh-rx-34.svg",
       "docs/teammate.jpg",
-      "scripts/release/package-repository-index.html"
+      "scripts/release/package-repository-index.html",
+      "docs/benchmarks/campaign.json"
     ],
     "documentation": [
       "CHANGELOG.md",
@@ -3365,7 +3373,12 @@
       "scripts/source-inventory/Cargo.lock",
       "tests/xterm-oracle/package-lock.json",
       "scripts/tmux-shims/catalogue.json",
-      "scripts/tmux-shims/manifest.json"
+      "scripts/tmux-shims/manifest.json",
+      "docs/benchmarks/linux.csv",
+      "docs/benchmarks/macos.csv",
+      "docs/benchmarks/windows.csv",
+      "docs/benchmarks/hero-v0.11.0-rmux-dark.svg",
+      "docs/benchmarks/hero-v0.11.0-rmux-light.svg"
     ],
     "production": [
       "crates/rmux-core/src/keys/default_list_keys_tmux_3_4.txt",
@@ -4080,7 +4093,8 @@
       "crates/rmux-server/tests/test_snapshot_fifo_cancel.py",
       "crates/rmux-server/tests/test_snapshot_file_reads.py",
       "crates/rmux-server/tests/test_snapshot_large_reads.py",
-      "crates/rmux-server/tests/test_source_file_cancellation.py"
+      "crates/rmux-server/tests/test_source_file_cancellation.py",
+      "scripts/bench/test_publication.py"
     ],
     "tooling": [
       "scripts/source_inventory_replay.py",
@@ -4536,7 +4550,8 @@
       "scripts/public_cut_registry.py",
       "scripts/source-inventory/budgets.json",
       "scripts/source-inventory/release-ratchets.json",
-      "scripts/source-inventory/production_budget.py"
+      "scripts/source-inventory/production_budget.py",
+      "scripts/bench/publication.py"
     ],
     "vendored": [
       "crates/rmux-web-crypto/tests/vectors/ml_kem_768_cctv_unlucky.txt",
@@ -4601,19 +4616,19 @@
       "generator": "scripts/bench/render.py"
     },
     "docs/benchmarks/linux.csv": {
-      "command": "python3 scripts/bench/render.py INPUT_JSON... --output OUTPUT.md --asset-dir OUTPUT_DIR (add --write-assets for static hero SVG)",
-      "evidence": "header of docs/benchmarks.md and renderer write_static_assets/write_csv_assets/markdown; original target/benchmarks/*.json is not tracked; full regeneration proof pending",
-      "generator": "scripts/bench/render.py"
+      "generator": "scripts/bench/render.py --native-only --publish-docs",
+      "source": "docs/benchmarks/campaign.json; scripts/bench/publication.py",
+      "evidence": "Regenerated from the campaign's SHA256-pinned JSON. CSV hashes match the delivered measurements; SVGs contain only the benchmark header, logo and release version."
     },
     "docs/benchmarks/macos.csv": {
-      "command": "python3 scripts/bench/render.py INPUT_JSON... --output OUTPUT.md --asset-dir OUTPUT_DIR (add --write-assets for static hero SVG)",
-      "evidence": "header of docs/benchmarks.md and renderer write_static_assets/write_csv_assets/markdown; original target/benchmarks/*.json is not tracked; full regeneration proof pending",
-      "generator": "scripts/bench/render.py"
+      "generator": "scripts/bench/render.py --native-only --publish-docs",
+      "source": "docs/benchmarks/campaign.json; scripts/bench/publication.py",
+      "evidence": "Regenerated from the campaign's SHA256-pinned JSON. CSV hashes match the delivered measurements; SVGs contain only the benchmark header, logo and release version."
     },
     "docs/benchmarks/windows.csv": {
-      "command": "python3 scripts/bench/render.py INPUT_JSON... --output OUTPUT.md --asset-dir OUTPUT_DIR (add --write-assets for static hero SVG)",
-      "evidence": "header of docs/benchmarks.md and renderer write_static_assets/write_csv_assets/markdown; original target/benchmarks/*.json is not tracked; full regeneration proof pending",
-      "generator": "scripts/bench/render.py"
+      "generator": "scripts/bench/render.py --native-only --publish-docs",
+      "source": "docs/benchmarks/campaign.json; scripts/bench/publication.py",
+      "evidence": "Regenerated from the campaign's SHA256-pinned JSON. CSV hashes match the delivered measurements; SVGs contain only the benchmark header, logo and release version."
     },
     "docs/rmux-logo-dark.svg": {
       "evidence": "tracked SVG header; original raster and generator version not recorded; regeneration proof pending",
@@ -4697,6 +4712,16 @@
       "generator": "python3 scripts/web_compatibility_matrix.py generate",
       "source": "scripts/web_compatibility_matrix.py; scripts/web_compatibility_model.py; scripts/web-compatibility.json",
       "evidence": "scripts/test_web_compatibility_matrix.py; scripts/test_web_compatibility_preset_contract.py; scripts/test_web_compatibility_presets.py; scripts/test_web_compatibility_regex.py; scripts/test_web_compatibility_regex_contract.py; scripts/test_web_compatibility_validation.py"
+    },
+    "docs/benchmarks/hero-v0.11.0-rmux-dark.svg": {
+      "generator": "scripts/bench/render.py --native-only --publish-docs",
+      "source": "docs/benchmarks/campaign.json; scripts/bench/publication.py",
+      "evidence": "Regenerated from the campaign's SHA256-pinned JSON. CSV hashes match the delivered measurements; SVGs contain only the benchmark header, logo and release version."
+    },
+    "docs/benchmarks/hero-v0.11.0-rmux-light.svg": {
+      "generator": "scripts/bench/render.py --native-only --publish-docs",
+      "source": "docs/benchmarks/campaign.json; scripts/bench/publication.py",
+      "evidence": "Regenerated from the campaign's SHA256-pinned JSON. CSV hashes match the delivered measurements; SVGs contain only the benchmark header, logo and release version."
     }
   },
   "rust_roots": {

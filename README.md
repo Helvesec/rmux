@@ -90,7 +90,7 @@ and exposes status through its existing format API. See
 - **Automation:** typed Rust SDK; historical Python/TypeScript wrappers for RMUX 0.6.
 - **Native cross-platform runtime:** Linux, macOS, and Windows backends. Windows 10 is not qualified for 0.11.
 - **tmux-compatible command surface:** 90+ commands covered by focused compatibility tests.
-- **Performance evidence:** Speed is not qualified for 0.11; [benchmark campaign artifacts](docs/benchmarks.md) are pending.
+- **Benchmarks:** [Linux, macOS and Windows results](docs/benchmarks.md), with raw samples and comparisons against tmux where available.
 - **Web Share is experimental:** browser-shared sessions with hybrid post-quantum end-to-end encryption; use loopback while external access qualification is pending.
 - **Floating panes are experimental:** their release qualification is pending.
 - **Kitty Keyboard is disabled by default:** extended keyboard negotiation is not qualified; conventional keyboard input remains the default.

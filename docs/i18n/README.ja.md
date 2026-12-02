@@ -70,6 +70,7 @@ CLI から使うことも、セッションをブラウザに共有すること�
 - shell、pane、window、session、scrollback のためのローカル daemon アーキテクチャ。
 - 集中的な互換性テストを備えた tmux 風コマンドサーフェス。
 - Linux、macOS、Windows のネイティブバックエンド。
+- **ベンチマーク：** [Linux、macOS、Windows の測定結果](../benchmarks.md)。生のサンプルと、測定可能な環境での tmux 比較を掲載しています。
 - 型付き自動化とターミナル状態アサーションのための公開 Rust SDK。
 - Rust ターミナルアプリケーションで RMUX pane を描画する Ratatui ウィジェット。
 - ハイブリッド・ポスト量子エンドツーエンド暗号化を備えたブラウザ Web Share。

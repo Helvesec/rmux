@@ -1,0 +1,1111 @@
+platform,commit,operation,scenario,tool,sample_index,sample_ms,p50_ms,p95_ms
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_warm_sh,Create background session (default shell),rmux,0,6.277,6.531,6.818
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_warm_sh,Create background session (default shell),rmux,1,6.728,6.531,6.818
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_warm_sh,Create background session (default shell),rmux,2,6.818,6.531,6.818
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_warm_sh,Create background session (default shell),rmux,3,6.622,6.531,6.818
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_warm_sh,Create background session (default shell),rmux,4,6.595,6.531,6.818
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_warm_sh,Create background session (default shell),rmux,5,6.444,6.531,6.818
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_warm_sh,Create background session (default shell),rmux,6,6.445,6.531,6.818
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_warm_sh,Create background session (default shell),rmux,7,6.505,6.531,6.818
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_warm_sh,Create background session (default shell),rmux,8,6.626,6.531,6.818
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_warm_sh,Create background session (default shell),rmux,9,6.632,6.531,6.818
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_warm_sh,Create background session (default shell),rmux,10,6.552,6.531,6.818
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_warm_sh,Create background session (default shell),rmux,11,6.52,6.531,6.818
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_warm_sh,Create background session (default shell),rmux,12,6.531,6.531,6.818
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_warm_sh,Create background session (default shell),rmux,13,6.355,6.531,6.818
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_warm_sh,Create background session (default shell),rmux,14,6.454,6.531,6.818
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_warm_sh,Create background session (default shell),tmux,0,3.934,4.096,4.325
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_warm_sh,Create background session (default shell),tmux,1,4.153,4.096,4.325
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_warm_sh,Create background session (default shell),tmux,2,4.082,4.096,4.325
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_warm_sh,Create background session (default shell),tmux,3,4.244,4.096,4.325
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_warm_sh,Create background session (default shell),tmux,4,4.096,4.096,4.325
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_warm_sh,Create background session (default shell),tmux,5,4.01,4.096,4.325
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_warm_sh,Create background session (default shell),tmux,6,3.99,4.096,4.325
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_warm_sh,Create background session (default shell),tmux,7,4.225,4.096,4.325
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_warm_sh,Create background session (default shell),tmux,8,4.014,4.096,4.325
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_warm_sh,Create background session (default shell),tmux,9,4.284,4.096,4.325
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_warm_sh,Create background session (default shell),tmux,10,3.87,4.096,4.325
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_warm_sh,Create background session (default shell),tmux,11,4.168,4.096,4.325
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_warm_sh,Create background session (default shell),tmux,12,4.125,4.096,4.325
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_warm_sh,Create background session (default shell),tmux,13,4.325,4.096,4.325
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_warm_sh,Create background session (default shell),tmux,14,3.977,4.096,4.325
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_sessions_default,List sessions,rmux,0,3.063,2.999,3.263
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_sessions_default,List sessions,rmux,1,3.263,2.999,3.263
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_sessions_default,List sessions,rmux,2,2.987,2.999,3.263
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_sessions_default,List sessions,rmux,3,3.037,2.999,3.263
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_sessions_default,List sessions,rmux,4,2.933,2.999,3.263
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_sessions_default,List sessions,rmux,5,2.933,2.999,3.263
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_sessions_default,List sessions,rmux,6,2.885,2.999,3.263
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_sessions_default,List sessions,rmux,7,2.988,2.999,3.263
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_sessions_default,List sessions,rmux,8,2.999,2.999,3.263
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_sessions_default,List sessions,rmux,9,2.971,2.999,3.263
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_sessions_default,List sessions,rmux,10,3.018,2.999,3.263
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_sessions_default,List sessions,rmux,11,3.115,2.999,3.263
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_sessions_default,List sessions,rmux,12,2.89,2.999,3.263
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_sessions_default,List sessions,rmux,13,3.022,2.999,3.263
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_sessions_default,List sessions,rmux,14,3.004,2.999,3.263
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_sessions_default,List sessions,tmux,0,3.125,3.379,12.618
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_sessions_default,List sessions,tmux,1,3.221,3.379,12.618
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_sessions_default,List sessions,tmux,2,11.687,3.379,12.618
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_sessions_default,List sessions,tmux,3,3.379,3.379,12.618
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_sessions_default,List sessions,tmux,4,5.459,3.379,12.618
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_sessions_default,List sessions,tmux,5,3.232,3.379,12.618
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_sessions_default,List sessions,tmux,6,10.844,3.379,12.618
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_sessions_default,List sessions,tmux,7,3.127,3.379,12.618
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_sessions_default,List sessions,tmux,8,9.819,3.379,12.618
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_sessions_default,List sessions,tmux,9,3.141,3.379,12.618
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_sessions_default,List sessions,tmux,10,3.83,3.379,12.618
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_sessions_default,List sessions,tmux,11,3.185,3.379,12.618
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_sessions_default,List sessions,tmux,12,12.618,3.379,12.618
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_sessions_default,List sessions,tmux,13,3.117,3.379,12.618
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_sessions_default,List sessions,tmux,14,12.033,3.379,12.618
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_sessions_default,List sessions,screen,0,2.747,2.871,3.145
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_sessions_default,List sessions,screen,1,2.898,2.871,3.145
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_sessions_default,List sessions,screen,2,3.145,2.871,3.145
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_sessions_default,List sessions,screen,3,2.799,2.871,3.145
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_sessions_default,List sessions,screen,4,2.852,2.871,3.145
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_sessions_default,List sessions,screen,5,2.813,2.871,3.145
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_sessions_default,List sessions,screen,6,2.871,2.871,3.145
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_sessions_default,List sessions,screen,7,2.871,2.871,3.145
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_sessions_default,List sessions,screen,8,3.046,2.871,3.145
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_sessions_default,List sessions,screen,9,2.82,2.871,3.145
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_sessions_default,List sessions,screen,10,2.918,2.871,3.145
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_sessions_default,List sessions,screen,11,2.832,2.871,3.145
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_sessions_default,List sessions,screen,12,2.888,2.871,3.145
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_sessions_default,List sessions,screen,13,2.802,2.871,3.145
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_sessions_default,List sessions,screen,14,2.908,2.871,3.145
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_detached_sh,Split pane left/right,rmux,0,7.877,7.041,8.213
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_detached_sh,Split pane left/right,rmux,1,6.804,7.041,8.213
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_detached_sh,Split pane left/right,rmux,2,8.213,7.041,8.213
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_detached_sh,Split pane left/right,rmux,3,6.68,7.041,8.213
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_detached_sh,Split pane left/right,rmux,4,7.041,7.041,8.213
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_detached_sh,Split pane left/right,rmux,5,6.964,7.041,8.213
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_detached_sh,Split pane left/right,rmux,6,7.486,7.041,8.213
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_detached_sh,Split pane left/right,rmux,7,6.968,7.041,8.213
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_detached_sh,Split pane left/right,rmux,8,7.246,7.041,8.213
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_detached_sh,Split pane left/right,rmux,9,7.141,7.041,8.213
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_detached_sh,Split pane left/right,rmux,10,7.128,7.041,8.213
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_detached_sh,Split pane left/right,rmux,11,6.99,7.041,8.213
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_detached_sh,Split pane left/right,rmux,12,6.92,7.041,8.213
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_detached_sh,Split pane left/right,rmux,13,7.029,7.041,8.213
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_detached_sh,Split pane left/right,rmux,14,7.266,7.041,8.213
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_detached_sh,Split pane left/right,tmux,0,3.908,3.862,4.01
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_detached_sh,Split pane left/right,tmux,1,3.782,3.862,4.01
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_detached_sh,Split pane left/right,tmux,2,3.809,3.862,4.01
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_detached_sh,Split pane left/right,tmux,3,3.965,3.862,4.01
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_detached_sh,Split pane left/right,tmux,4,3.743,3.862,4.01
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_detached_sh,Split pane left/right,tmux,5,3.706,3.862,4.01
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_detached_sh,Split pane left/right,tmux,6,3.907,3.862,4.01
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_detached_sh,Split pane left/right,tmux,7,4.01,3.862,4.01
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_detached_sh,Split pane left/right,tmux,8,3.716,3.862,4.01
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_detached_sh,Split pane left/right,tmux,9,3.676,3.862,4.01
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_detached_sh,Split pane left/right,tmux,10,3.862,3.862,4.01
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_detached_sh,Split pane left/right,tmux,11,3.825,3.862,4.01
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_detached_sh,Split pane left/right,tmux,12,3.862,3.862,4.01
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_detached_sh,Split pane left/right,tmux,13,3.876,3.862,4.01
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_detached_sh,Split pane left/right,tmux,14,3.97,3.862,4.01
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_detached_sh,Split pane top/bottom,rmux,0,6.924,7.025,7.771
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_detached_sh,Split pane top/bottom,rmux,1,6.872,7.025,7.771
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_detached_sh,Split pane top/bottom,rmux,2,6.93,7.025,7.771
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_detached_sh,Split pane top/bottom,rmux,3,7.404,7.025,7.771
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_detached_sh,Split pane top/bottom,rmux,4,7.628,7.025,7.771
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_detached_sh,Split pane top/bottom,rmux,5,7.622,7.025,7.771
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_detached_sh,Split pane top/bottom,rmux,6,6.987,7.025,7.771
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_detached_sh,Split pane top/bottom,rmux,7,7.615,7.025,7.771
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_detached_sh,Split pane top/bottom,rmux,8,7.771,7.025,7.771
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_detached_sh,Split pane top/bottom,rmux,9,7.004,7.025,7.771
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_detached_sh,Split pane top/bottom,rmux,10,6.68,7.025,7.771
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_detached_sh,Split pane top/bottom,rmux,11,7.025,7.025,7.771
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_detached_sh,Split pane top/bottom,rmux,12,7.139,7.025,7.771
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_detached_sh,Split pane top/bottom,rmux,13,6.964,7.025,7.771
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_detached_sh,Split pane top/bottom,rmux,14,7.468,7.025,7.771
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_detached_sh,Split pane top/bottom,tmux,0,3.76,3.842,4.027
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_detached_sh,Split pane top/bottom,tmux,1,4.027,3.842,4.027
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_detached_sh,Split pane top/bottom,tmux,2,3.796,3.842,4.027
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_detached_sh,Split pane top/bottom,tmux,3,3.806,3.842,4.027
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_detached_sh,Split pane top/bottom,tmux,4,3.768,3.842,4.027
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_detached_sh,Split pane top/bottom,tmux,5,3.86,3.842,4.027
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_detached_sh,Split pane top/bottom,tmux,6,3.764,3.842,4.027
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_detached_sh,Split pane top/bottom,tmux,7,3.842,3.842,4.027
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_detached_sh,Split pane top/bottom,tmux,8,3.651,3.842,4.027
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_detached_sh,Split pane top/bottom,tmux,9,4.018,3.842,4.027
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_detached_sh,Split pane top/bottom,tmux,10,4.025,3.842,4.027
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_detached_sh,Split pane top/bottom,tmux,11,3.877,3.842,4.027
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_detached_sh,Split pane top/bottom,tmux,12,3.899,3.842,4.027
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_detached_sh,Split pane top/bottom,tmux,13,3.987,3.842,4.027
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_detached_sh,Split pane top/bottom,tmux,14,3.808,3.842,4.027
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,send_keys_detached_round_trip,Send keys to pane/window,rmux,0,2.904,2.996,3.158
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,send_keys_detached_round_trip,Send keys to pane/window,rmux,1,2.898,2.996,3.158
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,send_keys_detached_round_trip,Send keys to pane/window,rmux,2,2.879,2.996,3.158
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,send_keys_detached_round_trip,Send keys to pane/window,rmux,3,2.884,2.996,3.158
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,send_keys_detached_round_trip,Send keys to pane/window,rmux,4,2.982,2.996,3.158
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,send_keys_detached_round_trip,Send keys to pane/window,rmux,5,3.006,2.996,3.158
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,send_keys_detached_round_trip,Send keys to pane/window,rmux,6,3.158,2.996,3.158
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,send_keys_detached_round_trip,Send keys to pane/window,rmux,7,3.026,2.996,3.158
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,send_keys_detached_round_trip,Send keys to pane/window,rmux,8,3.026,2.996,3.158
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,send_keys_detached_round_trip,Send keys to pane/window,rmux,9,2.903,2.996,3.158
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,send_keys_detached_round_trip,Send keys to pane/window,rmux,10,3.138,2.996,3.158
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,send_keys_detached_round_trip,Send keys to pane/window,rmux,11,2.997,2.996,3.158
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,send_keys_detached_round_trip,Send keys to pane/window,rmux,12,2.996,2.996,3.158
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,send_keys_detached_round_trip,Send keys to pane/window,rmux,13,2.904,2.996,3.158
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,send_keys_detached_round_trip,Send keys to pane/window,rmux,14,3.036,2.996,3.158
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,send_keys_detached_round_trip,Send keys to pane/window,tmux,0,3.084,3.084,10.094
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,send_keys_detached_round_trip,Send keys to pane/window,tmux,1,7.484,3.084,10.094
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,send_keys_detached_round_trip,Send keys to pane/window,tmux,2,2.916,3.084,10.094
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,send_keys_detached_round_trip,Send keys to pane/window,tmux,3,10.094,3.084,10.094
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,send_keys_detached_round_trip,Send keys to pane/window,tmux,4,2.955,3.084,10.094
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,send_keys_detached_round_trip,Send keys to pane/window,tmux,5,5.264,3.084,10.094
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,send_keys_detached_round_trip,Send keys to pane/window,tmux,6,3.043,3.084,10.094
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,send_keys_detached_round_trip,Send keys to pane/window,tmux,7,6.965,3.084,10.094
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,send_keys_detached_round_trip,Send keys to pane/window,tmux,8,2.998,3.084,10.094
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,send_keys_detached_round_trip,Send keys to pane/window,tmux,9,3.933,3.084,10.094
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,send_keys_detached_round_trip,Send keys to pane/window,tmux,10,3.016,3.084,10.094
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,send_keys_detached_round_trip,Send keys to pane/window,tmux,11,3.609,3.084,10.094
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,send_keys_detached_round_trip,Send keys to pane/window,tmux,12,2.928,3.084,10.094
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,send_keys_detached_round_trip,Send keys to pane/window,tmux,13,8.953,3.084,10.094
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,send_keys_detached_round_trip,Send keys to pane/window,tmux,14,2.98,3.084,10.094
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,send_keys_detached_round_trip,Send keys to pane/window,screen,0,2.85,2.877,8.232
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,send_keys_detached_round_trip,Send keys to pane/window,screen,1,8.189,2.877,8.232
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,send_keys_detached_round_trip,Send keys to pane/window,screen,2,2.832,2.877,8.232
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,send_keys_detached_round_trip,Send keys to pane/window,screen,3,2.877,2.877,8.232
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,send_keys_detached_round_trip,Send keys to pane/window,screen,4,2.834,2.877,8.232
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,send_keys_detached_round_trip,Send keys to pane/window,screen,5,5.229,2.877,8.232
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,send_keys_detached_round_trip,Send keys to pane/window,screen,6,2.832,2.877,8.232
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,send_keys_detached_round_trip,Send keys to pane/window,screen,7,2.862,2.877,8.232
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,send_keys_detached_round_trip,Send keys to pane/window,screen,8,2.896,2.877,8.232
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,send_keys_detached_round_trip,Send keys to pane/window,screen,9,3.005,2.877,8.232
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,send_keys_detached_round_trip,Send keys to pane/window,screen,10,2.866,2.877,8.232
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,send_keys_detached_round_trip,Send keys to pane/window,screen,11,8.232,2.877,8.232
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,send_keys_detached_round_trip,Send keys to pane/window,screen,12,2.886,2.877,8.232
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,send_keys_detached_round_trip,Send keys to pane/window,screen,13,2.811,2.877,8.232
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,send_keys_detached_round_trip,Send keys to pane/window,screen,14,2.878,2.877,8.232
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_80x24,Capture visible output,rmux,0,2.995,3.001,4.127
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_80x24,Capture visible output,rmux,1,4.127,3.001,4.127
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_80x24,Capture visible output,rmux,2,2.935,3.001,4.127
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_80x24,Capture visible output,rmux,3,4.017,3.001,4.127
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_80x24,Capture visible output,rmux,4,3.001,3.001,4.127
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_80x24,Capture visible output,rmux,5,3.288,3.001,4.127
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_80x24,Capture visible output,rmux,6,2.95,3.001,4.127
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_80x24,Capture visible output,rmux,7,3.0,3.001,4.127
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_80x24,Capture visible output,rmux,8,2.924,3.001,4.127
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_80x24,Capture visible output,rmux,9,3.142,3.001,4.127
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_80x24,Capture visible output,rmux,10,2.965,3.001,4.127
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_80x24,Capture visible output,rmux,11,3.153,3.001,4.127
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_80x24,Capture visible output,rmux,12,2.956,3.001,4.127
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_80x24,Capture visible output,rmux,13,3.09,3.001,4.127
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_80x24,Capture visible output,rmux,14,3.059,3.001,4.127
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_80x24,Capture visible output,tmux,0,3.6,3.192,11.227
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_80x24,Capture visible output,tmux,1,3.192,3.192,11.227
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_80x24,Capture visible output,tmux,2,3.499,3.192,11.227
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_80x24,Capture visible output,tmux,3,3.013,3.192,11.227
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_80x24,Capture visible output,tmux,4,11.227,3.192,11.227
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_80x24,Capture visible output,tmux,5,3.009,3.192,11.227
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_80x24,Capture visible output,tmux,6,10.632,3.192,11.227
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_80x24,Capture visible output,tmux,7,2.985,3.192,11.227
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_80x24,Capture visible output,tmux,8,5.719,3.192,11.227
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_80x24,Capture visible output,tmux,9,3.145,3.192,11.227
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_80x24,Capture visible output,tmux,10,4.991,3.192,11.227
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_80x24,Capture visible output,tmux,11,2.94,3.192,11.227
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_80x24,Capture visible output,tmux,12,6.525,3.192,11.227
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_80x24,Capture visible output,tmux,13,2.985,3.192,11.227
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_80x24,Capture visible output,tmux,14,3.087,3.192,11.227
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_80x24,Capture visible output,screen,0,2.873,2.885,3.623
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_80x24,Capture visible output,screen,1,2.943,2.885,3.623
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_80x24,Capture visible output,screen,2,2.899,2.885,3.623
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_80x24,Capture visible output,screen,3,2.739,2.885,3.623
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_80x24,Capture visible output,screen,4,2.895,2.885,3.623
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_80x24,Capture visible output,screen,5,2.779,2.885,3.623
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_80x24,Capture visible output,screen,6,2.884,2.885,3.623
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_80x24,Capture visible output,screen,7,2.732,2.885,3.623
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_80x24,Capture visible output,screen,8,2.901,2.885,3.623
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_80x24,Capture visible output,screen,9,2.895,2.885,3.623
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_80x24,Capture visible output,screen,10,2.952,2.885,3.623
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_80x24,Capture visible output,screen,11,2.852,2.885,3.623
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_80x24,Capture visible output,screen,12,2.829,2.885,3.623
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_80x24,Capture visible output,screen,13,2.885,2.885,3.623
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_80x24,Capture visible output,screen,14,3.623,2.885,3.623
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_200x50_scrollback_10k,Capture full scrollback,rmux,0,3.337,2.844,3.337
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_200x50_scrollback_10k,Capture full scrollback,rmux,1,2.95,2.844,3.337
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_200x50_scrollback_10k,Capture full scrollback,rmux,2,2.839,2.844,3.337
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_200x50_scrollback_10k,Capture full scrollback,rmux,3,2.934,2.844,3.337
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_200x50_scrollback_10k,Capture full scrollback,rmux,4,2.851,2.844,3.337
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_200x50_scrollback_10k,Capture full scrollback,rmux,5,2.879,2.844,3.337
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_200x50_scrollback_10k,Capture full scrollback,rmux,6,2.762,2.844,3.337
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_200x50_scrollback_10k,Capture full scrollback,rmux,7,2.762,2.844,3.337
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_200x50_scrollback_10k,Capture full scrollback,rmux,8,2.814,2.844,3.337
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_200x50_scrollback_10k,Capture full scrollback,rmux,9,2.844,2.844,3.337
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_200x50_scrollback_10k,Capture full scrollback,rmux,10,2.854,2.844,3.337
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_200x50_scrollback_10k,Capture full scrollback,rmux,11,2.781,2.844,3.337
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_200x50_scrollback_10k,Capture full scrollback,rmux,12,2.894,2.844,3.337
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_200x50_scrollback_10k,Capture full scrollback,rmux,13,2.786,2.844,3.337
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_200x50_scrollback_10k,Capture full scrollback,rmux,14,2.759,2.844,3.337
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_200x50_scrollback_10k,Capture full scrollback,tmux,0,3.74,3.195,3.74
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_200x50_scrollback_10k,Capture full scrollback,tmux,1,3.408,3.195,3.74
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_200x50_scrollback_10k,Capture full scrollback,tmux,2,3.195,3.195,3.74
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_200x50_scrollback_10k,Capture full scrollback,tmux,3,3.18,3.195,3.74
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_200x50_scrollback_10k,Capture full scrollback,tmux,4,3.226,3.195,3.74
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_200x50_scrollback_10k,Capture full scrollback,tmux,5,3.268,3.195,3.74
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_200x50_scrollback_10k,Capture full scrollback,tmux,6,3.127,3.195,3.74
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_200x50_scrollback_10k,Capture full scrollback,tmux,7,3.16,3.195,3.74
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_200x50_scrollback_10k,Capture full scrollback,tmux,8,3.129,3.195,3.74
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_200x50_scrollback_10k,Capture full scrollback,tmux,9,3.199,3.195,3.74
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_200x50_scrollback_10k,Capture full scrollback,tmux,10,3.261,3.195,3.74
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_200x50_scrollback_10k,Capture full scrollback,tmux,11,3.225,3.195,3.74
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_200x50_scrollback_10k,Capture full scrollback,tmux,12,3.189,3.195,3.74
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_200x50_scrollback_10k,Capture full scrollback,tmux,13,3.17,3.195,3.74
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_200x50_scrollback_10k,Capture full scrollback,tmux,14,3.112,3.195,3.74
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_200x50_scrollback_10k,Capture full scrollback,screen,0,2.334,2.215,2.625
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_200x50_scrollback_10k,Capture full scrollback,screen,1,2.265,2.215,2.625
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_200x50_scrollback_10k,Capture full scrollback,screen,2,2.17,2.215,2.625
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_200x50_scrollback_10k,Capture full scrollback,screen,3,2.148,2.215,2.625
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_200x50_scrollback_10k,Capture full scrollback,screen,4,2.182,2.215,2.625
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_200x50_scrollback_10k,Capture full scrollback,screen,5,2.285,2.215,2.625
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_200x50_scrollback_10k,Capture full scrollback,screen,6,2.177,2.215,2.625
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_200x50_scrollback_10k,Capture full scrollback,screen,7,2.215,2.215,2.625
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_200x50_scrollback_10k,Capture full scrollback,screen,8,2.224,2.215,2.625
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_200x50_scrollback_10k,Capture full scrollback,screen,9,2.21,2.215,2.625
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_200x50_scrollback_10k,Capture full scrollback,screen,10,2.209,2.215,2.625
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_200x50_scrollback_10k,Capture full scrollback,screen,11,2.203,2.215,2.625
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_200x50_scrollback_10k,Capture full scrollback,screen,12,2.291,2.215,2.625
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_200x50_scrollback_10k,Capture full scrollback,screen,13,2.378,2.215,2.625
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_200x50_scrollback_10k,Capture full scrollback,screen,14,2.625,2.215,2.625
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_windows_20,List tabs/windows,rmux,0,3.125,4.813,8.272
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_windows_20,List tabs/windows,rmux,1,5.564,4.813,8.272
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_windows_20,List tabs/windows,rmux,2,4.573,4.813,8.272
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_windows_20,List tabs/windows,rmux,3,4.397,4.813,8.272
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_windows_20,List tabs/windows,rmux,4,6.615,4.813,8.272
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_windows_20,List tabs/windows,rmux,5,5.806,4.813,8.272
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_windows_20,List tabs/windows,rmux,6,4.7,4.813,8.272
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_windows_20,List tabs/windows,rmux,7,4.994,4.813,8.272
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_windows_20,List tabs/windows,rmux,8,4.731,4.813,8.272
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_windows_20,List tabs/windows,rmux,9,4.745,4.813,8.272
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_windows_20,List tabs/windows,rmux,10,4.554,4.813,8.272
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_windows_20,List tabs/windows,rmux,11,4.813,4.813,8.272
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_windows_20,List tabs/windows,rmux,12,5.126,4.813,8.272
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_windows_20,List tabs/windows,rmux,13,6.267,4.813,8.272
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_windows_20,List tabs/windows,rmux,14,8.272,4.813,8.272
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_windows_20,List tabs/windows,tmux,0,3.191,5.401,6.953
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_windows_20,List tabs/windows,tmux,1,5.631,5.401,6.953
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_windows_20,List tabs/windows,tmux,2,5.642,5.401,6.953
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_windows_20,List tabs/windows,tmux,3,5.371,5.401,6.953
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_windows_20,List tabs/windows,tmux,4,6.953,5.401,6.953
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_windows_20,List tabs/windows,tmux,5,5.922,5.401,6.953
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_windows_20,List tabs/windows,tmux,6,5.359,5.401,6.953
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_windows_20,List tabs/windows,tmux,7,5.401,5.401,6.953
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_windows_20,List tabs/windows,tmux,8,5.401,5.401,6.953
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_windows_20,List tabs/windows,tmux,9,5.829,5.401,6.953
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_windows_20,List tabs/windows,tmux,10,5.405,5.401,6.953
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_windows_20,List tabs/windows,tmux,11,6.397,5.401,6.953
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_windows_20,List tabs/windows,tmux,12,5.331,5.401,6.953
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_windows_20,List tabs/windows,tmux,13,5.307,5.401,6.953
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_windows_20,List tabs/windows,tmux,14,5.382,5.401,6.953
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_windows_20,List tabs/windows,screen,0,6.281,5.125,11.527
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_windows_20,List tabs/windows,screen,1,5.275,5.125,11.527
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_windows_20,List tabs/windows,screen,2,5.814,5.125,11.527
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_windows_20,List tabs/windows,screen,3,5.125,5.125,11.527
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_windows_20,List tabs/windows,screen,4,11.527,5.125,11.527
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_windows_20,List tabs/windows,screen,5,7.415,5.125,11.527
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_windows_20,List tabs/windows,screen,6,4.976,5.125,11.527
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_windows_20,List tabs/windows,screen,7,5.058,5.125,11.527
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_windows_20,List tabs/windows,screen,8,4.446,5.125,11.527
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_windows_20,List tabs/windows,screen,9,4.797,5.125,11.527
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_windows_20,List tabs/windows,screen,10,4.793,5.125,11.527
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_windows_20,List tabs/windows,screen,11,4.819,5.125,11.527
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_windows_20,List tabs/windows,screen,12,4.582,5.125,11.527
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_windows_20,List tabs/windows,screen,13,6.136,5.125,11.527
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_windows_20,List tabs/windows,screen,14,8.026,5.125,11.527
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_1,Grow pane by 1 cell,rmux,0,7.698,2.952,7.698
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_1,Grow pane by 1 cell,rmux,1,2.912,2.952,7.698
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_1,Grow pane by 1 cell,rmux,2,2.982,2.952,7.698
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_1,Grow pane by 1 cell,rmux,3,2.901,2.952,7.698
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_1,Grow pane by 1 cell,rmux,4,2.887,2.952,7.698
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_1,Grow pane by 1 cell,rmux,5,2.91,2.952,7.698
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_1,Grow pane by 1 cell,rmux,6,2.905,2.952,7.698
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_1,Grow pane by 1 cell,rmux,7,2.866,2.952,7.698
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_1,Grow pane by 1 cell,rmux,8,2.952,2.952,7.698
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_1,Grow pane by 1 cell,rmux,9,2.964,2.952,7.698
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_1,Grow pane by 1 cell,rmux,10,3.228,2.952,7.698
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_1,Grow pane by 1 cell,rmux,11,3.083,2.952,7.698
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_1,Grow pane by 1 cell,rmux,12,2.996,2.952,7.698
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_1,Grow pane by 1 cell,rmux,13,2.858,2.952,7.698
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_1,Grow pane by 1 cell,rmux,14,2.969,2.952,7.698
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_1,Grow pane by 1 cell,tmux,0,3.239,3.012,3.388
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_1,Grow pane by 1 cell,tmux,1,3.012,3.012,3.388
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_1,Grow pane by 1 cell,tmux,2,2.97,3.012,3.388
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_1,Grow pane by 1 cell,tmux,3,2.974,3.012,3.388
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_1,Grow pane by 1 cell,tmux,4,3.22,3.012,3.388
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_1,Grow pane by 1 cell,tmux,5,2.957,3.012,3.388
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_1,Grow pane by 1 cell,tmux,6,3.056,3.012,3.388
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_1,Grow pane by 1 cell,tmux,7,2.94,3.012,3.388
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_1,Grow pane by 1 cell,tmux,8,3.082,3.012,3.388
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_1,Grow pane by 1 cell,tmux,9,3.153,3.012,3.388
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_1,Grow pane by 1 cell,tmux,10,3.388,3.012,3.388
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_1,Grow pane by 1 cell,tmux,11,3.131,3.012,3.388
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_1,Grow pane by 1 cell,tmux,12,2.929,3.012,3.388
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_1,Grow pane by 1 cell,tmux,13,2.885,3.012,3.388
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_1,Grow pane by 1 cell,tmux,14,2.938,3.012,3.388
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_session,Terminate session,rmux,0,3.003,3.035,3.175
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_session,Terminate session,rmux,1,3.119,3.035,3.175
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_session,Terminate session,rmux,2,3.041,3.035,3.175
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_session,Terminate session,rmux,3,2.994,3.035,3.175
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_session,Terminate session,rmux,4,3.011,3.035,3.175
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_session,Terminate session,rmux,5,3.175,3.035,3.175
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_session,Terminate session,rmux,6,3.035,3.035,3.175
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_session,Terminate session,rmux,7,2.96,3.035,3.175
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_session,Terminate session,rmux,8,3.043,3.035,3.175
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_session,Terminate session,rmux,9,2.967,3.035,3.175
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_session,Terminate session,rmux,10,3.053,3.035,3.175
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_session,Terminate session,rmux,11,3.061,3.035,3.175
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_session,Terminate session,rmux,12,3.017,3.035,3.175
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_session,Terminate session,rmux,13,3.088,3.035,3.175
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_session,Terminate session,rmux,14,2.995,3.035,3.175
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_session,Terminate session,tmux,0,3.025,3.039,3.111
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_session,Terminate session,tmux,1,3.109,3.039,3.111
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_session,Terminate session,tmux,2,2.949,3.039,3.111
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_session,Terminate session,tmux,3,3.111,3.039,3.111
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_session,Terminate session,tmux,4,2.926,3.039,3.111
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_session,Terminate session,tmux,5,3.041,3.039,3.111
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_session,Terminate session,tmux,6,2.95,3.039,3.111
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_session,Terminate session,tmux,7,3.11,3.039,3.111
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_session,Terminate session,tmux,8,3.057,3.039,3.111
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_session,Terminate session,tmux,9,2.932,3.039,3.111
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_session,Terminate session,tmux,10,3.039,3.039,3.111
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_session,Terminate session,tmux,11,3.042,3.039,3.111
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_session,Terminate session,tmux,12,2.913,3.039,3.111
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_session,Terminate session,tmux,13,3.052,3.039,3.111
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_session,Terminate session,tmux,14,2.946,3.039,3.111
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_session,Terminate session,screen,0,2.822,2.821,2.97
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_session,Terminate session,screen,1,2.718,2.821,2.97
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_session,Terminate session,screen,2,2.821,2.821,2.97
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_session,Terminate session,screen,3,2.788,2.821,2.97
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_session,Terminate session,screen,4,2.656,2.821,2.97
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_session,Terminate session,screen,5,2.858,2.821,2.97
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_session,Terminate session,screen,6,2.833,2.821,2.97
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_session,Terminate session,screen,7,2.707,2.821,2.97
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_session,Terminate session,screen,8,2.835,2.821,2.97
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_session,Terminate session,screen,9,2.767,2.821,2.97
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_session,Terminate session,screen,10,2.799,2.821,2.97
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_session,Terminate session,screen,11,2.937,2.821,2.97
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_session,Terminate session,screen,12,2.806,2.821,2.97
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_session,Terminate session,screen,13,2.97,2.821,2.97
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_session,Terminate session,screen,14,2.868,2.821,2.97
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_commands,List available commands,rmux,0,5.628,5.316,6.012
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_commands,List available commands,rmux,1,5.439,5.316,6.012
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_commands,List available commands,rmux,2,6.012,5.316,6.012
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_commands,List available commands,rmux,3,5.316,5.316,6.012
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_commands,List available commands,rmux,4,4.997,5.316,6.012
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_commands,List available commands,rmux,5,5.447,5.316,6.012
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_commands,List available commands,rmux,6,5.241,5.316,6.012
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_commands,List available commands,rmux,7,5.174,5.316,6.012
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_commands,List available commands,rmux,8,4.861,5.316,6.012
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_commands,List available commands,rmux,9,5.216,5.316,6.012
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_commands,List available commands,rmux,10,4.932,5.316,6.012
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_commands,List available commands,rmux,11,5.444,5.316,6.012
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_commands,List available commands,rmux,12,5.106,5.316,6.012
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_commands,List available commands,rmux,13,5.728,5.316,6.012
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_commands,List available commands,rmux,14,5.514,5.316,6.012
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_commands,List available commands,tmux,0,7.96,8.034,8.589
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_commands,List available commands,tmux,1,7.868,8.034,8.589
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_commands,List available commands,tmux,2,8.589,8.034,8.589
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_commands,List available commands,tmux,3,8.19,8.034,8.589
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_commands,List available commands,tmux,4,8.034,8.034,8.589
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_commands,List available commands,tmux,5,8.313,8.034,8.589
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_commands,List available commands,tmux,6,7.896,8.034,8.589
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_commands,List available commands,tmux,7,8.142,8.034,8.589
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_commands,List available commands,tmux,8,8.051,8.034,8.589
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_commands,List available commands,tmux,9,8.241,8.034,8.589
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_commands,List available commands,tmux,10,7.115,8.034,8.589
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_commands,List available commands,tmux,11,7.947,8.034,8.589
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_commands,List available commands,tmux,12,8.222,8.034,8.589
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_commands,List available commands,tmux,13,7.803,8.034,8.589
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_commands,List available commands,tmux,14,7.668,8.034,8.589
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_5000_lines,"Capture 5,000 lines of scrollback",rmux,0,2.626,2.674,2.864
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_5000_lines,"Capture 5,000 lines of scrollback",rmux,1,2.667,2.674,2.864
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_5000_lines,"Capture 5,000 lines of scrollback",rmux,2,2.667,2.674,2.864
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_5000_lines,"Capture 5,000 lines of scrollback",rmux,3,2.728,2.674,2.864
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_5000_lines,"Capture 5,000 lines of scrollback",rmux,4,2.817,2.674,2.864
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_5000_lines,"Capture 5,000 lines of scrollback",rmux,5,2.677,2.674,2.864
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_5000_lines,"Capture 5,000 lines of scrollback",rmux,6,2.638,2.674,2.864
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_5000_lines,"Capture 5,000 lines of scrollback",rmux,7,2.644,2.674,2.864
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_5000_lines,"Capture 5,000 lines of scrollback",rmux,8,2.708,2.674,2.864
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_5000_lines,"Capture 5,000 lines of scrollback",rmux,9,2.864,2.674,2.864
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_5000_lines,"Capture 5,000 lines of scrollback",rmux,10,2.811,2.674,2.864
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_5000_lines,"Capture 5,000 lines of scrollback",rmux,11,2.671,2.674,2.864
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_5000_lines,"Capture 5,000 lines of scrollback",rmux,12,2.671,2.674,2.864
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_5000_lines,"Capture 5,000 lines of scrollback",rmux,13,2.689,2.674,2.864
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_5000_lines,"Capture 5,000 lines of scrollback",rmux,14,2.674,2.674,2.864
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_5000_lines,"Capture 5,000 lines of scrollback",tmux,0,2.82,2.71,2.929
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_5000_lines,"Capture 5,000 lines of scrollback",tmux,1,2.929,2.71,2.929
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_5000_lines,"Capture 5,000 lines of scrollback",tmux,2,2.768,2.71,2.929
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_5000_lines,"Capture 5,000 lines of scrollback",tmux,3,2.828,2.71,2.929
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_5000_lines,"Capture 5,000 lines of scrollback",tmux,4,2.659,2.71,2.929
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_5000_lines,"Capture 5,000 lines of scrollback",tmux,5,2.767,2.71,2.929
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_5000_lines,"Capture 5,000 lines of scrollback",tmux,6,2.692,2.71,2.929
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_5000_lines,"Capture 5,000 lines of scrollback",tmux,7,2.892,2.71,2.929
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_5000_lines,"Capture 5,000 lines of scrollback",tmux,8,2.875,2.71,2.929
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_5000_lines,"Capture 5,000 lines of scrollback",tmux,9,2.71,2.71,2.929
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_5000_lines,"Capture 5,000 lines of scrollback",tmux,10,2.629,2.71,2.929
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_5000_lines,"Capture 5,000 lines of scrollback",tmux,11,2.699,2.71,2.929
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_5000_lines,"Capture 5,000 lines of scrollback",tmux,12,2.656,2.71,2.929
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_5000_lines,"Capture 5,000 lines of scrollback",tmux,13,2.695,2.71,2.929
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,capture_pane_5000_lines,"Capture 5,000 lines of scrollback",tmux,14,2.679,2.71,2.929
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_window_detached_sh,Create new tab/window,rmux,0,7.601,7.601,9.072
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_window_detached_sh,Create new tab/window,rmux,1,7.413,7.601,9.072
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_window_detached_sh,Create new tab/window,rmux,2,8.07,7.601,9.072
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_window_detached_sh,Create new tab/window,rmux,3,7.296,7.601,9.072
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_window_detached_sh,Create new tab/window,rmux,4,7.935,7.601,9.072
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_window_detached_sh,Create new tab/window,rmux,5,7.117,7.601,9.072
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_window_detached_sh,Create new tab/window,rmux,6,9.001,7.601,9.072
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_window_detached_sh,Create new tab/window,rmux,7,8.112,7.601,9.072
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_window_detached_sh,Create new tab/window,rmux,8,8.685,7.601,9.072
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_window_detached_sh,Create new tab/window,rmux,9,7.489,7.601,9.072
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_window_detached_sh,Create new tab/window,rmux,10,8.816,7.601,9.072
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_window_detached_sh,Create new tab/window,rmux,11,7.262,7.601,9.072
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_window_detached_sh,Create new tab/window,rmux,12,9.072,7.601,9.072
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_window_detached_sh,Create new tab/window,rmux,13,6.978,7.601,9.072
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_window_detached_sh,Create new tab/window,rmux,14,7.288,7.601,9.072
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_window_detached_sh,Create new tab/window,tmux,0,3.962,3.962,14.698
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_window_detached_sh,Create new tab/window,tmux,1,8.785,3.962,14.698
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_window_detached_sh,Create new tab/window,tmux,2,3.849,3.962,14.698
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_window_detached_sh,Create new tab/window,tmux,3,10.855,3.962,14.698
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_window_detached_sh,Create new tab/window,tmux,4,3.742,3.962,14.698
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_window_detached_sh,Create new tab/window,tmux,5,3.974,3.962,14.698
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_window_detached_sh,Create new tab/window,tmux,6,3.776,3.962,14.698
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_window_detached_sh,Create new tab/window,tmux,7,14.698,3.962,14.698
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_window_detached_sh,Create new tab/window,tmux,8,3.752,3.962,14.698
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_window_detached_sh,Create new tab/window,tmux,9,7.216,3.962,14.698
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_window_detached_sh,Create new tab/window,tmux,10,3.826,3.962,14.698
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_window_detached_sh,Create new tab/window,tmux,11,9.777,3.962,14.698
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_window_detached_sh,Create new tab/window,tmux,12,3.779,3.962,14.698
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_window_detached_sh,Create new tab/window,tmux,13,3.827,3.962,14.698
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_window_detached_sh,Create new tab/window,tmux,14,4.049,3.962,14.698
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_window_detached_sh,Create new tab/window,screen,0,2.834,2.812,2.966
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_window_detached_sh,Create new tab/window,screen,1,2.697,2.812,2.966
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_window_detached_sh,Create new tab/window,screen,2,2.812,2.812,2.966
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_window_detached_sh,Create new tab/window,screen,3,2.653,2.812,2.966
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_window_detached_sh,Create new tab/window,screen,4,2.738,2.812,2.966
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_window_detached_sh,Create new tab/window,screen,5,2.282,2.812,2.966
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_window_detached_sh,Create new tab/window,screen,6,2.833,2.812,2.966
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_window_detached_sh,Create new tab/window,screen,7,2.643,2.812,2.966
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_window_detached_sh,Create new tab/window,screen,8,2.826,2.812,2.966
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_window_detached_sh,Create new tab/window,screen,9,2.723,2.812,2.966
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_window_detached_sh,Create new tab/window,screen,10,2.966,2.812,2.966
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_window_detached_sh,Create new tab/window,screen,11,2.625,2.812,2.966
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_window_detached_sh,Create new tab/window,screen,12,2.824,2.812,2.966
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_window_detached_sh,Create new tab/window,screen,13,2.881,2.812,2.966
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_window_detached_sh,Create new tab/window,screen,14,2.847,2.812,2.966
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_100x30,Resize pane to 100x30,rmux,0,3.062,2.974,3.062
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_100x30,Resize pane to 100x30,rmux,1,2.941,2.974,3.062
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_100x30,Resize pane to 100x30,rmux,2,3.015,2.974,3.062
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_100x30,Resize pane to 100x30,rmux,3,2.977,2.974,3.062
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_100x30,Resize pane to 100x30,rmux,4,3.004,2.974,3.062
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_100x30,Resize pane to 100x30,rmux,5,2.859,2.974,3.062
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_100x30,Resize pane to 100x30,rmux,6,3.056,2.974,3.062
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_100x30,Resize pane to 100x30,rmux,7,2.974,2.974,3.062
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_100x30,Resize pane to 100x30,rmux,8,2.933,2.974,3.062
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_100x30,Resize pane to 100x30,rmux,9,2.987,2.974,3.062
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_100x30,Resize pane to 100x30,rmux,10,2.94,2.974,3.062
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_100x30,Resize pane to 100x30,rmux,11,2.972,2.974,3.062
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_100x30,Resize pane to 100x30,rmux,12,2.966,2.974,3.062
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_100x30,Resize pane to 100x30,rmux,13,3.041,2.974,3.062
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_100x30,Resize pane to 100x30,rmux,14,2.889,2.974,3.062
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_100x30,Resize pane to 100x30,tmux,0,6.424,2.95,6.424
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_100x30,Resize pane to 100x30,tmux,1,2.988,2.95,6.424
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_100x30,Resize pane to 100x30,tmux,2,2.876,2.95,6.424
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_100x30,Resize pane to 100x30,tmux,3,3.482,2.95,6.424
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_100x30,Resize pane to 100x30,tmux,4,3.306,2.95,6.424
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_100x30,Resize pane to 100x30,tmux,5,2.938,2.95,6.424
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_100x30,Resize pane to 100x30,tmux,6,3.025,2.95,6.424
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_100x30,Resize pane to 100x30,tmux,7,2.877,2.95,6.424
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_100x30,Resize pane to 100x30,tmux,8,2.975,2.95,6.424
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_100x30,Resize pane to 100x30,tmux,9,2.95,2.95,6.424
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_100x30,Resize pane to 100x30,tmux,10,2.901,2.95,6.424
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_100x30,Resize pane to 100x30,tmux,11,2.932,2.95,6.424
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_100x30,Resize pane to 100x30,tmux,12,2.984,2.95,6.424
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_100x30,Resize pane to 100x30,tmux,13,2.92,2.95,6.424
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_100x30,Resize pane to 100x30,tmux,14,2.874,2.95,6.424
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_cold_sh,Create background session (cold daemon),rmux,0,40.33,40.809,41.579
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_cold_sh,Create background session (cold daemon),rmux,1,40.809,40.809,41.579
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_cold_sh,Create background session (cold daemon),rmux,2,41.325,40.809,41.579
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_cold_sh,Create background session (cold daemon),rmux,3,40.891,40.809,41.579
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_cold_sh,Create background session (cold daemon),rmux,4,40.457,40.809,41.579
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_cold_sh,Create background session (cold daemon),rmux,5,40.974,40.809,41.579
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_cold_sh,Create background session (cold daemon),rmux,6,41.233,40.809,41.579
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_cold_sh,Create background session (cold daemon),rmux,7,41.084,40.809,41.579
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_cold_sh,Create background session (cold daemon),rmux,8,40.481,40.809,41.579
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_cold_sh,Create background session (cold daemon),rmux,9,41.284,40.809,41.579
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_cold_sh,Create background session (cold daemon),rmux,10,40.391,40.809,41.579
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_cold_sh,Create background session (cold daemon),rmux,11,40.697,40.809,41.579
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_cold_sh,Create background session (cold daemon),rmux,12,40.031,40.809,41.579
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_cold_sh,Create background session (cold daemon),rmux,13,40.718,40.809,41.579
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_cold_sh,Create background session (cold daemon),rmux,14,41.579,40.809,41.579
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_cold_sh,Create background session (cold daemon),tmux,0,10.061,9.104,10.061
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_cold_sh,Create background session (cold daemon),tmux,1,8.567,9.104,10.061
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_cold_sh,Create background session (cold daemon),tmux,2,9.939,9.104,10.061
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_cold_sh,Create background session (cold daemon),tmux,3,8.185,9.104,10.061
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_cold_sh,Create background session (cold daemon),tmux,4,9.242,9.104,10.061
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_cold_sh,Create background session (cold daemon),tmux,5,8.485,9.104,10.061
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_cold_sh,Create background session (cold daemon),tmux,6,9.94,9.104,10.061
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_cold_sh,Create background session (cold daemon),tmux,7,8.437,9.104,10.061
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_cold_sh,Create background session (cold daemon),tmux,8,9.104,9.104,10.061
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_cold_sh,Create background session (cold daemon),tmux,9,8.551,9.104,10.061
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_cold_sh,Create background session (cold daemon),tmux,10,10.06,9.104,10.061
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_cold_sh,Create background session (cold daemon),tmux,11,8.674,9.104,10.061
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_cold_sh,Create background session (cold daemon),tmux,12,10.023,9.104,10.061
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_cold_sh,Create background session (cold daemon),tmux,13,8.321,9.104,10.061
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_cold_sh,Create background session (cold daemon),tmux,14,9.683,9.104,10.061
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_cold_sh,Create background session (cold daemon),screen,0,3.411,3.354,3.474
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_cold_sh,Create background session (cold daemon),screen,1,3.125,3.354,3.474
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_cold_sh,Create background session (cold daemon),screen,2,3.397,3.354,3.474
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_cold_sh,Create background session (cold daemon),screen,3,2.938,3.354,3.474
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_cold_sh,Create background session (cold daemon),screen,4,3.354,3.354,3.474
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_cold_sh,Create background session (cold daemon),screen,5,3.474,3.354,3.474
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_cold_sh,Create background session (cold daemon),screen,6,3.448,3.354,3.474
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_cold_sh,Create background session (cold daemon),screen,7,3.141,3.354,3.474
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_cold_sh,Create background session (cold daemon),screen,8,3.396,3.354,3.474
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_cold_sh,Create background session (cold daemon),screen,9,3.348,3.354,3.474
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_cold_sh,Create background session (cold daemon),screen,10,3.452,3.354,3.474
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_cold_sh,Create background session (cold daemon),screen,11,3.317,3.354,3.474
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_cold_sh,Create background session (cold daemon),screen,12,3.379,3.354,3.474
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_cold_sh,Create background session (cold daemon),screen,13,3.122,3.354,3.474
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,new_session_cold_sh,Create background session (cold daemon),screen,14,3.287,3.354,3.474
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_attached_sh,"Split pane left/right, attached",rmux,0,8.009,7.513,9.02
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_attached_sh,"Split pane left/right, attached",rmux,1,7.823,7.513,9.02
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_attached_sh,"Split pane left/right, attached",rmux,2,7.119,7.513,9.02
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_attached_sh,"Split pane left/right, attached",rmux,3,7.513,7.513,9.02
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_attached_sh,"Split pane left/right, attached",rmux,4,7.305,7.513,9.02
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_attached_sh,"Split pane left/right, attached",rmux,5,7.386,7.513,9.02
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_attached_sh,"Split pane left/right, attached",rmux,6,7.275,7.513,9.02
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_attached_sh,"Split pane left/right, attached",rmux,7,9.02,7.513,9.02
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_attached_sh,"Split pane left/right, attached",rmux,8,7.911,7.513,9.02
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_attached_sh,"Split pane left/right, attached",rmux,9,7.299,7.513,9.02
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_attached_sh,"Split pane left/right, attached",rmux,10,7.19,7.513,9.02
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_attached_sh,"Split pane left/right, attached",rmux,11,7.441,7.513,9.02
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_attached_sh,"Split pane left/right, attached",rmux,12,7.787,7.513,9.02
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_attached_sh,"Split pane left/right, attached",rmux,13,8.245,7.513,9.02
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_attached_sh,"Split pane left/right, attached",rmux,14,8.305,7.513,9.02
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_attached_sh,"Split pane left/right, attached",tmux,0,3.674,3.776,4.168
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_attached_sh,"Split pane left/right, attached",tmux,1,3.791,3.776,4.168
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_attached_sh,"Split pane left/right, attached",tmux,2,3.743,3.776,4.168
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_attached_sh,"Split pane left/right, attached",tmux,3,3.815,3.776,4.168
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_attached_sh,"Split pane left/right, attached",tmux,4,3.812,3.776,4.168
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_attached_sh,"Split pane left/right, attached",tmux,5,3.683,3.776,4.168
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_attached_sh,"Split pane left/right, attached",tmux,6,3.855,3.776,4.168
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_attached_sh,"Split pane left/right, attached",tmux,7,4.168,3.776,4.168
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_attached_sh,"Split pane left/right, attached",tmux,8,3.769,3.776,4.168
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_attached_sh,"Split pane left/right, attached",tmux,9,3.862,3.776,4.168
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_attached_sh,"Split pane left/right, attached",tmux,10,3.721,3.776,4.168
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_attached_sh,"Split pane left/right, attached",tmux,11,3.951,3.776,4.168
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_attached_sh,"Split pane left/right, attached",tmux,12,3.651,3.776,4.168
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_attached_sh,"Split pane left/right, attached",tmux,13,3.752,3.776,4.168
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_h_attached_sh,"Split pane left/right, attached",tmux,14,3.776,3.776,4.168
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_attached_sh,"Split pane top/bottom, attached",rmux,0,7.461,7.461,8.548
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_attached_sh,"Split pane top/bottom, attached",rmux,1,6.94,7.461,8.548
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_attached_sh,"Split pane top/bottom, attached",rmux,2,7.03,7.461,8.548
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_attached_sh,"Split pane top/bottom, attached",rmux,3,7.269,7.461,8.548
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_attached_sh,"Split pane top/bottom, attached",rmux,4,7.214,7.461,8.548
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_attached_sh,"Split pane top/bottom, attached",rmux,5,7.58,7.461,8.548
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_attached_sh,"Split pane top/bottom, attached",rmux,6,7.264,7.461,8.548
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_attached_sh,"Split pane top/bottom, attached",rmux,7,8.548,7.461,8.548
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_attached_sh,"Split pane top/bottom, attached",rmux,8,7.975,7.461,8.548
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_attached_sh,"Split pane top/bottom, attached",rmux,9,7.604,7.461,8.548
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_attached_sh,"Split pane top/bottom, attached",rmux,10,7.121,7.461,8.548
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_attached_sh,"Split pane top/bottom, attached",rmux,11,8.429,7.461,8.548
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_attached_sh,"Split pane top/bottom, attached",rmux,12,7.466,7.461,8.548
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_attached_sh,"Split pane top/bottom, attached",rmux,13,7.666,7.461,8.548
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_attached_sh,"Split pane top/bottom, attached",rmux,14,7.299,7.461,8.548
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_attached_sh,"Split pane top/bottom, attached",tmux,0,3.805,3.762,3.911
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_attached_sh,"Split pane top/bottom, attached",tmux,1,3.679,3.762,3.911
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_attached_sh,"Split pane top/bottom, attached",tmux,2,3.719,3.762,3.911
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_attached_sh,"Split pane top/bottom, attached",tmux,3,3.795,3.762,3.911
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_attached_sh,"Split pane top/bottom, attached",tmux,4,3.887,3.762,3.911
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_attached_sh,"Split pane top/bottom, attached",tmux,5,3.739,3.762,3.911
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_attached_sh,"Split pane top/bottom, attached",tmux,6,3.713,3.762,3.911
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_attached_sh,"Split pane top/bottom, attached",tmux,7,3.825,3.762,3.911
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_attached_sh,"Split pane top/bottom, attached",tmux,8,3.762,3.762,3.911
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_attached_sh,"Split pane top/bottom, attached",tmux,9,3.765,3.762,3.911
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_attached_sh,"Split pane top/bottom, attached",tmux,10,3.803,3.762,3.911
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_attached_sh,"Split pane top/bottom, attached",tmux,11,3.911,3.762,3.911
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_attached_sh,"Split pane top/bottom, attached",tmux,12,3.707,3.762,3.911
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_attached_sh,"Split pane top/bottom, attached",tmux,13,3.749,3.762,3.911
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,split_window_v_attached_sh,"Split pane top/bottom, attached",tmux,14,3.718,3.762,3.911
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_left_1,Shrink pane by 1 cell,rmux,0,2.916,2.938,3.157
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_left_1,Shrink pane by 1 cell,rmux,1,2.957,2.938,3.157
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_left_1,Shrink pane by 1 cell,rmux,2,2.938,2.938,3.157
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_left_1,Shrink pane by 1 cell,rmux,3,2.909,2.938,3.157
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_left_1,Shrink pane by 1 cell,rmux,4,2.872,2.938,3.157
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_left_1,Shrink pane by 1 cell,rmux,5,2.889,2.938,3.157
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_left_1,Shrink pane by 1 cell,rmux,6,2.884,2.938,3.157
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_left_1,Shrink pane by 1 cell,rmux,7,3.091,2.938,3.157
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_left_1,Shrink pane by 1 cell,rmux,8,2.957,2.938,3.157
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_left_1,Shrink pane by 1 cell,rmux,9,3.157,2.938,3.157
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_left_1,Shrink pane by 1 cell,rmux,10,2.956,2.938,3.157
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_left_1,Shrink pane by 1 cell,rmux,11,2.968,2.938,3.157
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_left_1,Shrink pane by 1 cell,rmux,12,3.014,2.938,3.157
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_left_1,Shrink pane by 1 cell,rmux,13,2.843,2.938,3.157
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_left_1,Shrink pane by 1 cell,rmux,14,2.928,2.938,3.157
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_left_1,Shrink pane by 1 cell,tmux,0,2.935,2.958,3.491
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_left_1,Shrink pane by 1 cell,tmux,1,2.99,2.958,3.491
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_left_1,Shrink pane by 1 cell,tmux,2,2.981,2.958,3.491
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_left_1,Shrink pane by 1 cell,tmux,3,2.959,2.958,3.491
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_left_1,Shrink pane by 1 cell,tmux,4,2.926,2.958,3.491
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_left_1,Shrink pane by 1 cell,tmux,5,2.958,2.958,3.491
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_left_1,Shrink pane by 1 cell,tmux,6,2.918,2.958,3.491
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_left_1,Shrink pane by 1 cell,tmux,7,3.024,2.958,3.491
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_left_1,Shrink pane by 1 cell,tmux,8,2.9,2.958,3.491
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_left_1,Shrink pane by 1 cell,tmux,9,2.949,2.958,3.491
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_left_1,Shrink pane by 1 cell,tmux,10,2.975,2.958,3.491
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_left_1,Shrink pane by 1 cell,tmux,11,2.924,2.958,3.491
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_left_1,Shrink pane by 1 cell,tmux,12,2.962,2.958,3.491
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_left_1,Shrink pane by 1 cell,tmux,13,3.491,2.958,3.491
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_left_1,Shrink pane by 1 cell,tmux,14,2.956,2.958,3.491
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_10,Grow pane by 10 cells,rmux,0,2.909,2.913,3.118
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_10,Grow pane by 10 cells,rmux,1,2.937,2.913,3.118
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_10,Grow pane by 10 cells,rmux,2,2.882,2.913,3.118
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_10,Grow pane by 10 cells,rmux,3,2.907,2.913,3.118
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_10,Grow pane by 10 cells,rmux,4,2.902,2.913,3.118
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_10,Grow pane by 10 cells,rmux,5,2.883,2.913,3.118
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_10,Grow pane by 10 cells,rmux,6,2.9,2.913,3.118
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_10,Grow pane by 10 cells,rmux,7,3.063,2.913,3.118
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_10,Grow pane by 10 cells,rmux,8,3.02,2.913,3.118
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_10,Grow pane by 10 cells,rmux,9,2.92,2.913,3.118
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_10,Grow pane by 10 cells,rmux,10,2.913,2.913,3.118
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_10,Grow pane by 10 cells,rmux,11,3.118,2.913,3.118
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_10,Grow pane by 10 cells,rmux,12,3.006,2.913,3.118
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_10,Grow pane by 10 cells,rmux,13,2.967,2.913,3.118
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_10,Grow pane by 10 cells,rmux,14,2.864,2.913,3.118
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_10,Grow pane by 10 cells,tmux,0,2.883,2.957,3.102
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_10,Grow pane by 10 cells,tmux,1,2.914,2.957,3.102
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_10,Grow pane by 10 cells,tmux,2,2.881,2.957,3.102
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_10,Grow pane by 10 cells,tmux,3,2.898,2.957,3.102
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_10,Grow pane by 10 cells,tmux,4,3.08,2.957,3.102
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_10,Grow pane by 10 cells,tmux,5,3.102,2.957,3.102
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_10,Grow pane by 10 cells,tmux,6,2.97,2.957,3.102
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_10,Grow pane by 10 cells,tmux,7,2.957,2.957,3.102
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_10,Grow pane by 10 cells,tmux,8,2.971,2.957,3.102
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_10,Grow pane by 10 cells,tmux,9,2.922,2.957,3.102
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_10,Grow pane by 10 cells,tmux,10,2.933,2.957,3.102
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_10,Grow pane by 10 cells,tmux,11,2.959,2.957,3.102
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_10,Grow pane by 10 cells,tmux,12,2.968,2.957,3.102
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_10,Grow pane by 10 cells,tmux,13,2.988,2.957,3.102
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_right_10,Grow pane by 10 cells,tmux,14,2.952,2.957,3.102
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_200x50,Resize pane to 200x50,rmux,0,2.86,2.942,3.183
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_200x50,Resize pane to 200x50,rmux,1,3.043,2.942,3.183
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_200x50,Resize pane to 200x50,rmux,2,3.183,2.942,3.183
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_200x50,Resize pane to 200x50,rmux,3,3.138,2.942,3.183
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_200x50,Resize pane to 200x50,rmux,4,2.942,2.942,3.183
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_200x50,Resize pane to 200x50,rmux,5,2.951,2.942,3.183
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_200x50,Resize pane to 200x50,rmux,6,2.898,2.942,3.183
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_200x50,Resize pane to 200x50,rmux,7,2.888,2.942,3.183
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_200x50,Resize pane to 200x50,rmux,8,2.992,2.942,3.183
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_200x50,Resize pane to 200x50,rmux,9,2.84,2.942,3.183
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_200x50,Resize pane to 200x50,rmux,10,2.894,2.942,3.183
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_200x50,Resize pane to 200x50,rmux,11,2.933,2.942,3.183
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_200x50,Resize pane to 200x50,rmux,12,3.154,2.942,3.183
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_200x50,Resize pane to 200x50,rmux,13,2.899,2.942,3.183
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_200x50,Resize pane to 200x50,rmux,14,3.003,2.942,3.183
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_200x50,Resize pane to 200x50,tmux,0,3.236,2.997,3.236
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_200x50,Resize pane to 200x50,tmux,1,3.052,2.997,3.236
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_200x50,Resize pane to 200x50,tmux,2,2.934,2.997,3.236
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_200x50,Resize pane to 200x50,tmux,3,3.038,2.997,3.236
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_200x50,Resize pane to 200x50,tmux,4,2.997,2.997,3.236
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_200x50,Resize pane to 200x50,tmux,5,2.928,2.997,3.236
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_200x50,Resize pane to 200x50,tmux,6,3.121,2.997,3.236
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_200x50,Resize pane to 200x50,tmux,7,2.989,2.997,3.236
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_200x50,Resize pane to 200x50,tmux,8,3.225,2.997,3.236
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_200x50,Resize pane to 200x50,tmux,9,2.914,2.997,3.236
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_200x50,Resize pane to 200x50,tmux,10,2.983,2.997,3.236
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_200x50,Resize pane to 200x50,tmux,11,3.037,2.997,3.236
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_200x50,Resize pane to 200x50,tmux,12,2.912,2.997,3.236
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_200x50,Resize pane to 200x50,tmux,13,3.008,2.997,3.236
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_absolute_200x50,Resize pane to 200x50,tmux,14,2.945,2.997,3.236
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_storm_200,resize pane storm 200,rmux,0,10.169,10.21,10.745
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_storm_200,resize pane storm 200,rmux,1,10.337,10.21,10.745
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_storm_200,resize pane storm 200,rmux,2,10.075,10.21,10.745
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_storm_200,resize pane storm 200,rmux,3,10.266,10.21,10.745
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_storm_200,resize pane storm 200,rmux,4,10.364,10.21,10.745
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_storm_200,resize pane storm 200,rmux,5,10.174,10.21,10.745
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_storm_200,resize pane storm 200,rmux,6,10.21,10.21,10.745
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_storm_200,resize pane storm 200,rmux,7,10.382,10.21,10.745
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_storm_200,resize pane storm 200,rmux,8,10.146,10.21,10.745
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_storm_200,resize pane storm 200,rmux,9,10.14,10.21,10.745
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_storm_200,resize pane storm 200,rmux,10,10.745,10.21,10.745
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_storm_200,resize pane storm 200,rmux,11,10.19,10.21,10.745
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_storm_200,resize pane storm 200,rmux,12,10.744,10.21,10.745
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_storm_200,resize pane storm 200,rmux,13,10.153,10.21,10.745
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_storm_200,resize pane storm 200,rmux,14,10.263,10.21,10.745
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_storm_200,resize pane storm 200,tmux,0,6.704,6.64,7.247
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_storm_200,resize pane storm 200,tmux,1,6.262,6.64,7.247
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_storm_200,resize pane storm 200,tmux,2,6.596,6.64,7.247
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_storm_200,resize pane storm 200,tmux,3,7.247,6.64,7.247
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_storm_200,resize pane storm 200,tmux,4,6.766,6.64,7.247
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_storm_200,resize pane storm 200,tmux,5,6.438,6.64,7.247
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_storm_200,resize pane storm 200,tmux,6,6.202,6.64,7.247
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_storm_200,resize pane storm 200,tmux,7,6.845,6.64,7.247
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_storm_200,resize pane storm 200,tmux,8,6.771,6.64,7.247
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_storm_200,resize pane storm 200,tmux,9,6.344,6.64,7.247
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_storm_200,resize pane storm 200,tmux,10,6.64,6.64,7.247
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_storm_200,resize pane storm 200,tmux,11,6.684,6.64,7.247
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_storm_200,resize pane storm 200,tmux,12,6.324,6.64,7.247
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_storm_200,resize pane storm 200,tmux,13,6.743,6.64,7.247
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,resize_pane_storm_200,resize pane storm 200,tmux,14,6.38,6.64,7.247
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,display_message_default,Display message,rmux,0,2.958,2.933,2.997
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,display_message_default,Display message,rmux,1,2.856,2.933,2.997
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,display_message_default,Display message,rmux,2,2.927,2.933,2.997
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,display_message_default,Display message,rmux,3,2.93,2.933,2.997
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,display_message_default,Display message,rmux,4,2.913,2.933,2.997
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,display_message_default,Display message,rmux,5,2.933,2.933,2.997
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,display_message_default,Display message,rmux,6,2.997,2.933,2.997
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,display_message_default,Display message,rmux,7,2.864,2.933,2.997
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,display_message_default,Display message,rmux,8,2.903,2.933,2.997
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,display_message_default,Display message,rmux,9,2.985,2.933,2.997
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,display_message_default,Display message,rmux,10,2.951,2.933,2.997
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,display_message_default,Display message,rmux,11,2.945,2.933,2.997
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,display_message_default,Display message,rmux,12,2.866,2.933,2.997
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,display_message_default,Display message,rmux,13,2.969,2.933,2.997
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,display_message_default,Display message,rmux,14,2.955,2.933,2.997
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,display_message_default,Display message,tmux,0,2.999,2.999,3.279
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,display_message_default,Display message,tmux,1,2.985,2.999,3.279
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,display_message_default,Display message,tmux,2,3.039,2.999,3.279
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,display_message_default,Display message,tmux,3,2.989,2.999,3.279
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,display_message_default,Display message,tmux,4,3.009,2.999,3.279
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,display_message_default,Display message,tmux,5,3.279,2.999,3.279
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,display_message_default,Display message,tmux,6,2.971,2.999,3.279
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,display_message_default,Display message,tmux,7,3.12,2.999,3.279
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,display_message_default,Display message,tmux,8,2.995,2.999,3.279
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,display_message_default,Display message,tmux,9,3.137,2.999,3.279
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,display_message_default,Display message,tmux,10,2.963,2.999,3.279
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,display_message_default,Display message,tmux,11,2.986,2.999,3.279
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,display_message_default,Display message,tmux,12,3.062,2.999,3.279
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,display_message_default,Display message,tmux,13,3.006,2.999,3.279
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,display_message_default,Display message,tmux,14,2.944,2.999,3.279
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_options_global,Show global options,rmux,0,2.961,2.99,3.185
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_options_global,Show global options,rmux,1,3.127,2.99,3.185
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_options_global,Show global options,rmux,2,2.967,2.99,3.185
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_options_global,Show global options,rmux,3,2.933,2.99,3.185
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_options_global,Show global options,rmux,4,2.932,2.99,3.185
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_options_global,Show global options,rmux,5,2.981,2.99,3.185
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_options_global,Show global options,rmux,6,3.025,2.99,3.185
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_options_global,Show global options,rmux,7,2.99,2.99,3.185
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_options_global,Show global options,rmux,8,2.995,2.99,3.185
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_options_global,Show global options,rmux,9,3.185,2.99,3.185
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_options_global,Show global options,rmux,10,3.027,2.99,3.185
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_options_global,Show global options,rmux,11,2.962,2.99,3.185
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_options_global,Show global options,rmux,12,3.084,2.99,3.185
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_options_global,Show global options,rmux,13,2.962,2.99,3.185
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_options_global,Show global options,rmux,14,3.018,2.99,3.185
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_options_global,Show global options,tmux,0,3.129,3.086,3.612
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_options_global,Show global options,tmux,1,3.068,3.086,3.612
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_options_global,Show global options,tmux,2,3.087,3.086,3.612
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_options_global,Show global options,tmux,3,3.612,3.086,3.612
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_options_global,Show global options,tmux,4,3.093,3.086,3.612
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_options_global,Show global options,tmux,5,3.165,3.086,3.612
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_options_global,Show global options,tmux,6,3.049,3.086,3.612
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_options_global,Show global options,tmux,7,3.062,3.086,3.612
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_options_global,Show global options,tmux,8,3.21,3.086,3.612
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_options_global,Show global options,tmux,9,3.003,3.086,3.612
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_options_global,Show global options,tmux,10,3.08,3.086,3.612
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_options_global,Show global options,tmux,11,3.086,3.086,3.612
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_options_global,Show global options,tmux,12,2.99,3.086,3.612
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_options_global,Show global options,tmux,13,3.063,3.086,3.612
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_options_global,Show global options,tmux,14,3.106,3.086,3.612
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_window_options,Show window options,rmux,0,2.833,2.927,3.038
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_window_options,Show window options,rmux,1,2.993,2.927,3.038
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_window_options,Show window options,rmux,2,2.895,2.927,3.038
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_window_options,Show window options,rmux,3,2.906,2.927,3.038
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_window_options,Show window options,rmux,4,3.038,2.927,3.038
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_window_options,Show window options,rmux,5,2.943,2.927,3.038
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_window_options,Show window options,rmux,6,2.928,2.927,3.038
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_window_options,Show window options,rmux,7,3.033,2.927,3.038
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_window_options,Show window options,rmux,8,2.959,2.927,3.038
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_window_options,Show window options,rmux,9,2.904,2.927,3.038
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_window_options,Show window options,rmux,10,2.927,2.927,3.038
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_window_options,Show window options,rmux,11,2.953,2.927,3.038
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_window_options,Show window options,rmux,12,2.831,2.927,3.038
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_window_options,Show window options,rmux,13,2.801,2.927,3.038
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_window_options,Show window options,rmux,14,2.873,2.927,3.038
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_window_options,Show window options,tmux,0,3.063,3.106,3.539
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_window_options,Show window options,tmux,1,3.106,3.106,3.539
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_window_options,Show window options,tmux,2,3.151,3.106,3.539
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_window_options,Show window options,tmux,3,3.095,3.106,3.539
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_window_options,Show window options,tmux,4,3.271,3.106,3.539
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_window_options,Show window options,tmux,5,3.115,3.106,3.539
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_window_options,Show window options,tmux,6,2.969,3.106,3.539
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_window_options,Show window options,tmux,7,3.182,3.106,3.539
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_window_options,Show window options,tmux,8,3.041,3.106,3.539
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_window_options,Show window options,tmux,9,3.054,3.106,3.539
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_window_options,Show window options,tmux,10,3.146,3.106,3.539
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_window_options,Show window options,tmux,11,3.121,3.106,3.539
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_window_options,Show window options,tmux,12,3.015,3.106,3.539
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_window_options,Show window options,tmux,13,3.539,3.106,3.539
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,show_window_options,Show window options,tmux,14,3.0,3.106,3.539
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_panes_80,List panes,rmux,0,9.436,5.767,9.436
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_panes_80,List panes,rmux,1,6.564,5.767,9.436
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_panes_80,List panes,rmux,2,6.601,5.767,9.436
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_panes_80,List panes,rmux,3,5.342,5.767,9.436
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_panes_80,List panes,rmux,4,7.42,5.767,9.436
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_panes_80,List panes,rmux,5,5.307,5.767,9.436
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_panes_80,List panes,rmux,6,5.706,5.767,9.436
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_panes_80,List panes,rmux,7,5.332,5.767,9.436
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_panes_80,List panes,rmux,8,5.268,5.767,9.436
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_panes_80,List panes,rmux,9,5.743,5.767,9.436
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_panes_80,List panes,rmux,10,5.585,5.767,9.436
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_panes_80,List panes,rmux,11,5.767,5.767,9.436
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_panes_80,List panes,rmux,12,6.841,5.767,9.436
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_panes_80,List panes,rmux,13,8.11,5.767,9.436
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_panes_80,List panes,rmux,14,5.849,5.767,9.436
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_panes_80,List panes,tmux,0,18.531,8.046,18.531
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_panes_80,List panes,tmux,1,7.284,8.046,18.531
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_panes_80,List panes,tmux,2,7.542,8.046,18.531
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_panes_80,List panes,tmux,3,6.232,8.046,18.531
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_panes_80,List panes,tmux,4,6.125,8.046,18.531
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_panes_80,List panes,tmux,5,6.082,8.046,18.531
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_panes_80,List panes,tmux,6,8.046,8.046,18.531
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_panes_80,List panes,tmux,7,6.349,8.046,18.531
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_panes_80,List panes,tmux,8,7.18,8.046,18.531
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_panes_80,List panes,tmux,9,8.539,8.046,18.531
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_panes_80,List panes,tmux,10,10.859,8.046,18.531
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_panes_80,List panes,tmux,11,10.497,8.046,18.531
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_panes_80,List panes,tmux,12,13.53,8.046,18.531
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_panes_80,List panes,tmux,13,12.312,8.046,18.531
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,list_panes_80,List panes,tmux,14,13.741,8.046,18.531
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,rename_window,Rename window,rmux,0,3.031,2.972,3.143
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,rename_window,Rename window,rmux,1,2.967,2.972,3.143
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,rename_window,Rename window,rmux,2,2.995,2.972,3.143
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,rename_window,Rename window,rmux,3,3.015,2.972,3.143
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,rename_window,Rename window,rmux,4,2.962,2.972,3.143
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,rename_window,Rename window,rmux,5,2.985,2.972,3.143
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,rename_window,Rename window,rmux,6,2.913,2.972,3.143
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,rename_window,Rename window,rmux,7,2.919,2.972,3.143
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,rename_window,Rename window,rmux,8,3.002,2.972,3.143
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,rename_window,Rename window,rmux,9,3.143,2.972,3.143
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,rename_window,Rename window,rmux,10,2.972,2.972,3.143
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,rename_window,Rename window,rmux,11,2.918,2.972,3.143
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,rename_window,Rename window,rmux,12,2.898,2.972,3.143
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,rename_window,Rename window,rmux,13,3.015,2.972,3.143
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,rename_window,Rename window,rmux,14,2.886,2.972,3.143
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,rename_window,Rename window,tmux,0,10.861,2.952,10.861
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,rename_window,Rename window,tmux,1,3.017,2.952,10.861
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,rename_window,Rename window,tmux,2,2.922,2.952,10.861
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,rename_window,Rename window,tmux,3,2.988,2.952,10.861
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,rename_window,Rename window,tmux,4,2.959,2.952,10.861
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,rename_window,Rename window,tmux,5,2.993,2.952,10.861
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,rename_window,Rename window,tmux,6,2.858,2.952,10.861
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,rename_window,Rename window,tmux,7,2.921,2.952,10.861
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,rename_window,Rename window,tmux,8,2.952,2.952,10.861
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,rename_window,Rename window,tmux,9,2.873,2.952,10.861
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,rename_window,Rename window,tmux,10,2.869,2.952,10.861
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,rename_window,Rename window,tmux,11,2.975,2.952,10.861
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,rename_window,Rename window,tmux,12,3.019,2.952,10.861
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,rename_window,Rename window,tmux,13,2.903,2.952,10.861
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,rename_window,Rename window,tmux,14,2.939,2.952,10.861
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,select_window_next,Select next window,rmux,0,2.966,2.949,3.123
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,select_window_next,Select next window,rmux,1,2.89,2.949,3.123
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,select_window_next,Select next window,rmux,2,2.949,2.949,3.123
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,select_window_next,Select next window,rmux,3,2.931,2.949,3.123
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,select_window_next,Select next window,rmux,4,2.902,2.949,3.123
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,select_window_next,Select next window,rmux,5,2.957,2.949,3.123
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,select_window_next,Select next window,rmux,6,3.003,2.949,3.123
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,select_window_next,Select next window,rmux,7,2.998,2.949,3.123
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,select_window_next,Select next window,rmux,8,2.869,2.949,3.123
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,select_window_next,Select next window,rmux,9,3.006,2.949,3.123
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,select_window_next,Select next window,rmux,10,2.972,2.949,3.123
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,select_window_next,Select next window,rmux,11,2.913,2.949,3.123
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,select_window_next,Select next window,rmux,12,2.93,2.949,3.123
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,select_window_next,Select next window,rmux,13,3.123,2.949,3.123
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,select_window_next,Select next window,rmux,14,2.84,2.949,3.123
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,select_window_next,Select next window,tmux,0,3.426,3.352,3.543
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,select_window_next,Select next window,tmux,1,3.001,3.352,3.543
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,select_window_next,Select next window,tmux,2,3.051,3.352,3.543
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,select_window_next,Select next window,tmux,3,3.032,3.352,3.543
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,select_window_next,Select next window,tmux,4,3.173,3.352,3.543
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,select_window_next,Select next window,tmux,5,3.145,3.352,3.543
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,select_window_next,Select next window,tmux,6,3.166,3.352,3.543
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,select_window_next,Select next window,tmux,7,3.51,3.352,3.543
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,select_window_next,Select next window,tmux,8,3.527,3.352,3.543
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,select_window_next,Select next window,tmux,9,3.543,3.352,3.543
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,select_window_next,Select next window,tmux,10,3.378,3.352,3.543
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,select_window_next,Select next window,tmux,11,3.352,3.352,3.543
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,select_window_next,Select next window,tmux,12,3.467,3.352,3.543
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,select_window_next,Select next window,tmux,13,2.845,3.352,3.543
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,select_window_next,Select next window,tmux,14,3.459,3.352,3.543
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,join_pane_detached,Join pane,rmux,0,3.15,3.15,3.366
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,join_pane_detached,Join pane,rmux,1,3.123,3.15,3.366
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,join_pane_detached,Join pane,rmux,2,3.333,3.15,3.366
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,join_pane_detached,Join pane,rmux,3,3.181,3.15,3.366
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,join_pane_detached,Join pane,rmux,4,3.211,3.15,3.366
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,join_pane_detached,Join pane,rmux,5,2.921,3.15,3.366
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,join_pane_detached,Join pane,rmux,6,3.319,3.15,3.366
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,join_pane_detached,Join pane,rmux,7,3.15,3.15,3.366
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,join_pane_detached,Join pane,rmux,8,3.113,3.15,3.366
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,join_pane_detached,Join pane,rmux,9,3.223,3.15,3.366
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,join_pane_detached,Join pane,rmux,10,3.119,3.15,3.366
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,join_pane_detached,Join pane,rmux,11,3.082,3.15,3.366
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,join_pane_detached,Join pane,rmux,12,3.057,3.15,3.366
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,join_pane_detached,Join pane,rmux,13,3.288,3.15,3.366
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,join_pane_detached,Join pane,rmux,14,3.366,3.15,3.366
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,join_pane_detached,Join pane,tmux,0,3.372,3.428,3.672
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,join_pane_detached,Join pane,tmux,1,3.658,3.428,3.672
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,join_pane_detached,Join pane,tmux,2,3.672,3.428,3.672
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,join_pane_detached,Join pane,tmux,3,3.343,3.428,3.672
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,join_pane_detached,Join pane,tmux,4,3.639,3.428,3.672
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,join_pane_detached,Join pane,tmux,5,3.428,3.428,3.672
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,join_pane_detached,Join pane,tmux,6,3.457,3.428,3.672
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,join_pane_detached,Join pane,tmux,7,3.534,3.428,3.672
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,join_pane_detached,Join pane,tmux,8,3.095,3.428,3.672
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,join_pane_detached,Join pane,tmux,9,3.438,3.428,3.672
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,join_pane_detached,Join pane,tmux,10,3.603,3.428,3.672
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,join_pane_detached,Join pane,tmux,11,3.144,3.428,3.672
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,join_pane_detached,Join pane,tmux,12,3.247,3.428,3.672
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,join_pane_detached,Join pane,tmux,13,3.263,3.428,3.672
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,join_pane_detached,Join pane,tmux,14,3.175,3.428,3.672
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,source_file_minimal,Source minimal config,rmux,0,3.123,3.118,3.182
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,source_file_minimal,Source minimal config,rmux,1,3.143,3.118,3.182
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,source_file_minimal,Source minimal config,rmux,2,3.118,3.118,3.182
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,source_file_minimal,Source minimal config,rmux,3,3.036,3.118,3.182
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,source_file_minimal,Source minimal config,rmux,4,3.043,3.118,3.182
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,source_file_minimal,Source minimal config,rmux,5,3.021,3.118,3.182
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,source_file_minimal,Source minimal config,rmux,6,3.046,3.118,3.182
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,source_file_minimal,Source minimal config,rmux,7,3.018,3.118,3.182
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,source_file_minimal,Source minimal config,rmux,8,3.182,3.118,3.182
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,source_file_minimal,Source minimal config,rmux,9,3.056,3.118,3.182
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,source_file_minimal,Source minimal config,rmux,10,3.098,3.118,3.182
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,source_file_minimal,Source minimal config,rmux,11,3.125,3.118,3.182
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,source_file_minimal,Source minimal config,rmux,12,3.131,3.118,3.182
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,source_file_minimal,Source minimal config,rmux,13,3.157,3.118,3.182
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,source_file_minimal,Source minimal config,rmux,14,3.139,3.118,3.182
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,source_file_minimal,Source minimal config,tmux,0,3.194,2.987,3.194
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,source_file_minimal,Source minimal config,tmux,1,2.977,2.987,3.194
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,source_file_minimal,Source minimal config,tmux,2,3.095,2.987,3.194
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,source_file_minimal,Source minimal config,tmux,3,2.948,2.987,3.194
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,source_file_minimal,Source minimal config,tmux,4,3.058,2.987,3.194
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,source_file_minimal,Source minimal config,tmux,5,3.034,2.987,3.194
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,source_file_minimal,Source minimal config,tmux,6,2.945,2.987,3.194
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,source_file_minimal,Source minimal config,tmux,7,3.116,2.987,3.194
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,source_file_minimal,Source minimal config,tmux,8,3.05,2.987,3.194
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,source_file_minimal,Source minimal config,tmux,9,2.968,2.987,3.194
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,source_file_minimal,Source minimal config,tmux,10,2.887,2.987,3.194
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,source_file_minimal,Source minimal config,tmux,11,2.966,2.987,3.194
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,source_file_minimal,Source minimal config,tmux,12,3.106,2.987,3.194
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,source_file_minimal,Source minimal config,tmux,13,2.987,2.987,3.194
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,source_file_minimal,Source minimal config,tmux,14,2.972,2.987,3.194
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_option_quiet,Set global option,rmux,0,2.993,2.915,3.034
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_option_quiet,Set global option,rmux,1,2.885,2.915,3.034
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_option_quiet,Set global option,rmux,2,3.034,2.915,3.034
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_option_quiet,Set global option,rmux,3,2.949,2.915,3.034
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_option_quiet,Set global option,rmux,4,2.886,2.915,3.034
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_option_quiet,Set global option,rmux,5,2.855,2.915,3.034
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_option_quiet,Set global option,rmux,6,2.915,2.915,3.034
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_option_quiet,Set global option,rmux,7,2.964,2.915,3.034
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_option_quiet,Set global option,rmux,8,2.98,2.915,3.034
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_option_quiet,Set global option,rmux,9,2.904,2.915,3.034
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_option_quiet,Set global option,rmux,10,2.912,2.915,3.034
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_option_quiet,Set global option,rmux,11,2.922,2.915,3.034
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_option_quiet,Set global option,rmux,12,2.894,2.915,3.034
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_option_quiet,Set global option,rmux,13,2.895,2.915,3.034
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_option_quiet,Set global option,rmux,14,3.021,2.915,3.034
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_option_quiet,Set global option,tmux,0,2.957,2.918,3.121
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_option_quiet,Set global option,tmux,1,2.952,2.918,3.121
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_option_quiet,Set global option,tmux,2,2.889,2.918,3.121
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_option_quiet,Set global option,tmux,3,2.927,2.918,3.121
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_option_quiet,Set global option,tmux,4,2.897,2.918,3.121
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_option_quiet,Set global option,tmux,5,2.957,2.918,3.121
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_option_quiet,Set global option,tmux,6,2.927,2.918,3.121
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_option_quiet,Set global option,tmux,7,2.981,2.918,3.121
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_option_quiet,Set global option,tmux,8,2.918,2.918,3.121
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_option_quiet,Set global option,tmux,9,3.121,2.918,3.121
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_option_quiet,Set global option,tmux,10,2.914,2.918,3.121
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_option_quiet,Set global option,tmux,11,2.897,2.918,3.121
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_option_quiet,Set global option,tmux,12,2.916,2.918,3.121
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_option_quiet,Set global option,tmux,13,2.902,2.918,3.121
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_option_quiet,Set global option,tmux,14,2.889,2.918,3.121
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_window_option_quiet,Set window option,rmux,0,2.894,2.916,3.049
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_window_option_quiet,Set window option,rmux,1,2.92,2.916,3.049
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_window_option_quiet,Set window option,rmux,2,2.927,2.916,3.049
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_window_option_quiet,Set window option,rmux,3,2.92,2.916,3.049
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_window_option_quiet,Set window option,rmux,4,2.984,2.916,3.049
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_window_option_quiet,Set window option,rmux,5,2.915,2.916,3.049
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_window_option_quiet,Set window option,rmux,6,2.84,2.916,3.049
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_window_option_quiet,Set window option,rmux,7,2.888,2.916,3.049
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_window_option_quiet,Set window option,rmux,8,2.872,2.916,3.049
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_window_option_quiet,Set window option,rmux,9,2.965,2.916,3.049
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_window_option_quiet,Set window option,rmux,10,2.916,2.916,3.049
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_window_option_quiet,Set window option,rmux,11,2.829,2.916,3.049
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_window_option_quiet,Set window option,rmux,12,3.049,2.916,3.049
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_window_option_quiet,Set window option,rmux,13,2.826,2.916,3.049
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_window_option_quiet,Set window option,rmux,14,2.955,2.916,3.049
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_window_option_quiet,Set window option,tmux,0,2.988,2.969,3.377
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_window_option_quiet,Set window option,tmux,1,2.969,2.969,3.377
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_window_option_quiet,Set window option,tmux,2,2.872,2.969,3.377
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_window_option_quiet,Set window option,tmux,3,3.168,2.969,3.377
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_window_option_quiet,Set window option,tmux,4,2.944,2.969,3.377
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_window_option_quiet,Set window option,tmux,5,2.922,2.969,3.377
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_window_option_quiet,Set window option,tmux,6,2.899,2.969,3.377
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_window_option_quiet,Set window option,tmux,7,3.035,2.969,3.377
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_window_option_quiet,Set window option,tmux,8,2.91,2.969,3.377
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_window_option_quiet,Set window option,tmux,9,2.948,2.969,3.377
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_window_option_quiet,Set window option,tmux,10,3.008,2.969,3.377
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_window_option_quiet,Set window option,tmux,11,2.9,2.969,3.377
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_window_option_quiet,Set window option,tmux,12,3.045,2.969,3.377
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_window_option_quiet,Set window option,tmux,13,3.377,2.969,3.377
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,set_window_option_quiet,Set window option,tmux,14,3.103,2.969,3.377
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_pane,Close pane,rmux,0,3.258,3.258,3.393
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_pane,Close pane,rmux,1,3.272,3.258,3.393
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_pane,Close pane,rmux,2,3.166,3.258,3.393
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_pane,Close pane,rmux,3,3.274,3.258,3.393
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_pane,Close pane,rmux,4,3.156,3.258,3.393
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_pane,Close pane,rmux,5,3.124,3.258,3.393
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_pane,Close pane,rmux,6,3.283,3.258,3.393
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_pane,Close pane,rmux,7,3.191,3.258,3.393
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_pane,Close pane,rmux,8,3.28,3.258,3.393
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_pane,Close pane,rmux,9,3.255,3.258,3.393
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_pane,Close pane,rmux,10,3.292,3.258,3.393
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_pane,Close pane,rmux,11,3.075,3.258,3.393
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_pane,Close pane,rmux,12,3.187,3.258,3.393
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_pane,Close pane,rmux,13,3.291,3.258,3.393
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_pane,Close pane,rmux,14,3.393,3.258,3.393
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_pane,Close pane,tmux,0,2.976,3.41,3.672
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_pane,Close pane,tmux,1,3.421,3.41,3.672
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_pane,Close pane,tmux,2,3.584,3.41,3.672
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_pane,Close pane,tmux,3,3.295,3.41,3.672
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_pane,Close pane,tmux,4,3.41,3.41,3.672
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_pane,Close pane,tmux,5,3.38,3.41,3.672
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_pane,Close pane,tmux,6,3.445,3.41,3.672
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_pane,Close pane,tmux,7,3.423,3.41,3.672
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_pane,Close pane,tmux,8,3.152,3.41,3.672
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_pane,Close pane,tmux,9,3.672,3.41,3.672
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_pane,Close pane,tmux,10,3.414,3.41,3.672
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_pane,Close pane,tmux,11,3.391,3.41,3.672
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_pane,Close pane,tmux,12,3.599,3.41,3.672
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_pane,Close pane,tmux,13,3.356,3.41,3.672
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_pane,Close pane,tmux,14,3.025,3.41,3.672
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_server,Kill server,rmux,0,4.281,4.344,4.597
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_server,Kill server,rmux,1,4.229,4.344,4.597
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_server,Kill server,rmux,2,4.406,4.344,4.597
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_server,Kill server,rmux,3,4.36,4.344,4.597
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_server,Kill server,rmux,4,4.421,4.344,4.597
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_server,Kill server,rmux,5,4.307,4.344,4.597
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_server,Kill server,rmux,6,4.344,4.344,4.597
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_server,Kill server,rmux,7,4.523,4.344,4.597
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_server,Kill server,rmux,8,4.275,4.344,4.597
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_server,Kill server,rmux,9,4.312,4.344,4.597
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_server,Kill server,rmux,10,4.326,4.344,4.597
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_server,Kill server,rmux,11,4.597,4.344,4.597
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_server,Kill server,rmux,12,4.354,4.344,4.597
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_server,Kill server,rmux,13,4.363,4.344,4.597
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_server,Kill server,rmux,14,4.337,4.344,4.597
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_server,Kill server,tmux,0,2.992,2.921,3.119
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_server,Kill server,tmux,1,2.904,2.921,3.119
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_server,Kill server,tmux,2,2.954,2.921,3.119
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_server,Kill server,tmux,3,2.856,2.921,3.119
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_server,Kill server,tmux,4,2.895,2.921,3.119
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_server,Kill server,tmux,5,2.866,2.921,3.119
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_server,Kill server,tmux,6,2.925,2.921,3.119
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_server,Kill server,tmux,7,2.895,2.921,3.119
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_server,Kill server,tmux,8,2.909,2.921,3.119
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_server,Kill server,tmux,9,2.975,2.921,3.119
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_server,Kill server,tmux,10,2.947,2.921,3.119
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_server,Kill server,tmux,11,2.975,2.921,3.119
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_server,Kill server,tmux,12,2.895,2.921,3.119
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_server,Kill server,tmux,13,2.921,2.921,3.119
+macos,b640f340201fcd77f2317d9fcd285fd19f4c604b,kill_server,Kill server,tmux,14,3.119,2.921,3.119

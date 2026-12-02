@@ -70,6 +70,7 @@ Utilisez-le depuis la CLI, partagez des sessions dans un navigateur, ou pilotez-
 - Architecture daemon locale pour shells, panes, windows, sessions et scrollback.
 - Surface de commandes de style tmux avec tests de compatibilité ciblés.
 - Backends natifs Linux, macOS et Windows.
+- **Benchmarks :** [résultats Linux, macOS et Windows](../benchmarks.md), avec mesures brutes et comparaison avec tmux lorsqu'elle est disponible.
 - SDK Rust public pour automatisation typée et assertions d'état terminal.
 - Widget Ratatui pour afficher des panes RMUX dans des applications terminal Rust.
 - Web Share navigateur avec chiffrement de bout en bout hybride post-quantique.

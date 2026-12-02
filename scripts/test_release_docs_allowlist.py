@@ -10,6 +10,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from release_docs_allowlist import BENCHMARK_ASSETS
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -61,6 +62,7 @@ class ReleaseDocsAllowlist(unittest.TestCase):
                     guide["source_sha256"] = hashlib.sha256(
                         (ROOT / guide["source_path"]).read_bytes()).hexdigest()
             paths = ["README.md", "docs/README.md", "docs/benchmarks.md",
+                     *BENCHMARK_ASSETS, "scripts/bench/publication.py",
                      "scripts/check-worktree-hygiene.sh", "scripts/release_docs_allowlist.py",
                      "scripts/source-inventory/declarations.json", ".github/release/docs-allowlist.json"]
             sources = [guide["source_path"] for guide in policy["external_guides"].values()]
@@ -389,7 +391,8 @@ with patch.object(candidate_identity, "source_identity"), \\
                 subprocess.run(["git", "clone", "--shared", "--quiet", "--no-checkout",
                                 str(ROOT), str(repo)], check=True)
                 subprocess.run(["git", "-C", str(repo), "checkout", "HEAD", "--", "scripts",
-                                "README.md", "docs/README.md", "docs/benchmarks.md", ".github"],
+                                "README.md", "docs/README.md", "docs/benchmarks.md",
+                                "docs/benchmarks", ".github"],
                                check=True)
                 shutil.copy2(ROOT / "scripts/qualification_recipe.py", repo / "scripts")
                 bin_dir = repo / ".rmux-audit/bin"
