@@ -67,7 +67,7 @@ class Publication(unittest.TestCase):
         original = copy.deepcopy(self.campaign)
         for field, value in (("version", "0.12.0"), ("scripts_sha", "main"),
                              ("inputs", True), ("inputs", ["linux", "macos", "windows"]),
-                             ("campaign_url", "https://example.invalid/")):
+                             ("unexpected_field", True)):
             with self.subTest(field=field, value=value), self.assertRaises(ValueError):
                 self.campaign[field] = value
                 self.write_metadata()
@@ -112,6 +112,14 @@ class Publication(unittest.TestCase):
         self.assertIn("hero-v0.11.0-rmux", page)
         self.assertNotIn("MacBook Pro", page)
         self.assertNotIn("pending", page)
+        self.assertNotIn("rmux-packages", page)
+        self.assertNotIn(".zip", page)
+        self.assertNotIn("annexe-", page)
+        self.assertNotIn("## Method\n", page)
+        self.assertNotIn("## Regenerate", page)
+        self.assertIn("## Reproducing", page)
+        self.assertIn("## Methodology", page)
+        self.assertLess(page.index('<a id="linux">'), page.index("## Reproducing"))
         self.assertIn("RMUX v0.11.0", (metadata.parent / "hero-v0.11.0-rmux-light.svg").read_text())
 
     def test_committed_tables_match_csv_and_reject_changed_values_or_windows_ratios(self):

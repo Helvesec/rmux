@@ -2,8 +2,6 @@
   "version": "0.11.0",
   "scripts_sha": "b640f340201fcd77f2317d9fcd285fd19f4c604b",
   "binary_sha": "d9f8563c07478319ed595c56cbe4cbeba1d483a7",
-  "campaign_url": "https://github.com/Helvesec/rmux-packages/releases/tag/benchmarks-0.11.0-20261201",
-  "comparison_url": "https://github.com/Helvesec/rmux-packages/releases/download/benchmarks-0.11.0-20261201/annexe-0.10.0-contre-0.11.0.md",
   "generated_at": "2026-12-01T21:58:55Z",
   "inputs": {
     "linux": {
