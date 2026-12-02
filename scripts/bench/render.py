@@ -408,8 +408,8 @@ def logo_markup(mode: str) -> str:
 def write_static_assets(asset_dir: Path, version: str = "0.9.0") -> None:
     asset_dir.mkdir(parents=True, exist_ok=True)
     for mode in ("dark", "light"):
-        (asset_dir / f"hero-v{version}-rmux-{mode}.svg").write_text(
-            render_hero(mode, version), encoding="utf-8", newline="\n"
+        (asset_dir / f"hero-v{version}-rmux-{mode}.svg").write_bytes(
+            render_hero(mode, version).encode("utf-8")
         )
 
 
@@ -454,7 +454,7 @@ def csv_text(payload: dict[str, Any]) -> str:
 def write_csv_assets(payloads: list[dict[str, Any]], asset_dir: Path) -> None:
     asset_dir.mkdir(parents=True, exist_ok=True)
     for payload in payloads:
-        (asset_dir / csv_name(payload)).write_text(csv_text(payload), encoding="utf-8", newline="\n")
+        (asset_dir / csv_name(payload)).write_bytes(csv_text(payload).encode("utf-8"))
 
 
 
@@ -545,12 +545,10 @@ def main() -> int:
         write_static_assets(args.asset_dir, campaign["version"])
     write_csv_assets(payloads, args.asset_dir)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(
-        (published_markdown(payloads, args.asset_dir, args.summary_rows, campaign,
-                            platform_section, picture) if campaign
-         else markdown(payloads, args.asset_dir, args.summary_rows)).rstrip() + "\n",
-        encoding="utf-8",
-        newline="\n",
+    args.output.write_bytes(
+        ((published_markdown(payloads, args.asset_dir, args.summary_rows, campaign,
+                             platform_section, picture) if campaign
+          else markdown(payloads, args.asset_dir, args.summary_rows)).rstrip() + "\n").encode("utf-8")
     )
     return 0
 
