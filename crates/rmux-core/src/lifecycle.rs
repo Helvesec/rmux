@@ -151,6 +151,10 @@ pub enum LifecycleEvent {
         window_id: Option<u32>,
         /// The removed window name captured at notification time, when known.
         window_name: Option<String>,
+        /// The pane process's exit status, when observed.
+        exit_status: Option<i32>,
+        /// The pane process's exit signal, when observed.
+        exit_signal: Option<i32>,
     },
     /// A pane died and was kept by `remain-on-exit`.
     PaneDied {

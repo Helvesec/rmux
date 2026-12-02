@@ -113,9 +113,14 @@ pub(crate) fn collect_control_notifications(
         | LifecycleEvent::ClientResized { .. }
         | LifecycleEvent::AlertBell { .. }
         | LifecycleEvent::AlertActivity { .. }
-        | LifecycleEvent::AlertSilence { .. }
-        | LifecycleEvent::PaneExited { .. }
-        | LifecycleEvent::PaneDied { .. }
+        | LifecycleEvent::AlertSilence { .. } => Vec::new(),
+        LifecycleEvent::PaneExited {
+            pane_id,
+            exit_status,
+            exit_signal,
+            ..
+        } => pane_exited_notifications(*pane_id, *exit_status, *exit_signal, clients),
+        LifecycleEvent::PaneDied { .. }
         | LifecycleEvent::PaneFocusIn { .. }
         | LifecycleEvent::PaneFocusOut { .. }
         | LifecycleEvent::PaneSetClipboard { .. }
@@ -126,6 +131,27 @@ pub(crate) fn collect_control_notifications(
         | LifecycleEvent::AfterSendKeys { .. }
         | LifecycleEvent::AfterSetOption { .. } => Vec::new(),
     }
+}
+
+fn pane_exited_notifications(
+    pane_id: Option<u32>,
+    exit_status: Option<i32>,
+    exit_signal: Option<i32>,
+    clients: &[ControlClientSnapshot],
+) -> Vec<PreparedControlNotification> {
+    let Some(pane_id) = pane_id else {
+        return Vec::new();
+    };
+    let mut line = format!("%pane-exited %{pane_id}");
+    if let Some(status) = exit_status {
+        line.push(' ');
+        line.push_str(&status.to_string());
+    }
+    if let Some(signal) = exit_signal {
+        line.push(' ');
+        line.push_str(&signal.to_string());
+    }
+    broadcast_line(clients, Some(line))
 }
 
 #[must_use]

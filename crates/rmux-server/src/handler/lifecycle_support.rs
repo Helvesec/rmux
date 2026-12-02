@@ -786,6 +786,8 @@ mod tests {
             pane_id: Some(1),
             window_id: Some(1),
             window_name: Some("hook-current-target".to_owned()),
+            exit_status: None,
+            exit_signal: None,
         };
         let state = handler.state.lock().await;
 
@@ -814,6 +816,8 @@ mod tests {
             pane_id: Some(2),
             window_id: Some(2),
             window_name: Some("gone".to_owned()),
+            exit_status: None,
+            exit_signal: None,
         };
         let state = handler.state.lock().await;
 
@@ -856,6 +860,8 @@ mod tests {
             pane_id: Some(2),
             window_id: Some(2),
             window_name: Some("gone".to_owned()),
+            exit_status: None,
+            exit_signal: None,
         };
         let state = handler.state.lock().await;
 
@@ -950,6 +956,8 @@ mod tests {
             pane_id: Some(2),
             window_id: Some(1),
             window_name: Some("hook-pane-scope".to_owned()),
+            exit_status: None,
+            exit_signal: None,
         };
         let mut state = handler.state.lock().await;
         state

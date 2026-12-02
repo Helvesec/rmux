@@ -12,7 +12,8 @@ use rmux_proto::{
     DisplayMessageRequest, HookLifecycle, HookName, KillSessionRequest, KillWindowRequest,
     NewSessionRequest, NewWindowRequest, RenameSessionRequest, RenameWindowRequest, Request,
     Response, ScopeSelector, SelectWindowRequest, SessionName, SetBufferRequest, SetHookRequest,
-    ShowOptionsRequest, SwitchClientRequest, Target, TerminalSize, WindowTarget,
+    ShowOptionsRequest, SplitDirection, SplitWindowRequest, SplitWindowTarget, SwitchClientRequest,
+    Target, TerminalSize, WindowTarget,
 };
 use tokio::sync::mpsc;
 
@@ -1528,4 +1529,57 @@ async fn control_notification_delivery_cannot_jump_to_reused_pid_registration() 
         )
     }));
     assert!(drain_control_notifications(&mut replacement_rx).is_empty());
+}
+
+#[tokio::test]
+async fn a_pane_process_exit_notifies_control_clients_with_pane_exited() {
+    let handler = RequestHandler::new();
+    let session = session_name("pane-exited-control");
+    new_session(&handler, &session).await;
+    let split = handler
+        .handle(Request::SplitWindow(SplitWindowRequest {
+            target: SplitWindowTarget::Session(session.clone()),
+            direction: rmux_proto::SplitDirection::Vertical,
+            before: false,
+            environment: None,
+        }))
+        .await;
+    let Response::SplitWindow(split) = split else {
+        panic!("split-window failed: {split:?}");
+    };
+    let mut rx = register_control_client(&handler, 71_005, Some(session.clone())).await;
+    let _ = drain_control_notifications(&mut rx);
+
+    let pane_id = {
+        let state = handler.state.lock().await;
+        state
+            .sessions
+            .session(&session)
+            .and_then(|session| session.window_at(0))
+            .and_then(|window| window.pane(split.pane.pane_index()))
+            .map(|pane| pane.id())
+            .expect("split pane exists")
+    };
+    let generation = {
+        let mut state = handler.state.lock().await;
+        state
+            .mark_pane_dead_without_exit_details(&split.pane)
+            .expect("mark pane dead");
+        state.pane_output_generation_for_target(&split.pane, pane_id)
+    };
+    handler
+        .handle_pane_exit_event(crate::pane_io::PaneExitEvent::eof_published(
+            session.clone(),
+            pane_id,
+            Some(generation),
+        ))
+        .await;
+
+    let lines = drain_control_notifications(&mut rx);
+    assert!(
+        lines
+            .iter()
+            .any(|line| line.starts_with(&format!("%pane-exited %{}", pane_id.as_u32()))),
+        "the control client hears %pane-exited with the pane id: {lines:?}"
+    );
 }
