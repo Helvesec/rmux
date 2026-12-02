@@ -1539,7 +1539,7 @@ async fn a_pane_process_exit_notifies_control_clients_with_pane_exited() {
     let split = handler
         .handle(Request::SplitWindow(SplitWindowRequest {
             target: SplitWindowTarget::Session(session.clone()),
-            direction: rmux_proto::SplitDirection::Vertical,
+            direction: SplitDirection::Vertical,
             before: false,
             environment: None,
         }))
