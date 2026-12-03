@@ -750,15 +750,15 @@ async fn move_window_across_sessions_arms_timer_when_monitor_silence_becomes_non
     create_session(&handler, alpha.as_str()).await;
     create_session(&handler, beta.as_str()).await;
     insert_window(&handler, &alpha, 1).await;
+    handler.wait_for_initial_panes_for_test().await;
     set_session_monitor_silence(&handler, beta.clone(), "60").await;
 
     let source = WindowTarget::with_window(alpha.clone(), 1);
     let destination = WindowTarget::with_window(beta.clone(), 1);
     let unrelated_destination = WindowTarget::with_window(beta.clone(), 0);
     assert_eq!(handler.silence_timer_snapshot_for_test(&source), None);
-    let unrelated_before = handler
-        .silence_timer_snapshot_for_test(&unrelated_destination)
-        .expect("existing destination timer is armed");
+    let unrelated_before =
+        super::silence_fanout::settled_timer_snapshot(&handler, &unrelated_destination).await;
 
     let response = handler
         .handle(Request::MoveWindow(MoveWindowRequest {
