@@ -208,7 +208,16 @@ cargo add rmux-sdk@0.11.0
 - [示例](https://rmux.io/docs/examples/)
 - [仓库内的 SDK 概览](../scripting-sdk.md)
 
-Python 和 TypeScript 包面向 RMUX 0.6，不适用于 0.11。
+以下仅为 RMUX 0.6 的历史版本示例：[librmux 0.6.1](https://pypi.org/project/librmux/0.6.1/)
+和 [@rmux/sdk 0.6.5](https://www.npmjs.com/package/@rmux/sdk/v/0.6.5)。
+这些包不在 RMUX 0.11 的 SDK 支持范围内。
+
+```sh
+pip install librmux==0.6.1
+npm install @rmux/sdk@0.6.5
+```
+
+后续验证已推迟至 [Post-1.0 Python/TypeScript SDK qualification](../ROADMAP.md#post-10-pythontypescript-sdk-qualification) 里程碑。
 
 <a id="documentation"></a>
 

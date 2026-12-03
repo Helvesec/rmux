@@ -209,7 +209,16 @@ cargo add rmux-sdk@0.11.0
 - [Exemples](https://rmux.io/docs/examples/)
 - [Présentation du SDK dans le dépôt](../scripting-sdk.md)
 
-Les paquets Python et TypeScript ciblent RMUX 0.6, pas la 0.11.
+Exemples historiques uniquement, pour RMUX 0.6 : [librmux 0.6.1](https://pypi.org/project/librmux/0.6.1/)
+et [@rmux/sdk 0.6.5](https://www.npmjs.com/package/@rmux/sdk/v/0.6.5).
+Ces paquets sont exclus du support SDK de RMUX 0.11.
+
+```sh
+pip install librmux==0.6.1
+npm install @rmux/sdk@0.6.5
+```
+
+Leur qualification est reportée au jalon [Post-1.0 Python/TypeScript SDK qualification](../ROADMAP.md#post-10-pythontypescript-sdk-qualification).
 
 <a id="documentation"></a>
 

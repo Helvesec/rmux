@@ -362,7 +362,8 @@
         "c6957a9e1eabe61d51ba3d63d80ad7e38a32058c",
         "78e96e714374bbe4abb47703301417fe30c3b18f",
         "d55894994bdc0f27ed69084c85602bb20cc1cdfe",
-        "6c00705ce6ca7c8bb6a8febbff481587249f84f3"
+        "6c00705ce6ca7c8bb6a8febbff481587249f84f3",
+        "ea6268be32cfc137fe9f39c17958887539da1460"
       ]
     },
     "SECURITY.md": {
@@ -1036,7 +1037,8 @@
         "62159a9e8a0719c1312960e8156c12bd2f46cd43",
         "d2d9560e21edf7127fe3cc0cb5086c41450a3cfb",
         "6565d76b8f42afc870a2a66f4911dada9f2afd32",
-        "b50c5367e68ced587d03fb194b82e5ebb3e4305a"
+        "b50c5367e68ced587d03fb194b82e5ebb3e4305a",
+        "b2cdc58e23a3181412ed434d6070012ddc66c51f"
       ]
     },
     "docs/i18n/README.ja.md": {
@@ -1058,7 +1060,8 @@
         "00a98b4c1f6fa6ade9dc15033618f6cdaec3f352",
         "952ce68235360852e7e5350fbd41445b8ac2c2dc",
         "81eafa69100e76067024704351dfaaf94a439bc1",
-        "8ba49a156362f30300756e152b7169d7d2ca977a"
+        "8ba49a156362f30300756e152b7169d7d2ca977a",
+        "828d70d77439adcc336583f8bd42270e7906bc35"
       ]
     },
     "docs/i18n/README.zh-CN.md": {
@@ -1080,7 +1083,8 @@
         "b8113a96c16baf8a3da310c612087fd4c1ac8cdc",
         "254a2faec05f18885818f953392eac34cf92e785",
         "9c46fb940173c720231ab5be3964148171ebc0d6",
-        "60bb4cf4d3467497e4af4d963fbe8ca708b6c999"
+        "60bb4cf4d3467497e4af4d963fbe8ca708b6c999",
+        "99a65294f961ab3dace40fc3698bd0c36b855cd1"
       ]
     },
     "docs/integrations/claude-code.md": {

@@ -2493,7 +2493,7 @@ fn public_readmes_do_not_advertise_unmanaged_windows_installer() {
             "ConPTY",
             "SIXEL",
             "Ctrl+A",
-            "qualification",
+            "Windows 10",
         ] {
             assert!(
                 !readme.contains(detail),
