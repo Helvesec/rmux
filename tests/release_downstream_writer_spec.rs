@@ -372,7 +372,7 @@ with tempfile.TemporaryDirectory(dir=pathlib.Path.cwd().parent) as directory:
 #[test]
 fn github_repository_writer_is_atomic_idempotent_and_prefix_exact() {
     assert!(GITHUB_REPOSITORY_COMMIT_PLAN.contains("createCommitOnBranch"));
-    assert!(GITHUB_REPOSITORY_COMMIT_PLAN.contains("GRAPHQL_COMMIT_MAX_BYTES = 25_000_000"));
+    assert!(GITHUB_REPOSITORY_COMMIT_PLAN.contains("GRAPHQL_COMMIT_MAX_BYTES = 32_000_000"));
     assert!(GITHUB_REPOSITORY_COMMIT_PLAN.contains("rmux-release-stage"));
     assert!(GITHUB_REPOSITORY_WRITER.contains("wasSignedByGitHub"));
     assert!(GITHUB_REPOSITORY_WRITER.contains("verification.get(\"verified\") is not True"));
@@ -389,6 +389,19 @@ import sys
 sys.path.insert(0, 'scripts/release')
 import github_repository_commit_plan as commit_plan
 from github_repository_writer import publish
+
+# A 0.11.0-sized RPM fits after base64 encoding; oversized requests still fail.
+size_args = dict(full_name='Helvesec/rmux-packages', branch='main',
+                 base_commit='a' * 40, deletions=set(), message='packages: publish rmux')
+rpm = b'r' * 19_680_067
+batches = commit_plan.signed_commit_batches(additions={'rpm/rmux.rpm': rpm}, **size_args)
+assert len(batches) == 1 and batches[0][0]['rpm/rmux.rpm'] == rpm
+try:
+    commit_plan.signed_commit_batches(additions={'rpm/too-large.rpm': b'r' * 24_000_000}, **size_args)
+except ValueError as error:
+    assert 'configured signed-upload request limit' in str(error)
+else:
+    raise AssertionError('oversized request accepted')
 
 def blob_sha(data):
     digest = hashlib.sha1()
