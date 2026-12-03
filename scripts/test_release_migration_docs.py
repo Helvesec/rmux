@@ -70,7 +70,7 @@ class ReleaseMigrationDocs(unittest.TestCase):
                 self.assertIn("pull/494018", text)
                 self.assertIn("packages/rmux/0.11.0", text)
 
-    def test_sdk_install_examples_select_the_matching_checkout(self):
+    def test_sdk_install_examples_select_the_matching_version(self):
         guides = {
             "crates/rmux-sdk/README.md": ("rmux-sdk",),
             "docs/scripting-sdk.md": ("rmux-sdk",),
@@ -84,9 +84,13 @@ class ReleaseMigrationDocs(unittest.TestCase):
                 with self.subTest(document=guide, crate=crate):
                     example = loads(block.replace("/path/to/rmux", checkout))
                     dependency = example["dependencies"][crate]
-                    self.assertIsInstance(dependency, dict, "the candidate must be usable before publication")
                     manifest = (ROOT / "crates" / crate / "Cargo.toml").read_text(encoding="utf-8")
-                    self.assertEqual(dependency["version"], loads(manifest)["package"]["version"])
+                    version = loads(manifest)["package"]["version"]
+                    if guide == "docs/scripting-sdk.md":
+                        self.assertEqual(dependency, version)
+                        continue
+                    self.assertIsInstance(dependency, dict, "the source guide must select its checkout")
+                    self.assertEqual(dependency["version"], version)
                     self.assertEqual(dependency["path"], f"{checkout}/crates/{crate}")
 
     def test_uninstall_example_names_the_matching_windows_archive(self):
