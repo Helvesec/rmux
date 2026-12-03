@@ -440,12 +440,15 @@ class Disposition(unittest.TestCase):
     def test_documented_historical_versions_and_entrypoint_bindings(self):
         for name in ("README.md", "docs/i18n/README.fr.md", "docs/i18n/README.ja.md", "docs/i18n/README.zh-CN.md"):
             text = (ROOT / name).read_text(encoding="utf-8")
-            self.assertIn("pip install librmux==0.6.1", text)
-            self.assertIn("npm install @rmux/sdk@0.6.5", text)
-            self.assertNotIn("pip install librmux\n", text)
-            self.assertNotIn("npm install @rmux/sdk\n", text)
-            self.assertIn("Post-1.0 Python/TypeScript SDK qualification", text)
-            self.assertIn("https://pypi.org/project/librmux/0.6.1/", text)
+            self.assertIn("scripting-sdk.md#additional-language-sdk-scope", text)
+            self.assertIn("RMUX 0.6", text)
+            self.assertNotIn("pip install librmux", text)
+            self.assertNotIn("npm install @rmux/sdk", text)
+            self.assertNotIn("qualification", text.lower())
+        guide = (ROOT / "docs/scripting-sdk.md").read_text(encoding="utf-8")
+        self.assertIn("pip install librmux==0.6.1", guide)
+        self.assertIn("npm install @rmux/sdk@0.6.5", guide)
+        self.assertIn("https://pypi.org/project/librmux/0.6.1/", guide)
         self.assertIn('"/README.md"', (ROOT / "Cargo.toml").read_text(encoding="utf-8"))
         self.assertIn('"canonical-build-record.py"', (RELEASE / "verify-candidate-artifacts.py").read_text(encoding="utf-8"))
         for layout in ("debian", "rpm"):

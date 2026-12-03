@@ -209,16 +209,8 @@ cargo add rmux-sdk@0.11.0
 - [Examples](https://rmux.io/docs/examples/)
 - [Repository SDK overview](docs/scripting-sdk.md)
 
-Historical examples only, for RMUX 0.6: [librmux 0.6.1](https://pypi.org/project/librmux/0.6.1/)
-and [@rmux/sdk 0.6.5](https://www.npmjs.com/package/@rmux/sdk/v/0.6.5).
-These packages are excluded from RMUX 0.11 SDK support.
-
-```sh
-pip install librmux==0.6.1
-npm install @rmux/sdk@0.6.5
-```
-
-Qualification is deferred to [Post-1.0 Python/TypeScript SDK qualification](docs/ROADMAP.md#post-10-pythontypescript-sdk-qualification).
+The [Python and TypeScript packages](docs/scripting-sdk.md#additional-language-sdk-scope)
+target RMUX 0.6, not 0.11.
 
 <a id="documentation"></a>
 
