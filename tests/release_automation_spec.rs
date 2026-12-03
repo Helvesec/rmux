@@ -2484,12 +2484,30 @@ fn public_readmes_do_not_advertise_unmanaged_windows_installer() {
             !readme.contains("https://rmux.io/install.ps1"),
             "{path} advertises an installer whose source and deployment are external"
         );
-        for required in ["rmux.exe", "rmux-daemon.exe", "libexec/rmux/rmux.exe"] {
+        assert!(
+            readme.contains("windows.md"),
+            "{path} must link Windows setup"
+        );
+        for detail in [
+            "job breakaway",
+            "ConPTY",
+            "SIXEL",
+            "Ctrl+A",
+            "Windows 10",
+            "qualification",
+        ] {
             assert!(
-                readme.contains(required),
-                "{path} must preserve the Windows package component {required}"
+                !readme.contains(detail),
+                "{path} must keep {detail} in the guides"
             );
         }
+    }
+    let windows = include_str!("../docs/windows.md");
+    for required in ["rmux.exe", "rmux-daemon.exe", "libexec/rmux/rmux.exe"] {
+        assert!(
+            windows.contains(required),
+            "Windows setup must preserve the package component {required}"
+        );
     }
 }
 

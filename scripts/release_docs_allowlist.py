@@ -11,6 +11,12 @@ ROOT = Path(__file__).resolve().parents[1]
 POLICY = ".github/release/docs-allowlist.json"
 RELEASE_REF = "v0.11.0"
 RELEASE_URL = f"https://github.com/Helvesec/rmux/releases/tag/{RELEASE_REF}"
+TECHNICAL_DISCLOSURES = {
+    "docs/windows.md": ("Windows 10 is not qualified",),
+    "docs/terminal-graphics.md": ("Kitty Keyboard is disabled by default",),
+    "docs/README.md": ("Floating panes are experimental",),
+    "docs/benchmarks.md": ("Speed is not qualified",),
+}
 
 
 def git(*args):
@@ -136,15 +142,29 @@ def check():
             for field in ("version", "platform", "reproduction"):
                 if not fields.get(field, {}).get("validations", {}).get("required"):
                     errors.append(f"{path}: required {field} field missing")
-    required = ("rmux-0.11.0", "Windows 10 is not qualified", "Speed is not qualified",
-                "Floating panes are experimental", "Web Share is experimental",
-                "Kitty Keyboard is disabled by default", "homebrew-core", "Scoop",
-                "WinGet", "Chocolatey", "submission pending")
+    required = ("rmux-0.11.0", "Web Share is experimental", "homebrew-core", "Scoop",
+                "WinGet", "Chocolatey", "docs/windows.md", "docs/terminal-graphics.md",
+                "docs/migration/0.10-to-0.11.md", "rmux-sdk@0.11.0")
     for value in required:
         if value not in readme:
             errors.append(f"README.md: required release disclosure missing: {value}")
+    for path, disclosures in TECHNICAL_DISCLOSURES.items():
+        text = (ROOT / path).read_text(encoding="utf-8")
+        errors.extend(claim_errors(text, path))
+        for value in disclosures:
+            if value not in text:
+                errors.append(f"{path}: required release disclosure missing: {value}")
     release_url = publication_url(policy)
+    # Live navigation is not immutable evidence of the versioned guide contents.
+    references = policy["hosted_reference_urls"]
+    if (not isinstance(references, list) or not all(isinstance(url, str) for url in references)
+            or len(references) != len(set(references))
+            or any(not re.fullmatch(r"https://rmux\.io/docs/(?:get-started/|cli/|api/|"
+                                   r"examples/|faq/|web-share/(?:#/(?:security|tunnels))?)?", url)
+                   for url in references)):
+        raise ValueError(f"{POLICY}: invalid hosted reference navigation")
     published_urls = set()
+    source_index = (ROOT / "docs/README.md").read_text(encoding="utf-8")
     for name, guide in policy["external_guides"].items():
         ref, source = guide["source_ref"], guide["source_path"]
         # A supplied digest asserts checkout bytes, independently of the historical ref.
@@ -165,8 +185,8 @@ def check():
                 or git("cat-file", "-t", f"{ref}:{source}").strip() != b"blob"):
             errors.append(f"{POLICY}: {name} must bind a file at an exact commit")
         source_binding = f"{ref}:{source}"
-        if source_binding not in readme:
-            errors.append(f"README.md: {name} immutable guide source link missing")
+        if source_binding not in source_index:
+            errors.append(f"docs/README.md: {name} immutable guide source link missing")
         if guide["status"] == "pending":
             if guide["url"] is not None:
                 errors.append(f"{POLICY}: {name} pending URL must be null")
@@ -181,8 +201,8 @@ def check():
             if url != release_url:
                 errors.append(f"{path}: release URL requires matching published receipt evidence")
         for url in re.findall(r'https://rmux\.io/docs/[^\s"<>)]*', text):
-            if url not in published_urls:
-                errors.append(f"{path}: replace floating hosted guides with immutable sources or pending")
+            if url not in published_urls and url not in references:
+                errors.append(f"{path}: hosted guide absent from versioned or navigation allowlist")
     if re.search(r"<table|\d+(?:\.\d+)?x faster|\d+\.\d+ ms", (ROOT / "docs/benchmarks.md").read_text(encoding="utf-8")):
         errors.append("docs/benchmarks.md: measured tables belong in campaign artifacts")
     return errors

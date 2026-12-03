@@ -28,7 +28,8 @@ mutation CreateSignedCommit($input: CreateCommitOnBranchInput!) {
 }
 """
 
-GRAPHQL_COMMIT_MAX_BYTES = 25_000_000
+# Local request budget, including base64 and JSON overhead, not a GitHub file limit.
+GRAPHQL_COMMIT_MAX_BYTES = 32_000_000
 STAGING_BRANCH_PREFIX = "rmux-release-stage"
 
 
@@ -116,7 +117,7 @@ def signed_commit_batches(
             continue
         if not current:
             raise ValueError(
-                f"downstream file exceeds GitHub's signed commit limit: {path}"
+                f"downstream file exceeds the configured signed-upload request limit: {path}"
             )
         batches.append((current, pending_deletions))
         current = {path: contents}
@@ -133,7 +134,7 @@ def signed_commit_batches(
             > GRAPHQL_COMMIT_MAX_BYTES
         ):
             raise ValueError(
-                f"downstream file exceeds GitHub's signed commit limit: {path}"
+                f"downstream file exceeds the configured signed-upload request limit: {path}"
             )
     if current or pending_deletions:
         batches.append((current, pending_deletions))

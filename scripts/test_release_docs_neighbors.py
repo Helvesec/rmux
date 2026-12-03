@@ -29,8 +29,10 @@ class DocumentNeighbors(unittest.TestCase):
             subprocess.run(["git", "clone", "--shared", "--quiet", "--no-checkout",
                             str(ROOT), str(repo)], check=True)
             paths = ["README.md", "docs/README.md", "docs/benchmarks.md",
+                     "docs/windows.md", "docs/terminal-graphics.md",
                      "scripts/check-worktree-hygiene.sh", "scripts/release_docs_allowlist.py",
-                     "scripts/source-inventory/declarations.json", docs.POLICY]
+                     "scripts/source-inventory/declarations.json", docs.POLICY,
+                     ".github/release/schemas/publication-receipt-predicate.schema.json"]
             policy = json.loads((ROOT / docs.POLICY).read_text())
             for path in paths + policy["issue_forms"]:
                 target = repo / path
@@ -73,7 +75,9 @@ class GuideSourceAssertions(unittest.TestCase):
                         str(ROOT), str(self.repo)], check=True)
         self.policy = json.loads((ROOT / docs.POLICY).read_text(encoding="utf-8"))
         paths = ["README.md", "docs/README.md", "docs/benchmarks.md", docs.POLICY,
+                 "docs/windows.md", "docs/terminal-graphics.md",
                  "scripts/release_docs_allowlist.py", "scripts/source-inventory/declarations.json",
+                 ".github/release/schemas/publication-receipt-predicate.schema.json",
                  *self.policy["issue_forms"],
                  *(guide["source_path"] for guide in self.policy["external_guides"].values())]
         for path in paths:
@@ -199,6 +203,7 @@ class PublicationPhase(unittest.TestCase):
                         str(ROOT), str(self.repo)], check=True)
         self.policy = json.loads((ROOT / docs.POLICY).read_text())
         paths = ["README.md", "docs/README.md", "docs/benchmarks.md", docs.POLICY,
+                 "docs/windows.md", "docs/terminal-graphics.md",
                  "scripts/release_docs_allowlist.py", "scripts/source-inventory/declarations.json",
                  ".github/release/schemas/publication-receipt-predicate.schema.json"]
         for path in paths + self.policy["issue_forms"]:
@@ -211,6 +216,9 @@ class PublicationPhase(unittest.TestCase):
         self.pending = dict(status="pending", url=None, source_ref=None,
                             receipt_ref=None, receipt_path=None)
         self.policy["release"] = dict(self.pending)
+        for path in ("README.md", "docs/README.md"):
+            target = self.repo / path
+            target.write_text(target.read_text().replace(self.url, "release-pending"))
         self.tag = self.git("mktag", content=(
             f"object {self.source}\ntype commit\ntag v0.11.0\n"
             "tagger Synthetic <fixture@example.invalid> 1700000000 +0000\n\n"
@@ -288,11 +296,13 @@ class PublicationPhase(unittest.TestCase):
         return subprocess.run([sys.executable, "scripts/release_docs_allowlist.py"],
                               cwd=self.repo, capture_output=True, text=True)
 
-    def assert_gate(self, expected):
+    def assert_gate(self, expected, diagnostic=None):
         result = self.gate()
         self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
         if expected:
             self.assertNotIn("Traceback", result.stderr)
+        if diagnostic:
+            self.assertIn(diagnostic, result.stderr)
 
     def add_link(self, path):
         target = self.repo / path
@@ -401,18 +411,42 @@ class PublicationPhase(unittest.TestCase):
         self.publish()
         path = self.repo / "README.md"
         original = path.read_text()
-        for disclosure in ("Windows 10 is not qualified", "Speed is not qualified",
-                           "Kitty Keyboard is disabled by default", "Web Share is experimental",
-                           "Floating panes are experimental", "submission pending"):
+        for disclosure in ("Web Share is experimental", "docs/windows.md",
+                           "docs/terminal-graphics.md", "rmux-sdk@0.11.0"):
             with self.subTest(disclosure=disclosure):
                 path.write_text(original.replace(disclosure, "removed"))
                 self.assert_gate(1)
+        path.write_text(original)
+        for document, disclosures in docs.TECHNICAL_DISCLOSURES.items():
+            target = self.repo / document
+            content = target.read_text()
+            for disclosure in disclosures:
+                with self.subTest(document=document, disclosure=disclosure):
+                    target.write_text(content.replace(disclosure, "removed"))
+                    try:
+                        self.assert_gate(1, document)
+                    finally:
+                        target.write_text(content)
         for claim in ("Windows 10 is fully qualified.", "RMUX is faster than tmux."):
             with self.subTest(claim=claim):
                 path.write_text(original + "\n" + claim)
                 self.assert_gate(1)
         path.write_text(original)
         self.assert_gate(0)
+
+    def test_navigation_links_do_not_replace_versioned_guide_evidence(self):
+        self.publish()
+        self.assert_gate(0)
+        original = list(self.policy["hosted_reference_urls"])
+        for url in ("https://rmux.io/docs/future/", "https://example.invalid/docs/",
+                    "https://rmux.io/docs/api/?unverified"):
+            with self.subTest(url=url):
+                self.policy["hosted_reference_urls"] = original + [url]
+                self.assert_gate(1, "invalid hosted reference navigation")
+        self.policy["hosted_reference_urls"] = original
+        self.policy["external_guides"]["configuration"].update(
+            status="published", url="https://rmux.io/docs/")
+        self.assert_gate(1, "guide URL must be versioned by source SHA")
 
     def test_every_read_decodes_utf8_under_a_non_utf8_locale(self):
         """W12: a cp1252/ASCII locale must not decide how release sources are decoded."""
@@ -476,8 +510,11 @@ class DeliveredDocumentAllowlist(unittest.TestCase):
             subprocess.run(["git", "-C", str(repo), "read-tree", "HEAD"], check=True)
             policy = json.loads((ROOT / docs.POLICY).read_text())
             for path in ["README.md", "docs/README.md", "docs/benchmarks.md",
+                         "docs/windows.md", "docs/terminal-graphics.md",
                          "scripts/release_docs_allowlist.py", docs.POLICY,
-                         "scripts/source-inventory/declarations.json", *policy["issue_forms"]]:
+                         "scripts/source-inventory/declarations.json",
+                         ".github/release/schemas/publication-receipt-predicate.schema.json",
+                         *policy["issue_forms"]]:
                 target = repo / path
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(ROOT / path, target)

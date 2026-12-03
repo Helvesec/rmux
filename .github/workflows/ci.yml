@@ -1596,7 +1596,7 @@ jobs:
   windows-cross:
     name: Cross-target Windows build check
     if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.release_qualification) }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -1614,15 +1614,15 @@ jobs:
             ~/.cargo/registry
             target/*
             !target/tmp
-          key: cargo-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ hashFiles('Cargo.lock') }}
+          key: cargo-ubuntu-24.04-${{ runner.arch }}-${{ github.job }}-${{ hashFiles('Cargo.lock') }}
           restore-keys: |
-            cargo-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-
-            cargo-${{ runner.os }}-${{ runner.arch }}-
+            cargo-ubuntu-24.04-${{ runner.arch }}-${{ github.job }}-
 
       - name: Install Windows GNU linker
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends gcc-mingw-w64-x86-64
+          sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 update
+          sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 install -y --no-install-recommends gcc-mingw-w64-x86-64-posix
+          x86_64-w64-mingw32-gcc --version
 
       - name: cargo build Windows target
         run: cargo build --workspace --locked --target x86_64-pc-windows-gnu

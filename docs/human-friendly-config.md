@@ -4,6 +4,20 @@ RMUX supports native local runtime backends on Linux, macOS, and Windows. It pro
 
 This guide shows an ergonomic interactive profile for people who want normal terminal selection by default, easier cwd-preserving split bindings, and explicit clipboard hooks.
 
+## Configuration files
+
+On Linux/macOS, RMUX reads `/etc/rmux.conf`, `~/.rmux.conf`,
+`$XDG_CONFIG_HOME/rmux/rmux.conf` and `~/.config/rmux/rmux.conf` in that order.
+Automatic discovery loads the same file only once, even through symbolic or
+hard links. Separate files with identical contents are still loaded separately.
+Explicit repeated `source-file` commands or `-f` arguments are not suppressed.
+
+On Windows, the locations are `%XDG_CONFIG_HOME%\rmux\rmux.conf`,
+`%USERPROFILE%\.rmux.conf`, `%APPDATA%\rmux\rmux.conf` and `%RMUX_CONFIG_FILE%`.
+If no RMUX config is found, RMUX tries standard `tmux.conf` paths. Unsupported
+plugin lines are reported without aborting startup. Set
+`RMUX_DISABLE_TMUX_FALLBACK=1` to disable this fallback.
+
 ## Starter config
 
 See [`docs/examples/human-friendly.conf`](examples/human-friendly.conf) for the full file.

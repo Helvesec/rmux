@@ -23,6 +23,13 @@ they do not use the Rust SDK's typed IPC transport. Historical publications and
 `Rmux`/`Server` aliases are preserved. This disposition does not declare them
 absent, broken or end-of-life, and no candidate regression was demonstrated.
 
+For RMUX 0.6 only:
+
+```sh
+pip install librmux==0.6.1
+npm install @rmux/sdk@0.6.5
+```
+
 Both additional SDKs are excluded from new RMUX 1.0 distributions, bundled
 implementations and positive SDK support, artifact, build and package manifests.
 The Rust SDK scope and accepted cutoffs are unchanged. The explicit milestone
@@ -43,16 +50,12 @@ policy checks do not qualify historical consumers against the final 1.0 daemon.
 
 ## Install
 
-Use the SDK from the same 0.11.0 checkout as the daemon. Replace the path
-below with your local crate directory. The 0.11.0 daemon requires wire 9,
-while the released 0.10.0 SDK uses wire 8. After the matching crate is
-published, you can use `rmux-sdk = "0.11.0"` from crates.io.
-
-For a path containing an apostrophe, use double quotes and forward slashes (for example, `"C:/src/team's/rmux/crates/rmux-sdk"`).
+Use the SDK version that matches your daemon. RMUX 0.11.0 uses wire 9;
+the 0.10.0 SDK uses wire 8 and cannot connect to it.
 
 ```toml
 [dependencies]
-rmux-sdk = { path = '/path/to/rmux/crates/rmux-sdk', version = "0.11.0" }
+rmux-sdk = "0.11.0"
 tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
 ```
 

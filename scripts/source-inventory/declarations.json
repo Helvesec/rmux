@@ -334,13 +334,17 @@
       "consumers": [
         "RMUX maintainers: declared responsibility to review this reference when changing its subject"
       ],
-      "freshness": "Release scope and immutable guide input links reviewed; exact Git blob bound. Manual semantic review remains required. Windows job-bound startup text introduced in cccc611a4f03e299187769e00695168f0d7a3c30; checked against the Windows CLI/SDK launch_hidden_daemon paths and readiness marker. This is source review, not native Windows certification. The current README blob includes the Ctrl+A paragraph added by d4125ee8f6b5a6add495ed7db6bab9b78d4354d6; this metadata binding does not renew native or tmux oracle evidence. S996 recomposition retains the exact README from landed lot65 commit d4125ee8f6b5a6add495ed7db6bab9b78d4354d6, including its shell-specific Ctrl+A paragraph; source correspondence is preserved from S967/S983 and R2113/R2121. This declaration adds source identity only; no new native Windows or tmux parity credit.",
+      "freshness": "0.11.0 user documentation reviewed after publication; technical details linked from the concise README. Exact Git blob bound; historical blobs retained. This does not add native or performance evidence.",
       "owner": "RMUX maintainers",
       "role": "maintained reference for README.md",
       "source": [
         "README.md"
       ],
       "source_blobs": [
+        "b2a2ad59f5d0f91d7d7528767dcba354178d4404",
+        "c1ea2f02f541a5d6b1d9c6e10e9493860a46d740",
+        "527a62a76215501379aad64f80fc61cd3f99d2d5",
+        "e163076bcd9a8f0279aee3265218718a03d0cf5c",
         "c4f4d5b764a1533d2f4bc49951bab8cf298d4dc1",
         "b542a9618e700e64f5fb2fb12a4a92bf786904d3",
         "97adc7b690285e5a7ed83fdd350a90d3e3d4c062",
@@ -358,7 +362,9 @@
         "c6957a9e1eabe61d51ba3d63d80ad7e38a32058c",
         "78e96e714374bbe4abb47703301417fe30c3b18f",
         "d55894994bdc0f27ed69084c85602bb20cc1cdfe",
-        "6c00705ce6ca7c8bb6a8febbff481587249f84f3"
+        "6c00705ce6ca7c8bb6a8febbff481587249f84f3",
+        "ea6268be32cfc137fe9f39c17958887539da1460",
+        "de3103550094956b68b036ad7c44f93d3f849bfa"
       ]
     },
     "SECURITY.md": {
@@ -926,13 +932,14 @@
       "consumers": [
         "RMUX maintainers: declared responsibility to review this reference when changing its subject"
       ],
-      "freshness": "Release scope and immutable guide input links reviewed; exact Git blob bound. Manual semantic review remains required. Publication-phase text introduced in 270b83375ce2c67290f298f78a5044eedc5db953; checked against release_docs_allowlist.py pending/published receipt validation. No external publication is asserted.",
+      "freshness": "0.11.0 user documentation reviewed after publication; technical details linked from the concise README. Exact Git blob bound; historical blobs retained. This does not add native or performance evidence.",
       "owner": "RMUX maintainers",
       "role": "maintained reference for docs/README.md",
       "source": [
         "docs/README.md"
       ],
       "source_blobs": [
+        "468fb906efc11a10628bf7113b326e7de5680c91",
         "c8cefd0e094a8c10f51fbacde3a81a8859074578",
         "3fa7bd6ba97a9d865e696b9dfe2a5c32be8bfeba",
         "366714f9ce85f4a33d924548dd251f25f4d79f2e"
@@ -1001,13 +1008,14 @@
       "consumers": [
         "RMUX maintainers: declared responsibility to review this reference when changing its subject"
       ],
-      "freshness": "python3 scripts/source-inventory/inventory.py --repo REPO --revision EXACT_SHA --parser PARSER --output REPORT (checks declared source blobs; semantic review remains manual)",
+      "freshness": "0.11.0 user documentation reviewed after publication; technical details linked from the concise README. Exact Git blob bound; historical blobs retained. This does not add native or performance evidence.",
       "owner": "RMUX maintainers",
       "role": "maintained reference for docs/human-friendly-config.md",
       "source": [
         "docs/human-friendly-config.md"
       ],
       "source_blobs": [
+        "65bf16523bd3de716f86b01d9f2f410fecd01fff",
         "f52eca569ba8bfb3902ef701c713ad13996c9a4b"
       ]
     },
@@ -1016,18 +1024,23 @@
       "consumers": [
         "RMUX maintainers: declared responsibility to review this reference when changing its subject"
       ],
-      "freshness": "integrator067 exact80575 blob binding; retained manual semantic review duty. Source identity only, not runtime equivalence.",
+      "freshness": "0.11.0 user documentation reviewed after publication; technical details linked from the concise README. Exact Git blob bound; historical blobs retained. This does not add native or performance evidence.",
       "owner": "RMUX maintainers",
       "role": "maintained reference for docs/i18n/README.fr.md",
       "source": [
         "docs/i18n/README.fr.md"
       ],
       "source_blobs": [
+        "8192dd83131b68cf5a634e08246de25e05d86ddf",
+        "547bedefd5c112f8c68f821bd8a2c11ffb076769",
+        "b605fb63512152338bf6b288bd5ecc87b653d60f",
         "387e2efcfb1df15d83d43384bce5c96a61ab321b",
         "62159a9e8a0719c1312960e8156c12bd2f46cd43",
         "d2d9560e21edf7127fe3cc0cb5086c41450a3cfb",
         "6565d76b8f42afc870a2a66f4911dada9f2afd32",
-        "b50c5367e68ced587d03fb194b82e5ebb3e4305a"
+        "b50c5367e68ced587d03fb194b82e5ebb3e4305a",
+        "b2cdc58e23a3181412ed434d6070012ddc66c51f",
+        "fb02e22970f03a949799702227acebd66cc2c480"
       ]
     },
     "docs/i18n/README.ja.md": {
@@ -1035,18 +1048,23 @@
       "consumers": [
         "RMUX maintainers: declared responsibility to review this reference when changing its subject"
       ],
-      "freshness": "integrator067 exact80575 blob binding; retained manual semantic review duty. Source identity only, not runtime equivalence.",
+      "freshness": "0.11.0 user documentation reviewed after publication; technical details linked from the concise README. Exact Git blob bound; historical blobs retained. This does not add native or performance evidence.",
       "owner": "RMUX maintainers",
       "role": "maintained reference for docs/i18n/README.ja.md",
       "source": [
         "docs/i18n/README.ja.md"
       ],
       "source_blobs": [
+        "4ea93c2be3c662cae4750bce8e3666e0f4c52edf",
+        "861dadcc97cfd2cffe41a179464773fb2d74dbc8",
+        "9781e37dde128c56c01b48b22692b94b0eb8a79b",
         "702e4314981edf842180fd354ddab1ffc3caa65c",
         "00a98b4c1f6fa6ade9dc15033618f6cdaec3f352",
         "952ce68235360852e7e5350fbd41445b8ac2c2dc",
         "81eafa69100e76067024704351dfaaf94a439bc1",
-        "8ba49a156362f30300756e152b7169d7d2ca977a"
+        "8ba49a156362f30300756e152b7169d7d2ca977a",
+        "828d70d77439adcc336583f8bd42270e7906bc35",
+        "d23d1f0b96de86088683a70476f31c908e4e5799"
       ]
     },
     "docs/i18n/README.zh-CN.md": {
@@ -1054,18 +1072,23 @@
       "consumers": [
         "RMUX maintainers: declared responsibility to review this reference when changing its subject"
       ],
-      "freshness": "integrator067 exact80575 blob binding; retained manual semantic review duty. Source identity only, not runtime equivalence.",
+      "freshness": "0.11.0 user documentation reviewed after publication; technical details linked from the concise README. Exact Git blob bound; historical blobs retained. This does not add native or performance evidence.",
       "owner": "RMUX maintainers",
       "role": "maintained reference for docs/i18n/README.zh-CN.md",
       "source": [
         "docs/i18n/README.zh-CN.md"
       ],
       "source_blobs": [
+        "d599da7522e3cba67584daa5b60fe0fe60d3dcfc",
+        "1273826b36dc1e2494702351d1bf4dbf745c043d",
+        "d6bf95c8032ee2d99adda6586067bb39394b7174",
         "35e6df201960a23798792d91930452fb45e97181",
         "b8113a96c16baf8a3da310c612087fd4c1ac8cdc",
         "254a2faec05f18885818f953392eac34cf92e785",
         "9c46fb940173c720231ab5be3964148171ebc0d6",
-        "60bb4cf4d3467497e4af4d963fbe8ca708b6c999"
+        "60bb4cf4d3467497e4af4d963fbe8ca708b6c999",
+        "99a65294f961ab3dace40fc3698bd0c36b855cd1",
+        "20edc25dd5d2d3ca7202c08b26bc308b54d96f1b"
       ]
     },
     "docs/integrations/claude-code.md": {
@@ -1225,7 +1248,8 @@
         "65c7e8b09ce77835295c27272599346aac6219ae",
         "5e098834d12a6a63d922b196c40220117b26da16",
         "d42d717abf0b71514ca1bbd278ecacea0312aee5",
-        "88eb35b6e10b6019894d6e449515e7eafd6d3937"
+        "88eb35b6e10b6019894d6e449515e7eafd6d3937",
+        "1a71b8383f2c44e2a699594caabcef4c86751400"
       ]
     },
     "docs/specs/web-share-e2ee-protocol-v1.md": {
@@ -1322,6 +1346,7 @@
         "docs/web-share.md"
       ],
       "source_blobs": [
+        "7929df75c791df6353705854d946010e0b716611",
         "1654c70da95fc32407bfb52117e5555c80ea027e"
       ]
     },
@@ -2815,6 +2840,36 @@
       "source_blobs": [
         "303c4db897f3043fd8f9c170d8f3ff436ba6b3a9"
       ]
+    },
+    "docs/windows.md": {
+      "basis": "maintained declaration",
+      "consumers": [
+        "RMUX maintainers: declared responsibility to review this reference when changing its subject"
+      ],
+      "freshness": "0.11.0 technical instructions moved from the README; exact Git blob bound. This is documentation review, not new native evidence.",
+      "owner": "RMUX maintainers",
+      "role": "Windows archive installation, removal and runtime limitations",
+      "source": [
+        "docs/windows.md"
+      ],
+      "source_blobs": [
+        "beb5f1eb80c0e31c22e0f5718bd417755dda91d6"
+      ]
+    },
+    "docs/terminal-graphics.md": {
+      "basis": "maintained declaration",
+      "consumers": [
+        "RMUX maintainers: declared responsibility to review this reference when changing its subject"
+      ],
+      "freshness": "0.11.0 technical instructions moved from the README; exact Git blob bound. This is documentation review, not new native evidence.",
+      "owner": "RMUX maintainers",
+      "role": "Terminal graphics configuration and limitations",
+      "source": [
+        "docs/terminal-graphics.md"
+      ],
+      "source_blobs": [
+        "63b0ad5574f4ebe5b554eea84484216e74f1f188"
+      ]
     }
   },
   "files": {
@@ -3338,19 +3393,22 @@
       "docs/platform-neutrality-budget.md",
       "docs/program-status.md",
       "docs/release/0.11.0.md",
+      "docs/release/publication-runbook.md",
       "docs/scripting-sdk.md",
+      "docs/terminal-graphics.md",
       "docs/tmux-compat-decisions.md",
       "docs/validation/reference-contracts.md",
       "docs/web-share.md",
+      "docs/windows.md",
       "resources/claude/skills/rmux/SKILL.md",
       "scripts/bench/INSTRUMENTATION-MIGRATION.md",
       "scripts/public-api-gate.md",
       "scripts/source-inventory/README.md",
       "tests/OPTIONS-BANK.md",
-      "tests/input_paste_escape_darwin.md",
-      "docs/release/publication-runbook.md"
+      "tests/input_paste_escape_darwin.md"
     ],
     "generated": [
+      ".github/release/publication/v0.11.0.json",
       ".github/release/web-compatibility-matrix.json",
       "Cargo.lock",
       "crates/rmux-sdk/tests/fixtures/command-boundary/Cargo.lock",
@@ -4561,6 +4619,11 @@
     }
   },
   "provenance": {
+    ".github/release/publication/v0.11.0.json": {
+      "generator": ".github/workflows/release-receipt.yml; scripts/release/publication-receipt.py",
+      "source": "GitHub Actions run 46738777863 attempt 1; immutable release 464688028; source d9f8563c07478319ed595c56cbe4cbeba1d483a7",
+      "evidence": "Archived predicate from artifact 15536079144, SHA256 6181875527fb3ab0fbf07b6e5c6cd2ff88e92a32a1dbc7d9f6f1da88cf5a3db6; Sigstore receipt verified before archival. Documentation identity binding only; no new runtime or native qualification credit."
+    },
     "Cargo.lock": {
       "evidence": "tracked dependency lock; regenerate only with its package manager, no reduction credit",
       "generator": "Cargo",

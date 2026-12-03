@@ -1,0 +1,248 @@
+{
+  "asset_count": 22,
+  "assets": [
+    {
+      "digest": "sha256:b3b3938292ca333080a3ab68f5b917a818a2b63ca5ae1b899a5784259f218e90",
+      "id": 817164482,
+      "name": "SHA256SUMS",
+      "role": "checksums",
+      "size": 1987
+    },
+    {
+      "digest": "sha256:e075c0afc4ab6f6d89bc12748d8d32156676b3ce34b6f5495c0fb786e4f99706",
+      "id": 817164529,
+      "name": "SHA256SUMS.sigstore.json",
+      "role": "authorization-attestation",
+      "size": 22826
+    },
+    {
+      "digest": "sha256:399fc70f3fd6caa45765df8ffa6051784f7a7f4bb0fd2aea85c58e484826173d",
+      "id": 817164573,
+      "name": "rmux-0.11.0-1.aarch64.rpm",
+      "role": "rpm",
+      "size": 18369910
+    },
+    {
+      "digest": "sha256:0b14b978f2c317690d5835fe9825448261fc379016eeda553248912b19fcd14f",
+      "id": 817164660,
+      "name": "rmux-0.11.0-1.aarch64.rpm.NOTICE.txt",
+      "role": "rpm-notice",
+      "size": 1462357
+    },
+    {
+      "digest": "sha256:4455e82be14344ef58f6eb9dbee18384d00735b29d4a68e2201de35132755a3e",
+      "id": 817164713,
+      "name": "rmux-0.11.0-1.x86_64.rpm",
+      "role": "rpm",
+      "size": 19680067
+    },
+    {
+      "digest": "sha256:b19c35bdf74d88d55a7d181de3ab761e48a79fe8ea6e3bf01f846e4813aceb8d",
+      "id": 817164764,
+      "name": "rmux-0.11.0-1.x86_64.rpm.NOTICE.txt",
+      "role": "rpm-notice",
+      "size": 1474432
+    },
+    {
+      "digest": "sha256:617d9d5e275c73ac72a68199010b639d35669e060f97204609d7b9cd83f6dca2",
+      "id": 817164806,
+      "name": "rmux-0.11.0-linux-aarch64.tar.gz",
+      "role": "archive",
+      "size": 18404893
+    },
+    {
+      "digest": "sha256:b875057dafd0c0012aee182d37c70ca8db934d79a64a4327d7b9a958ec3ab6a9",
+      "id": 817164876,
+      "name": "rmux-0.11.0-linux-aarch64.tar.gz.NOTICE.txt",
+      "role": "archive-notice",
+      "size": 1462364
+    },
+    {
+      "digest": "sha256:8b3c08853b36360843121597c26d5a0bec92f3649700e807b8eea7a2f4c79388",
+      "id": 817164936,
+      "name": "rmux-0.11.0-linux-x86_64.tar.gz",
+      "role": "archive",
+      "size": 19804406
+    },
+    {
+      "digest": "sha256:ef9d30dc9568448b4ea2e67f13278f6bd8b04b31419c8b65230d985a77b87d09",
+      "id": 817165024,
+      "name": "rmux-0.11.0-linux-x86_64.tar.gz.NOTICE.txt",
+      "role": "archive-notice",
+      "size": 1474439
+    },
+    {
+      "digest": "sha256:829f1454b4d0bc6bc9b6680e6a30f9c8eefe8c7db188fd3a4927d86e49c039e3",
+      "id": 817165054,
+      "name": "rmux-0.11.0-macos-aarch64.tar.gz",
+      "role": "archive",
+      "size": 17841704
+    },
+    {
+      "digest": "sha256:239926e5f3bf5223ec257d1aa042839e44ae1e224b51b75458c37f64c6256d28",
+      "id": 817165124,
+      "name": "rmux-0.11.0-macos-aarch64.tar.gz.NOTICE.txt",
+      "role": "archive-notice",
+      "size": 1449113
+    },
+    {
+      "digest": "sha256:f10c5bc60336043f6f9d70b24b48dee4e6dc264c3a64c5b3a6365112b42435c3",
+      "id": 817165167,
+      "name": "rmux-0.11.0-macos-x86_64.tar.gz",
+      "role": "archive",
+      "size": 19782932
+    },
+    {
+      "digest": "sha256:854c91dd39223e0cec885fb6a3704cd8f7f7f21f9ba734bdb6994c48c5443337",
+      "id": 817165236,
+      "name": "rmux-0.11.0-macos-x86_64.tar.gz.NOTICE.txt",
+      "role": "archive-notice",
+      "size": 1461188
+    },
+    {
+      "digest": "sha256:80790bcb2e2fe33988173bfc0c87a236233d6fdade86bc0f3b2c404784a31d1e",
+      "id": 817165307,
+      "name": "rmux-0.11.0-snap-amd64.snap",
+      "role": "snap-amd64",
+      "size": 16683008
+    },
+    {
+      "digest": "sha256:7a69b15f6bd52ca10ba7fc4d73de0a83e74a7f80364f4a49d8f2e8d84da4d10b",
+      "id": 817165373,
+      "name": "rmux-0.11.0-snap-arm64.snap",
+      "role": "snap-arm64",
+      "size": 14356480
+    },
+    {
+      "digest": "sha256:bfe6fc05b5adfdc50106844efa8643e4aeae081f41780257eaefd77f083e0614",
+      "id": 817165438,
+      "name": "rmux-0.11.0-windows-x86_64.zip",
+      "role": "archive",
+      "size": 24537754
+    },
+    {
+      "digest": "sha256:046d225462829c2fd3286d582b765673b1621489f1f91668eac77218a74488cf",
+      "id": 817165530,
+      "name": "rmux-0.11.0-windows-x86_64.zip.NOTICE.txt",
+      "role": "archive-notice",
+      "size": 1426458
+    },
+    {
+      "digest": "sha256:dee4bd8075d3985aac85864e8629ef3153f097f345a9f0330bca890bcbfc2d9c",
+      "id": 817165585,
+      "name": "rmux_0.11.0_amd64.deb",
+      "role": "debian",
+      "size": 14851578
+    },
+    {
+      "digest": "sha256:4a06d1c1a7c20775b6f9cd0a3d5ee40b556f8cd44bda7d256a2317099139f898",
+      "id": 817165681,
+      "name": "rmux_0.11.0_amd64.deb.NOTICE.txt",
+      "role": "debian-notice",
+      "size": 1474429
+    },
+    {
+      "digest": "sha256:64c050c6edfde006c52d11cd435a6bc3cecbccbc180a1360d528101053361b8d",
+      "id": 817165749,
+      "name": "rmux_0.11.0_arm64.deb",
+      "role": "debian",
+      "size": 13876392
+    },
+    {
+      "digest": "sha256:103d4c9617f4accbdd75e44834b53d2f760895d8d64ed7e2d963325efa0cdd75",
+      "id": 817165843,
+      "name": "rmux_0.11.0_arm64.deb.NOTICE.txt",
+      "role": "debian-notice",
+      "size": 1462353
+    }
+  ],
+  "authorization": {
+    "attestation": {
+      "attestation_id": "74589917",
+      "bundle_file": "SHA256SUMS.sigstore.json",
+      "bundle_sha256": "e075c0afc4ab6f6d89bc12748d8d32156676b3ce34b6f5495c0fb786e4f99706"
+    },
+    "bundle_artifact": {
+      "archive_digest": "sha256:14614afc3dd591c834dd510332561c9b8fef65d70bda36a92ef77a6d4afd5fb2",
+      "artifact_id": 15484080383,
+      "name": "rmux-promotion-authorization-d9f8563c07478319ed595c56cbe4cbeba1d483a7",
+      "size_in_bytes": 31935
+    },
+    "envelope_sha256": "ea36618350ece8c7ec6c7d122f17f9e9b72307bb04bbbee0f50885db7d4b1289",
+    "identity": {
+      "run_attempt": 1,
+      "run_id": 46637262776,
+      "workflow_id": 316435346,
+      "workflow_path": ".github/workflows/release-promote.yml"
+    },
+    "predicate_sha256": "40c06460fe08bf3d0ac8aa470e3da0b77fc5211519e52c97568d29e949d033f6"
+  },
+  "candidate": {
+    "candidate_run_attempt": 1,
+    "candidate_run_id": 46630516621,
+    "manifest_artifact_digest": "sha256:a72317f2da6137d6d9f542dfb44a5cc08931cff291e1a41eeea894794fd16dd4",
+    "manifest_artifact_id": 15479754924,
+    "manifest_created_at": "2026-12-01T11:23:44.057785Z",
+    "manifest_expires_at": "2026-12-03T09:41:31Z",
+    "manifest_run_attempt": 1,
+    "manifest_run_id": 46635973545,
+    "manifest_sha256": "90a47545782b25a4a86a0106fb057a4a4c69b91f6a145ab749de7705f518bcc9",
+    "manifest_workflow_id": 316223904,
+    "manifest_workflow_path": ".github/workflows/release-shadow.yml",
+    "repository_id": 1239918790,
+    "schema_version": 1,
+    "source_git_sha": "d9f8563c07478319ed595c56cbe4cbeba1d483a7",
+    "status": "shadow-non-authoritative"
+  },
+  "downstream_authority": true,
+  "policy_audit": {
+    "app_id": 4344532,
+    "candidate_run_id": 46630516621,
+    "emitted_at": "2026-12-01T11:35:53.381936Z",
+    "expires_at": "2026-12-01T11:50:53.381936Z",
+    "installation_id": 147749910,
+    "policy_audit_run_attempt": 1,
+    "policy_audit_run_id": 46637262776,
+    "predicate_artifact_digest": "sha256:6b1323e895f36dbeb26687c5694686f1ac47cb72706737fde922d7b45c71351f",
+    "predicate_artifact_id": 15482376659,
+    "predicate_sha256": "627cb69358e39a52f4808aa31e55259c98bd3013aa883f205a1f548f64d51631",
+    "reference_sha256": "0f0bce5570841f6434cffbb64c0bc9e738bd1d9373819a2fa44e5990ed7f429d",
+    "release_intent_id": "rmux-0.11.0-stable-20261201-01",
+    "release_policy_sha256": "5dd43c509aef40596cb4c121476ca98e07a3d111899efa70741d2e461c97f5ce",
+    "repository_id": 1239918790,
+    "schema_version": 1,
+    "source_git_sha": "d9f8563c07478319ed595c56cbe4cbeba1d483a7",
+    "status": "shadow-non-authoritative",
+    "workflow_id": 316435346,
+    "workflow_path": ".github/workflows/release-promote.yml"
+  },
+  "predicate_type": "https://rmux.io/attestations/release-publication-receipt/v1",
+  "receipt": {
+    "recovery": {
+      "control_ref": "refs/heads/main",
+      "control_sha": "53fc93e3e39d4db3560efddbd3c99c4c73e0af21",
+      "failed_conclusion": "startup_failure",
+      "failed_run_id": 46673433835
+    },
+    "run_attempt": 1,
+    "run_id": 46738777863,
+    "workflow_id": 316435347,
+    "workflow_path": ".github/workflows/release-receipt.yml"
+  },
+  "release": {
+    "created_at": "2026-12-01T11:31:16Z",
+    "id": 464688028,
+    "immutable": true,
+    "intent_id": "rmux-0.11.0-stable-20261201-01",
+    "kind": "stable",
+    "published_at": "2026-12-01T11:41:40Z",
+    "ref": "v0.11.0",
+    "tag_object_sha": "fbd174b16a5aa846b09089f79ba35fe54fdd9a4e"
+  },
+  "repository_id": 1239918790,
+  "schema_version": 1,
+  "sha256sums_sha256": "b3b3938292ca333080a3ab68f5b917a818a2b63ca5ae1b899a5784259f218e90",
+  "source_git_sha": "d9f8563c07478319ed595c56cbe4cbeba1d483a7",
+  "status": "downstream-authorized",
+  "verified_at": "2026-12-01T20:32:31Z"
+}

@@ -1,33 +1,44 @@
 {
   "version": 1,
   "release": {
-    "status": "pending",
-    "url": null,
-    "source_ref": null,
-    "receipt_ref": null,
-    "receipt_path": null
+    "status": "published",
+    "url": "https://github.com/Helvesec/rmux/releases/tag/v0.11.0",
+    "source_ref": "d9f8563c07478319ed595c56cbe4cbeba1d483a7",
+    "receipt_ref": "1b1371c4c9a36010ca728aa380929a0876aaae59",
+    "receipt_path": ".github/release/publication/v0.11.0.json"
   },
   "issue_forms": [
     ".github/ISSUE_TEMPLATE/bug_report.yml",
     ".github/ISSUE_TEMPLATE/feature_request.yml",
     ".github/ISSUE_TEMPLATE/config.yml"
   ],
+  "hosted_reference_urls": [
+    "https://rmux.io/docs/",
+    "https://rmux.io/docs/get-started/",
+    "https://rmux.io/docs/cli/",
+    "https://rmux.io/docs/api/",
+    "https://rmux.io/docs/examples/",
+    "https://rmux.io/docs/faq/",
+    "https://rmux.io/docs/web-share/",
+    "https://rmux.io/docs/web-share/#/security",
+    "https://rmux.io/docs/web-share/#/tunnels"
+  ],
   "external_guides": {
     "unix_installation": {
       "source_path": "scripts/install-unix-archive.sh",
-      "source_ref": "1f4571e74f36be0c033c6294d1616c7d3a6fbda1",
+      "source_ref": "d9f8563c07478319ed595c56cbe4cbeba1d483a7",
       "status": "pending",
       "url": null
     },
     "windows_installation": {
       "source_path": "scripts/install-windows.ps1",
-      "source_ref": "1f4571e74f36be0c033c6294d1616c7d3a6fbda1",
+      "source_ref": "d9f8563c07478319ed595c56cbe4cbeba1d483a7",
       "status": "pending",
       "url": null
     },
     "configuration": {
       "source_path": "docs/human-friendly-config.md",
-      "source_ref": "1f4571e74f36be0c033c6294d1616c7d3a6fbda1",
+      "source_ref": "d9f8563c07478319ed595c56cbe4cbeba1d483a7",
       "status": "pending",
       "url": null
     }

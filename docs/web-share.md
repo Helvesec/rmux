@@ -9,7 +9,7 @@
 
 **Browser sharing for RMUX terminal panes and sessions.**
 
-[![rmux 0.10.0](https://img.shields.io/badge/rmux-0.10.0-informational.svg)](https://github.com/Helvesec/rmux/releases/tag/v0.10.0)
+[![rmux 0.11.0](https://img.shields.io/badge/rmux-0.11.0-informational.svg)](https://github.com/Helvesec/rmux/releases/tag/v0.11.0)
 [![E2EE](https://img.shields.io/badge/E2EE-ChaCha20--Poly1305-success.svg)](#cryptography)
 [![Hybrid Post-Quantum](https://img.shields.io/badge/Hybrid%20Post--Quantum-X25519%20%2B%20ML--KEM--768-blue.svg)](#cryptography)
 [![Frontend](https://img.shields.io/badge/frontend-decoupled-lightgrey.svg)](#architecture)
@@ -25,6 +25,10 @@
 </p>
 
 `rmux web-share` opens an existing RMUX pane or session in a browser.
+
+Web Share is experimental. For 0.11, keep it bound to loopback. Public tunnel
+providers and external ingress have not been validated for this release;
+the examples below describe those options, not a supported remote setup.
 
 Execution stays local. The daemon keeps running the PTY, panes, windows, and process lifecycle on your machine. The browser receives encrypted terminal frames and sends encrypted input back to the daemon.
 
