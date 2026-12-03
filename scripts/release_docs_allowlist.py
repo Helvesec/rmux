@@ -11,11 +11,13 @@ ROOT = Path(__file__).resolve().parents[1]
 POLICY = ".github/release/docs-allowlist.json"
 RELEASE_REF = "v0.11.0"
 RELEASE_URL = f"https://github.com/Helvesec/rmux/releases/tag/{RELEASE_REF}"
+BENCHMARK_ASSETS = tuple("docs/benchmarks/" + name for name in (
+    "campaign.json", "linux.csv", "macos.csv", "windows.csv",
+    "hero-v0.11.0-rmux-dark.svg", "hero-v0.11.0-rmux-light.svg"))
 TECHNICAL_DISCLOSURES = {
     "docs/windows.md": ("Windows 10 is not qualified",),
     "docs/terminal-graphics.md": ("Kitty Keyboard is disabled by default",),
     "docs/README.md": ("Floating panes are experimental",),
-    "docs/benchmarks.md": ("Speed is not qualified",),
 }
 
 
@@ -127,7 +129,7 @@ def check():
             errors.append(f"{path}: document absent from source-inventory allowlist")
         if path.startswith(".github/ISSUE_TEMPLATE/") and path not in forms:
             errors.append(f"{path}: issue form absent from release allowlist")
-        if path.startswith("docs/benchmarks/"):
+        if path.startswith("docs/benchmarks/") and path not in BENCHMARK_ASSETS:
             errors.append(f"{path}: benchmark results belong in campaign artifacts")
     for path in sorted(forms):
         if path not in tracked:
@@ -144,7 +146,7 @@ def check():
                     errors.append(f"{path}: required {field} field missing")
     required = ("rmux-0.11.0", "Web Share is experimental", "homebrew-core", "Scoop",
                 "WinGet", "Chocolatey", "docs/windows.md", "docs/terminal-graphics.md",
-                "docs/migration/0.10-to-0.11.md", "rmux-sdk@0.11.0")
+                "docs/migration/0.10-to-0.11.md", "rmux-sdk@0.11.0", "docs/benchmarks.md")
     for value in required:
         if value not in readme:
             errors.append(f"README.md: required release disclosure missing: {value}")
@@ -203,15 +205,15 @@ def check():
         for url in re.findall(r'https://rmux\.io/docs/[^\s"<>)]*', text):
             if url not in published_urls and url not in references:
                 errors.append(f"{path}: hosted guide absent from versioned or navigation allowlist")
-    if re.search(r"<table|\d+(?:\.\d+)?x faster|\d+\.\d+ ms", (ROOT / "docs/benchmarks.md").read_text(encoding="utf-8")):
-        errors.append("docs/benchmarks.md: measured tables belong in campaign artifacts")
+    from bench.publication import snapshot_errors
+    errors.extend(snapshot_errors(ROOT))
     return errors
 
 
 def main():
     try:
         errors = check()
-    except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError) as error:
+    except (OSError, ValueError, KeyError, TypeError, ImportError, subprocess.CalledProcessError) as error:
         errors = claim_errors((ROOT / "README.md").read_text(encoding="utf-8"), "README.md") + [str(error)]
     for error in errors:
         print(f"release-docs: {error}", file=sys.stderr)

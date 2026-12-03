@@ -26,6 +26,7 @@ class CollectorRenderer(unittest.TestCase):
         self.fixture = Path(tempfile.mkdtemp(prefix=self._testMethodName + "-", dir=audit))
         self.repo = self.fixture / "repo"
         for relative in ("scripts/bench/collect.py", "scripts/bench/render.py",
+                         "scripts/bench/publication.py",
                          "docs/benchmarks.md"):
             target = self.repo / relative
             target.parent.mkdir(parents=True, exist_ok=True)

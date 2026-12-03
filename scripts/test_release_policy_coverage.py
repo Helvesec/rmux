@@ -34,6 +34,8 @@ REQUIRED_DEPENDENCIES = (
     "scripts/source-inventory/test_descendant_transport.py",
     "scripts/source-inventory/test_relocation_transport.py",
     "scripts/test_bench_collect.py",
+    "scripts/bench/publication.py",
+    "scripts/bench/test_publication.py",
 )
 LS_FILES = ["git", "ls-files", "-z"]
 

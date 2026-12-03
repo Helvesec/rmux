@@ -364,6 +364,7 @@
         "d55894994bdc0f27ed69084c85602bb20cc1cdfe",
         "6c00705ce6ca7c8bb6a8febbff481587249f84f3",
         "ea6268be32cfc137fe9f39c17958887539da1460",
+        "65f3272bfb6ac14e2ead8fe998aa18e2c362601c",
         "de3103550094956b68b036ad7c44f93d3f849bfa"
       ]
     },
@@ -990,14 +991,20 @@
         "README.md links benchmark report",
         "RMUX maintainers: benchmark evidence review"
       ],
-      "freshness": "Release scope and immutable guide input links reviewed; exact Git blob bound. Manual semantic review remains required.",
+      "freshness": "Published 0.11.0 benchmark tables and CSVs reviewed against the delivered campaign; script and binary source revisions are distinct. Exact document blob bound.",
       "owner": "RMUX maintainers",
-      "role": "Maintained campaign artifact policy and renderer methodology; no measured results in source",
+      "role": "Generated native benchmark tables, linked raw CSV samples and campaign methodology",
       "source": [
         "docs/benchmarks.md",
-        "scripts/bench/render.py"
+        "docs/benchmarks/campaign.json",
+        "scripts/bench/render.py",
+        "scripts/bench/publication.py"
       ],
       "source_blobs": [
+        "268f875344675e2181ae1f5270e912691a083caf",
+        "f5069320fafadddd2c7b6eecc585435a2697b3b3",
+        "2a951eabac294685e4a9a8968d46e26d87f6ef96",
+        "322507c539a1914849165eaeb9324111287608aa",
         "e9062ef144c7864007e39214c2d596739988a2ca",
         "9a946ff775b6d3f1bebf6dd1243bc402a5bafb13",
         "ef36f225393773601ffe23350c4a0d347333f03b"
@@ -1040,6 +1047,7 @@
         "6565d76b8f42afc870a2a66f4911dada9f2afd32",
         "b50c5367e68ced587d03fb194b82e5ebb3e4305a",
         "b2cdc58e23a3181412ed434d6070012ddc66c51f",
+        "2ddea08f243cd5015229195dcfa9d7099b8ade8d",
         "fb02e22970f03a949799702227acebd66cc2c480"
       ]
     },
@@ -1064,6 +1072,7 @@
         "81eafa69100e76067024704351dfaaf94a439bc1",
         "8ba49a156362f30300756e152b7169d7d2ca977a",
         "828d70d77439adcc336583f8bd42270e7906bc35",
+        "8a44606e5543b1d672927b2870b85fcee93ca203",
         "d23d1f0b96de86088683a70476f31c908e4e5799"
       ]
     },
@@ -1088,6 +1097,7 @@
         "9c46fb940173c720231ab5be3964148171ebc0d6",
         "60bb4cf4d3467497e4af4d963fbe8ca708b6c999",
         "99a65294f961ab3dace40fc3698bd0c36b855cd1",
+        "5dac881c1b6c73d924a784e820bbf1ec23f4eb98",
         "20edc25dd5d2d3ca7202c08b26bc308b54d96f1b"
       ]
     },
@@ -3332,7 +3342,8 @@
       "docs/sidebar/zh-rx-33.svg",
       "docs/sidebar/zh-rx-34.svg",
       "docs/teammate.jpg",
-      "scripts/release/package-repository-index.html"
+      "scripts/release/package-repository-index.html",
+      "docs/benchmarks/campaign.json"
     ],
     "documentation": [
       "CHANGELOG.md",
@@ -3422,7 +3433,12 @@
       "scripts/source-inventory/Cargo.lock",
       "tests/xterm-oracle/package-lock.json",
       "scripts/tmux-shims/catalogue.json",
-      "scripts/tmux-shims/manifest.json"
+      "scripts/tmux-shims/manifest.json",
+      "docs/benchmarks/linux.csv",
+      "docs/benchmarks/macos.csv",
+      "docs/benchmarks/windows.csv",
+      "docs/benchmarks/hero-v0.11.0-rmux-dark.svg",
+      "docs/benchmarks/hero-v0.11.0-rmux-light.svg"
     ],
     "production": [
       "crates/rmux-core/src/keys/default_list_keys_tmux_3_4.txt",
@@ -4137,7 +4153,8 @@
       "crates/rmux-server/tests/test_snapshot_fifo_cancel.py",
       "crates/rmux-server/tests/test_snapshot_file_reads.py",
       "crates/rmux-server/tests/test_snapshot_large_reads.py",
-      "crates/rmux-server/tests/test_source_file_cancellation.py"
+      "crates/rmux-server/tests/test_source_file_cancellation.py",
+      "scripts/bench/test_publication.py"
     ],
     "tooling": [
       "scripts/source_inventory_replay.py",
@@ -4593,7 +4610,8 @@
       "scripts/public_cut_registry.py",
       "scripts/source-inventory/budgets.json",
       "scripts/source-inventory/release-ratchets.json",
-      "scripts/source-inventory/production_budget.py"
+      "scripts/source-inventory/production_budget.py",
+      "scripts/bench/publication.py"
     ],
     "vendored": [
       "crates/rmux-web-crypto/tests/vectors/ml_kem_768_cctv_unlucky.txt",
@@ -4663,19 +4681,19 @@
       "generator": "scripts/bench/render.py"
     },
     "docs/benchmarks/linux.csv": {
-      "command": "python3 scripts/bench/render.py INPUT_JSON... --output OUTPUT.md --asset-dir OUTPUT_DIR (add --write-assets for static hero SVG)",
-      "evidence": "header of docs/benchmarks.md and renderer write_static_assets/write_csv_assets/markdown; original target/benchmarks/*.json is not tracked; full regeneration proof pending",
-      "generator": "scripts/bench/render.py"
+      "generator": "scripts/bench/render.py --native-only --publish-docs",
+      "source": "docs/benchmarks/campaign.json; scripts/bench/publication.py",
+      "evidence": "Regenerated from the campaign's SHA256-pinned JSON. CSV hashes match the delivered measurements; SVGs contain only the benchmark header, logo and release version."
     },
     "docs/benchmarks/macos.csv": {
-      "command": "python3 scripts/bench/render.py INPUT_JSON... --output OUTPUT.md --asset-dir OUTPUT_DIR (add --write-assets for static hero SVG)",
-      "evidence": "header of docs/benchmarks.md and renderer write_static_assets/write_csv_assets/markdown; original target/benchmarks/*.json is not tracked; full regeneration proof pending",
-      "generator": "scripts/bench/render.py"
+      "generator": "scripts/bench/render.py --native-only --publish-docs",
+      "source": "docs/benchmarks/campaign.json; scripts/bench/publication.py",
+      "evidence": "Regenerated from the campaign's SHA256-pinned JSON. CSV hashes match the delivered measurements; SVGs contain only the benchmark header, logo and release version."
     },
     "docs/benchmarks/windows.csv": {
-      "command": "python3 scripts/bench/render.py INPUT_JSON... --output OUTPUT.md --asset-dir OUTPUT_DIR (add --write-assets for static hero SVG)",
-      "evidence": "header of docs/benchmarks.md and renderer write_static_assets/write_csv_assets/markdown; original target/benchmarks/*.json is not tracked; full regeneration proof pending",
-      "generator": "scripts/bench/render.py"
+      "generator": "scripts/bench/render.py --native-only --publish-docs",
+      "source": "docs/benchmarks/campaign.json; scripts/bench/publication.py",
+      "evidence": "Regenerated from the campaign's SHA256-pinned JSON. CSV hashes match the delivered measurements; SVGs contain only the benchmark header, logo and release version."
     },
     "docs/rmux-logo-dark.svg": {
       "evidence": "tracked SVG header; original raster and generator version not recorded; regeneration proof pending",
@@ -4759,6 +4777,16 @@
       "generator": "python3 scripts/web_compatibility_matrix.py generate",
       "source": "scripts/web_compatibility_matrix.py; scripts/web_compatibility_model.py; scripts/web-compatibility.json",
       "evidence": "scripts/test_web_compatibility_matrix.py; scripts/test_web_compatibility_preset_contract.py; scripts/test_web_compatibility_presets.py; scripts/test_web_compatibility_regex.py; scripts/test_web_compatibility_regex_contract.py; scripts/test_web_compatibility_validation.py"
+    },
+    "docs/benchmarks/hero-v0.11.0-rmux-dark.svg": {
+      "generator": "scripts/bench/render.py --native-only --publish-docs",
+      "source": "docs/benchmarks/campaign.json; scripts/bench/publication.py",
+      "evidence": "Regenerated from the campaign's SHA256-pinned JSON. CSV hashes match the delivered measurements; SVGs contain only the benchmark header, logo and release version."
+    },
+    "docs/benchmarks/hero-v0.11.0-rmux-light.svg": {
+      "generator": "scripts/bench/render.py --native-only --publish-docs",
+      "source": "docs/benchmarks/campaign.json; scripts/bench/publication.py",
+      "evidence": "Regenerated from the campaign's SHA256-pinned JSON. CSV hashes match the delivered measurements; SVGs contain only the benchmark header, logo and release version."
     }
   },
   "rust_roots": {

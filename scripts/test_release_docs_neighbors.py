@@ -10,6 +10,7 @@ import tempfile
 import unittest
 
 import release_docs_allowlist as docs
+from bench.test_publication import Publication as Publication
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -29,6 +30,7 @@ class DocumentNeighbors(unittest.TestCase):
             subprocess.run(["git", "clone", "--shared", "--quiet", "--no-checkout",
                             str(ROOT), str(repo)], check=True)
             paths = ["README.md", "docs/README.md", "docs/benchmarks.md",
+                     *docs.BENCHMARK_ASSETS, "scripts/bench/publication.py",
                      "docs/windows.md", "docs/terminal-graphics.md",
                      "scripts/check-worktree-hygiene.sh", "scripts/release_docs_allowlist.py",
                      "scripts/source-inventory/declarations.json", docs.POLICY,
@@ -75,6 +77,7 @@ class GuideSourceAssertions(unittest.TestCase):
                         str(ROOT), str(self.repo)], check=True)
         self.policy = json.loads((ROOT / docs.POLICY).read_text(encoding="utf-8"))
         paths = ["README.md", "docs/README.md", "docs/benchmarks.md", docs.POLICY,
+                 *docs.BENCHMARK_ASSETS, "scripts/bench/publication.py",
                  "docs/windows.md", "docs/terminal-graphics.md",
                  "scripts/release_docs_allowlist.py", "scripts/source-inventory/declarations.json",
                  ".github/release/schemas/publication-receipt-predicate.schema.json",
@@ -203,6 +206,7 @@ class PublicationPhase(unittest.TestCase):
                         str(ROOT), str(self.repo)], check=True)
         self.policy = json.loads((ROOT / docs.POLICY).read_text())
         paths = ["README.md", "docs/README.md", "docs/benchmarks.md", docs.POLICY,
+                 *docs.BENCHMARK_ASSETS, "scripts/bench/publication.py",
                  "docs/windows.md", "docs/terminal-graphics.md",
                  "scripts/release_docs_allowlist.py", "scripts/source-inventory/declarations.json",
                  ".github/release/schemas/publication-receipt-predicate.schema.json"]
@@ -411,7 +415,7 @@ class PublicationPhase(unittest.TestCase):
         self.publish()
         path = self.repo / "README.md"
         original = path.read_text()
-        for disclosure in ("Web Share is experimental", "docs/windows.md",
+        for disclosure in ("Web Share is experimental", "docs/benchmarks.md", "docs/windows.md",
                            "docs/terminal-graphics.md", "rmux-sdk@0.11.0"):
             with self.subTest(disclosure=disclosure):
                 path.write_text(original.replace(disclosure, "removed"))
@@ -510,6 +514,7 @@ class DeliveredDocumentAllowlist(unittest.TestCase):
             subprocess.run(["git", "-C", str(repo), "read-tree", "HEAD"], check=True)
             policy = json.loads((ROOT / docs.POLICY).read_text())
             for path in ["README.md", "docs/README.md", "docs/benchmarks.md",
+                         *docs.BENCHMARK_ASSETS, "scripts/bench/publication.py",
                          "docs/windows.md", "docs/terminal-graphics.md",
                          "scripts/release_docs_allowlist.py", docs.POLICY,
                          "scripts/source-inventory/declarations.json",
