@@ -138,4 +138,6 @@ Linux timings cluster near the measurement driver's resolution; small difference
 
 Measured on December 1, 2026 with scripts `b640f340201fcd77f2317d9fcd285fd19f4c604b`
 and published v0.11.0 binaries from `d9f8563c07478319ed595c56cbe4cbeba1d483a7`.
+The corrected measurement scripts are not yet publicly verifiable; their publication
+is planned with RMUX 0.11.1. These results do not include the 0.11.1 performance fixes.
 Generated at `2026-12-01T21:58:55Z`.
