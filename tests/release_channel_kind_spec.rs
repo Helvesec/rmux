@@ -71,28 +71,75 @@ def sections(text, indent):
     }
 
 
-def kind_allows(condition, kind):
+def kind_allows(condition, kind, results, *, cancelled=False, failed=False):
     if condition is None:
-        return True
+        return all(result == 'success' for result in results.values())
     condition = condition.strip()
     if condition.startswith('${{') and condition.endswith('}}'):
         condition = condition[3:-2]
-    for term in (part.strip() for part in condition.split('&&')):
-        if term in {'!cancelled()', '!failure()'}:
+    terms = [part.strip() for part in condition.split('&&')]
+    explicit_status = any(term in {'!cancelled()', '!failure()'} for term in terms)
+    allowed = explicit_status or all(result == 'success' for result in results.values())
+    for term in terms:
+        if term == '!cancelled()':
+            allowed &= not cancelled
+            continue
+        if term == '!failure()':
+            allowed &= not failed and 'failure' not in results.values()
+            continue
+        dependency = re.fullmatch(r"needs\.([A-Za-z0-9_-]+)\.result == 'success'", term)
+        if dependency:
+            name = dependency.group(1)
+            if name not in results:
+                raise ValueError(f'receipt condition names an unknown dependency: {name}')
+            allowed &= results[name] == 'success'
             continue
         selected = re.fullmatch(r"inputs\.release_kind == '([a-z]+)'", term)
         if selected is None:
             raise ValueError(f'receipt job condition is not interpretable: {term}')
-        if selected.group(1) != kind:
-            return False
-    return True
+        allowed &= selected.group(1) == kind
+    return allowed
+
+
+def job_needs(body):
+    match = re.search(r'^    needs: (.+)$', body, re.M)
+    if match is None:
+        return []
+    value = match.group(1).strip()
+    names = value[1:-1].split(',') if value.startswith('[') and value.endswith(']') else [value]
+    names = [name.strip() for name in names]
+    if any(re.fullmatch(r'[A-Za-z0-9_-]+', name) is None for name in names):
+        raise ValueError('receipt dependencies are not interpretable')
+    return names
+
+
+def receipt_results(jobs, kind):
+    # Model the successful release path, including kind-specific skipped jobs.
+    pending, results = dict(jobs), {}
+    while pending:
+        progressed = False
+        for job, body in list(pending.items()):
+            dependencies = job_needs(body)
+            if any(name not in jobs for name in dependencies):
+                raise ValueError(f'{job}: unknown receipt dependency')
+            if any(name not in results for name in dependencies):
+                continue
+            condition = re.search(r'^    if: (.*)$', body, re.M)
+            needs = {name: results[name] for name in dependencies}
+            allowed = kind_allows(condition.group(1) if condition else None, kind, needs)
+            results[job] = 'success' if allowed else 'skipped'
+            del pending[job]
+            progressed = True
+        if not progressed:
+            raise ValueError('receipt dependency cycle')
+    return results
 
 
 def routed_channels(kind):
     jobs = sections(read(RECEIPT_PATH).split('\njobs:\n', 1)[1], 2)
+    results = receipt_results(jobs, kind)
     routes = []
     for job, body in jobs.items():
-        condition = re.search(r'^    if: (.*)$', body, re.M)
         targets = re.findall(r'^    uses: \./(\.github/workflows/\S+)$', body, re.M)
         targets += [
             f'{action}/action.yml'
@@ -106,9 +153,62 @@ def routed_channels(kind):
             channel = selected.group(1) if selected else fixed.group(1) if fixed else None
             if channel not in CHANNELS:
                 raise ValueError(f'receipt job {job} routes no exact channel')
-            if kind_allows(condition.group(1) if condition else None, kind):
+            if results[job] == 'success':
                 routes.append((job, worker, channel))
     return routes
+
+
+def probe_receipt_conditions():
+    jobs = sections(read(RECEIPT_PATH).split('\njobs:\n', 1)[1], 2)
+    predecessors = {
+        'prepare-rmux-io-handoff': ('downstream-preparation', 'pre-site-summary'),
+        'record-rmux-io-handoff': ('prepare-rmux-io-handoff',),
+        'final-channel-summary': ('record-rmux-io-handoff',),
+    }
+    for kind, skipped in (('rc', 'build-linux-repository'), ('stable', 'record-linux-repository-policy')):
+        actual = receipt_results(jobs, kind)
+        assert actual[skipped] == 'skipped', (kind, skipped)
+        assert all(actual[job] == 'success' for job in predecessors), (kind, actual)
+    for job, required in predecessors.items():
+        condition = re.search(r'^    if: (.*)$', jobs[job], re.M).group(1)
+        results = {name: 'success' for name in job_needs(jobs[job])}
+        declared = re.findall(r"needs\.([A-Za-z0-9_-]+)\.result == 'success'", condition)
+        assert set(declared) == set(required), (job, declared)
+        for kind in ('rc', 'stable'):
+            assert kind_allows(condition, kind, results), job
+            assert not kind_allows(condition, kind, results, cancelled=True), job
+            assert not kind_allows(condition, kind, results, failed=True), job
+            for name in required:
+                for result in ('failure', 'cancelled', 'skipped'):
+                    assert not kind_allows(condition, kind, {**results, name: result}), (job, name, result)
+                missing = {key: value for key, value in results.items() if key != name}
+                try:
+                    kind_allows(condition, kind, missing)
+                except ValueError:
+                    pass
+                else:
+                    raise AssertionError(f'{job}: unknown dependency accepted')
+    for dependency in ('missing-job', 'final-channel-summary'):
+        broken = dict(jobs)
+        broken['prepare-rmux-io-handoff'] = broken['prepare-rmux-io-handoff'].replace(
+            'pre-site-summary', dependency)
+        try:
+            receipt_results(broken, 'stable')
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f'invalid receipt dependency accepted: {dependency}')
+    results = {'optional': 'skipped', 'required': 'success'}
+    assert not kind_allows(None, 'stable', results)
+    assert not kind_allows("inputs.release_kind == 'stable'", 'stable', results)
+    assert kind_allows("!cancelled() && !failure() && needs.required.result == 'success'", 'stable', results)
+    for condition in ("success() || true", "inputs.release_kind == 'rc' && unsupported()"):
+        try:
+            kind_allows(condition, 'stable', results)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f'unsupported condition accepted: {condition}')
 
 
 def block_scalar(lines, style):
@@ -381,4 +481,15 @@ fn rc_release_seals_every_channel_through_its_worker() {
 #[test]
 fn stable_release_seals_every_channel_through_its_worker() {
     assert_kind("stable");
+}
+
+#[test]
+fn receipt_conditions_require_success_and_reject_unknown_dependencies() {
+    let output = python(&format!("{FIXTURE}\nprobe_receipt_conditions()\n"));
+    assert!(
+        output.status.success(),
+        "stdout={}\nstderr={}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
 }
