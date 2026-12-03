@@ -9,6 +9,7 @@ import subprocess
 import tempfile
 import textwrap
 import unittest
+from urllib.parse import unquote, urlsplit
 
 from toml_reader import loads
 
@@ -51,12 +52,23 @@ class ReleaseMigrationDocs(unittest.TestCase):
                 self.assertIsNotNone(match)
                 self.assertEqual(match.group(1), expected)
 
-    def test_sdk_install_commands_use_the_checkout_in_every_readme(self):
+    def test_readmes_link_the_published_release_and_matching_sdk(self):
         for path in [ROOT / "README.md", *sorted((ROOT / "docs/i18n").glob("README.*.md"))]:
             with self.subTest(document=path.relative_to(ROOT)):
-                commands = re.findall(r"^cargo add [^\n]*rmux-sdk[^\n]*$", path.read_text(encoding="utf-8"), re.M)
+                text = path.read_text(encoding="utf-8")
+                commands = re.findall(r"^cargo add [^\n]*rmux-sdk[^\n]*$", text, re.M)
                 self.assertEqual([shlex.split(line) for line in commands],
-                                 [["cargo", "add", "--path", "/path/to/rmux/crates/rmux-sdk"]])
+                                 [["cargo", "add", "rmux-sdk@0.11.0"]])
+                self.assertIn("releases/tag/v0.11.0", text)
+                self.assertIn("rmux-0.11.0-informational.svg", text)
+                self.assertNotIn("rmux-0.10.0-informational.svg", text)
+                self.assertIn("brew install Helvesec/rmux/rmux", text)
+                links = re.findall(r"\]\(([^)]+)\)", text)
+                migrations = [(path.parent / link).resolve() for link in links
+                              if link.endswith("migration/0.10-to-0.11.md")]
+                self.assertIn(GUIDE.resolve(), migrations)
+                self.assertIn("pull/494018", text)
+                self.assertIn("packages/rmux/0.11.0", text)
 
     def test_sdk_install_examples_select_the_matching_checkout(self):
         guides = {
@@ -78,10 +90,27 @@ class ReleaseMigrationDocs(unittest.TestCase):
                     self.assertEqual(dependency["path"], f"{checkout}/crates/{crate}")
 
     def test_uninstall_example_names_the_matching_windows_archive(self):
-        readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        example = next(line for line in readme.splitlines() if " -Uninstall " in line)
+        guide = (ROOT / "docs/windows.md").read_text(encoding="utf-8")
+        example = next(line for line in guide.splitlines() if " -Uninstall " in line)
+        self.assertTrue(example.startswith(r"& .\install.ps1 -Uninstall "))
         version = loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["package"]["version"]
         self.assertRegex(example, rf"-PreviousPackageRoot '[^']*\\rmux-{re.escape(version)}-windows-x86_64'")
+
+    def test_readme_local_links_assets_and_explicit_anchors_resolve(self):
+        for path in [ROOT / "README.md", *sorted((ROOT / "docs/i18n").glob("README.*.md"))]:
+            text = path.read_text(encoding="utf-8")
+            destinations = re.findall(r'\b(?:href|src|srcset)="([^"]+)"', text)
+            destinations += re.findall(r"\]\(([^)]+)\)", text)
+            for destination in destinations:
+                with self.subTest(document=path.relative_to(ROOT), link=destination):
+                    url = urlsplit(destination)
+                    if url.scheme or url.netloc:
+                        continue
+                    if url.path:
+                        target = (path.parent / unquote(url.path)).resolve()
+                        self.assertTrue(target.is_relative_to(ROOT) and target.is_file(), destination)
+                    elif url.fragment:
+                        self.assertIn(f'id="{url.fragment}"', text)
 
     @unittest.skipUnless(os.name == "posix", "Unix shell and permission bits required")
     def test_unix_saves_are_private_and_keep_each_inventory(self):

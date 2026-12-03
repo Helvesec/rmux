@@ -63,8 +63,10 @@ class ReleaseDocsAllowlist(unittest.TestCase):
                         (ROOT / guide["source_path"]).read_bytes()).hexdigest()
             paths = ["README.md", "docs/README.md", "docs/benchmarks.md",
                      *BENCHMARK_ASSETS, "scripts/bench/publication.py",
+                     "docs/windows.md", "docs/terminal-graphics.md",
                      "scripts/check-worktree-hygiene.sh", "scripts/release_docs_allowlist.py",
-                     "scripts/source-inventory/declarations.json", ".github/release/docs-allowlist.json"]
+                     "scripts/source-inventory/declarations.json", ".github/release/docs-allowlist.json",
+                     ".github/release/schemas/publication-receipt-predicate.schema.json"]
             sources = [guide["source_path"] for guide in policy["external_guides"].values()]
             for path in paths + policy["issue_forms"] + sources:
                 target = repo / path
@@ -81,9 +83,9 @@ class ReleaseDocsAllowlist(unittest.TestCase):
                      (policy["issue_forms"][0], None, "allowlisted issue form missing")]
             release_url = "https://github.com/Helvesec/rmux/releases/tag/v0.11.0"
             for path in ("README.md", "docs/README.md"):
-                cases.append((path, (ROOT / path).read_text() + f"\n[Release]({release_url})\n",
+                cases.append((path, (ROOT / path).read_text() + f"\n[Release]({release_url}?unverified)\n",
                               "published receipt evidence"))
-            for field, value in (("status", "unknown"), ("url", release_url)):
+            for field, value in (("status", "unknown"), ("url", release_url + "?unverified")):
                 changed = json.loads(json.dumps(policy))
                 changed["release"][field] = value
                 cases.append((".github/release/docs-allowlist.json", json.dumps(changed),
@@ -171,6 +173,14 @@ class ReleaseDocsAllowlist(unittest.TestCase):
                 return subprocess.run([sys.executable, "scripts/release_docs_allowlist.py"],
                                       cwd=repo, capture_output=True, text=True)
 
+            # A linked worktree may not use the clone's default branch. Model
+            # checkout of the tested commit, as Actions does for a PR head.
+            tested = subprocess.check_output(
+                ["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True).strip()
+            subprocess.run(["git", "-C", str(repo), "fetch", "--quiet", "--depth=1",
+                            "origin", tested], check=True)
+            subprocess.run(["git", "-C", str(repo), "checkout", "--quiet", "--detach",
+                            "FETCH_HEAD"], check=True)
             head = git("rev-parse", "HEAD").stdout.strip()
             self.assertEqual(git("rev-parse", "--is-shallow-repository").stdout.strip(), "true")
             self.assertNotEqual(git("cat-file", "-t", source).returncode, 0)
@@ -192,7 +202,7 @@ class ReleaseDocsAllowlist(unittest.TestCase):
             self.assertEqual(depths, dict.fromkeys(depths, 0), red.stderr)
 
             # actions/checkout fetch-depth: 0 recovers history even in an existing shallow clone.
-            recovered = git("fetch", "--quiet", "--unshallow", "origin")
+            recovered = git("fetch", "--quiet", "--unshallow", "--tags", "origin", tested)
             self.assertEqual(recovered.returncode, 0, recovered.stderr)
             self.assertEqual(git("rev-parse", "HEAD").stdout.strip(), head)
             self.assertEqual(git("cat-file", "-t", source).stdout.strip(), "commit")
@@ -392,7 +402,7 @@ with patch.object(candidate_identity, "source_identity"), \\
                                 str(ROOT), str(repo)], check=True)
                 subprocess.run(["git", "-C", str(repo), "checkout", "HEAD", "--", "scripts",
                                 "README.md", "docs/README.md", "docs/benchmarks.md",
-                                "docs/benchmarks", ".github"],
+                                "docs/benchmarks", "docs/windows.md", "docs/terminal-graphics.md", ".github"],
                                check=True)
                 shutil.copy2(ROOT / "scripts/qualification_recipe.py", repo / "scripts")
                 bin_dir = repo / ".rmux-audit/bin"
