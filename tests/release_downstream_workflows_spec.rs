@@ -943,6 +943,15 @@ fn all_eleven_channels_are_default_denied_and_rmux_io_is_last() {
     assert!(rmux_io_result.contains("release-rmux-io-channel.yml"));
     assert!(final_summary.contains("Aggregate all eleven exact channel results"));
     assert!(final_summary.contains("release-channel-summary.yml"));
+    // RC-only ancestors are skipped for stable releases; required results are not.
+    for (body, predecessor) in [
+        (rmux_io, "pre-site-summary"),
+        (rmux_io_result, "prepare-rmux-io-handoff"),
+        (final_summary, "record-rmux-io-handoff"),
+    ] {
+        assert!(body.contains("if: ${{ !cancelled() && !failure() &&"));
+        assert!(body.contains(&format!("needs.{predecessor}.result == 'success'")));
+    }
     assert_eq!(
         RECEIPT.matches("release-owned-repository-publish").count(),
         3

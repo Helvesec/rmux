@@ -2488,7 +2488,14 @@ fn public_readmes_do_not_advertise_unmanaged_windows_installer() {
             readme.contains("windows.md"),
             "{path} must link Windows setup"
         );
-        for detail in ["job breakaway", "ConPTY", "SIXEL", "Ctrl+A", "Windows 10"] {
+        for detail in [
+            "job breakaway",
+            "ConPTY",
+            "SIXEL",
+            "Ctrl+A",
+            "Windows 10",
+            "qualification",
+        ] {
             assert!(
                 !readme.contains(detail),
                 "{path} must keep {detail} in the guides"

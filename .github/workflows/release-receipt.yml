@@ -494,6 +494,7 @@ jobs:
   prepare-rmux-io-handoff:
     name: Prepare manual rmux.io handoff
     needs: [downstream-preparation, pre-site-summary]
+    if: ${{ !cancelled() && !failure() && needs.downstream-preparation.result == 'success' && needs.pre-site-summary.result == 'success' }}
     uses: ./.github/workflows/release-rmux-io-payload.yml
     permissions:
       actions: read
@@ -511,6 +512,7 @@ jobs:
   record-rmux-io-handoff:
     name: Record blocked automated rmux.io update
     needs: [downstream-preparation, pre-site-summary, prepare-rmux-io-handoff]
+    if: ${{ !cancelled() && !failure() && needs.prepare-rmux-io-handoff.result == 'success' }}
     uses: ./.github/workflows/release-rmux-io-channel.yml
     permissions:
       actions: read
@@ -532,6 +534,7 @@ jobs:
   final-channel-summary:
     name: Aggregate all eleven exact channel results
     needs: [downstream-preparation, pre-site-summary, record-rmux-io-handoff]
+    if: ${{ !cancelled() && !failure() && needs.record-rmux-io-handoff.result == 'success' }}
     uses: ./.github/workflows/release-channel-summary.yml
     permissions:
       actions: read

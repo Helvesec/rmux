@@ -37,10 +37,10 @@
         "Build canonical native artifacts / Canonical smoke linux-aarch64"
       ],
       "ubuntu-24.04": [
+        "Cross-target Windows build check",
         "Linux source boundary gates"
       ],
       "ubuntu-latest": [
-        "Cross-target Windows build check",
         "Linux SDK v1 daemon smoke",
         "Linux dependency audit",
         "Linux format, lint, and docs",
