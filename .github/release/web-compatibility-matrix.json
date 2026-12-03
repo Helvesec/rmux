@@ -70,7 +70,7 @@
     {"artifact": "wasm", "network": "tailscale-serve", "reason": "WASM is a browser crypto library, not a daemon or tunnel runner.", "requirements": ["Browser crypto library only; it does not implement a daemon or tunnel runner.", "Tailscale installed, authenticated and configured with operator permission; browser must be on the tailnet.", "External executable required: tailscale.", "Install Tailscale, run tailscale up, and grant this user operator rights with: sudo tailscale set --operator=$USER"], "status": "unsupported", "support": ["crates/rmux-server/src/web/tunnel/mod.rs", "crates/rmux-server/src/web/tunnel/preset.rs", "crates/rmux-server/tunnels/tailscale-serve.toml", "crates/rmux-web-crypto/src/wasm.rs"]}
   ],
   "implementation": [
-    {"path": "Cargo.lock", "sha256": "c86a280303431977903af9c857e3f82e25d8ab564843a2b3a6bb5c9f2feee84c"},
+    {"path": "Cargo.lock", "sha256": "63a0151fc62d738525581745539a63ee11487ff96ba02e389a19362e8fbb58ce"},
     {"path": "Cargo.toml", "sha256": "ee5e4e7c5dbff1bc8a07c0ea9a24d07c67d9840afdf817050588d4b2fd14aa7c"},
     {"path": "crates/rmux-server/Cargo.toml", "sha256": "ec90e6df3338e386d0052121fdd6403d09ab294a786ec0550530ec61fa089fbd"},
     {"path": "crates/rmux-server/build.rs", "sha256": "70f2438be60a60b29dc418951a801fcd608cf39a3c8465689d006ead6088ed1b"},
