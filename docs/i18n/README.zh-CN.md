@@ -47,7 +47,6 @@
 > [!NOTE]
 > **RMUX 0.11.0 已发布。** [版本说明](https://github.com/Helvesec/rmux/releases/tag/v0.11.0).
 >
-> 从 0.10 升级？请先保存工作，再停止旧服务器，然后安装新版。停止服务器会结束其中的会话。[升级指南](../migration/0.10-to-0.11.md).
 >
 > 如需建议新功能或报告问题，请[提交 issue](https://github.com/Helvesec/rmux/issues).
 
@@ -224,7 +223,6 @@ cargo add rmux-sdk@0.11.0
 - [配置](../human-friendly-config.md)
 - [Windows 安装](../windows.md)
 - [终端图形](../terminal-graphics.md)
-- [从 0.10 升级](../migration/0.10-to-0.11.md)
 - [Web Share](https://rmux.io/docs/web-share/)
 
 ## 🏗️ 架构

@@ -365,7 +365,8 @@
         "6c00705ce6ca7c8bb6a8febbff481587249f84f3",
         "ea6268be32cfc137fe9f39c17958887539da1460",
         "65f3272bfb6ac14e2ead8fe998aa18e2c362601c",
-        "de3103550094956b68b036ad7c44f93d3f849bfa"
+        "de3103550094956b68b036ad7c44f93d3f849bfa",
+        "3859294411f56156553f30a1376a9cd52b73c855"
       ]
     },
     "SECURITY.md": {
@@ -943,7 +944,8 @@
         "468fb906efc11a10628bf7113b326e7de5680c91",
         "c8cefd0e094a8c10f51fbacde3a81a8859074578",
         "3fa7bd6ba97a9d865e696b9dfe2a5c32be8bfeba",
-        "366714f9ce85f4a33d924548dd251f25f4d79f2e"
+        "366714f9ce85f4a33d924548dd251f25f4d79f2e",
+        "95c77260be823956172c7da70e31b340edb2c96f"
       ]
     },
     "docs/ROADMAP.md": {
@@ -1048,7 +1050,8 @@
         "b50c5367e68ced587d03fb194b82e5ebb3e4305a",
         "b2cdc58e23a3181412ed434d6070012ddc66c51f",
         "2ddea08f243cd5015229195dcfa9d7099b8ade8d",
-        "fb02e22970f03a949799702227acebd66cc2c480"
+        "fb02e22970f03a949799702227acebd66cc2c480",
+        "4a2e8a0e7195db67905bdef88a90bca8501eb0fe"
       ]
     },
     "docs/i18n/README.ja.md": {
@@ -1073,7 +1076,8 @@
         "8ba49a156362f30300756e152b7169d7d2ca977a",
         "828d70d77439adcc336583f8bd42270e7906bc35",
         "8a44606e5543b1d672927b2870b85fcee93ca203",
-        "d23d1f0b96de86088683a70476f31c908e4e5799"
+        "d23d1f0b96de86088683a70476f31c908e4e5799",
+        "deda518877d41afbe5378ba513f4e5b42f636165"
       ]
     },
     "docs/i18n/README.zh-CN.md": {
@@ -1098,7 +1102,8 @@
         "60bb4cf4d3467497e4af4d963fbe8ca708b6c999",
         "99a65294f961ab3dace40fc3698bd0c36b855cd1",
         "5dac881c1b6c73d924a784e820bbf1ec23f4eb98",
-        "20edc25dd5d2d3ca7202c08b26bc308b54d96f1b"
+        "20edc25dd5d2d3ca7202c08b26bc308b54d96f1b",
+        "c9bd853a893a75c2b18b2d69fbd7523d1d02e45c"
       ]
     },
     "docs/integrations/claude-code.md": {
@@ -1147,27 +1152,6 @@
         "42bcde2c2e49e765bc280d3864bb847c4bab1c6b"
       ]
     },
-    "docs/migration/0.10-to-0.11.md": {
-      "basis": "maintained declaration",
-      "consumers": [
-        "docs/release/0.11.0.md",
-        "scripts/test_release_migration_docs.py"
-      ],
-      "freshness": "Handwritten in fa45466bde0c2cf0f6c654b39692710be27a6481 (lot 101), from documentary source baseline 76e4cdbdb6afe33ade10533ed8cd9d001f7de83d. inventory.py checks the exact source blob; scripts/test_release_migration_docs.py checks required scope, migration warnings and local links. Semantic upkeep and final candidate binding remain manual. Refreshed for local candidate 627c2bf9b78f07289b5adaa07e9d739f4f9c245d (0.11.0 manifests and CHANGELOG); S1-186 retains the earlier baseline as history and does not certify hosted or final artifacts.",
-      "owner": "RMUX release and migration documentation maintainers",
-      "role": "Maintained draft 0.10-to-0.11 migration guide: destructive wire-8-to-wire-9 daemon restart, manual saves, endpoint selection and rollback; no native migration certification.",
-      "source": [
-        "docs/migration/0.10-to-0.11.md"
-      ],
-      "source_blobs": [
-        "f2585f116c30fee46c1c01012c8ba6942e1b3302",
-        "13e3e5ed714cbb0ab7b74da581c90e0199df2987",
-        "733baf645a056bd675574f193b025bf125041ec8",
-        "d1ff7038b90a1b8ab3f52c4806a3306044e21bee",
-        "994aeb9a583e1bc5417c4750926a1db27ce2534b",
-        "2c44932bcd95dffb84221f065148d56b865cb0fa"
-      ]
-    },
     "docs/platform-neutrality-budget.md": {
       "basis": "maintained declaration",
       "consumers": [
@@ -1205,12 +1189,11 @@
     "docs/release/0.11.0.md": {
       "basis": "maintained declaration",
       "consumers": [
-        "docs/migration/0.10-to-0.11.md",
         "scripts/test_release_migration_docs.py"
       ],
       "freshness": "Handwritten in fa45466bde0c2cf0f6c654b39692710be27a6481 (lot 101), from documentary source baseline 76e4cdbdb6afe33ade10533ed8cd9d001f7de83d. inventory.py checks the exact source blob; scripts/test_release_migration_docs.py checks required scope, migration warnings and local links. Semantic upkeep and final candidate binding remain manual. Refreshed for local candidate 627c2bf9b78f07289b5adaa07e9d739f4f9c245d (0.11.0 manifests and CHANGELOG); S1-186 retains the earlier baseline as history and does not certify hosted or final artifacts.",
       "owner": "RMUX release and migration documentation maintainers",
-      "role": "Maintained draft 0.11.0 release notes: upgrade break, proposed scope, qualification limits, channels, signatures, known Windows issues and deferred work; no final release or qualification claim.",
+      "role": "Published 0.11.0 release notes: features, fixes, upgrade and rollback, known limitations and contributors.",
       "source": [
         "docs/release/0.11.0.md"
       ],
@@ -1237,7 +1220,8 @@
         "1c990c50727a7ecab10674a0317a0ac4e3df3bb5",
         "c3f923e23ba60479165aef20d3a75f2d8f130fb4",
         "63ea4a326cb7795ede6c64c907a146ce7cc1d668",
-        "1db0a4c7af05c4a1b2136fc944ecfa8eef523e72"
+        "1db0a4c7af05c4a1b2136fc944ecfa8eef523e72",
+        "edf1df9a91328de91ae21bc03834f86943f8a5da"
       ]
     },
     "docs/scripting-sdk.md": {
@@ -2863,7 +2847,8 @@
         "docs/windows.md"
       ],
       "source_blobs": [
-        "beb5f1eb80c0e31c22e0f5718bd417755dda91d6"
+        "beb5f1eb80c0e31c22e0f5718bd417755dda91d6",
+        "40dde4d8c0a542acaf3df91f47b8cddb38129e64"
       ]
     },
     "docs/terminal-graphics.md": {
@@ -3400,7 +3385,6 @@
       "docs/i18n/README.zh-CN.md",
       "docs/integrations/claude-code.md",
       "docs/man/rmux.1",
-      "docs/migration/0.10-to-0.11.md",
       "docs/platform-neutrality-budget.md",
       "docs/program-status.md",
       "docs/release/0.11.0.md",

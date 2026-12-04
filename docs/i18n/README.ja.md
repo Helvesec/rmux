@@ -47,7 +47,6 @@
 > [!NOTE]
 > **RMUX 0.11.0 をリリースしました。** [リリースノート](https://github.com/Helvesec/rmux/releases/tag/v0.11.0).
 >
-> 0.10 から更新する場合は、作業を保存してから旧サーバーを停止し、新版をインストールしてください。停止すると既存のセッションは終了します。[移行ガイド](../migration/0.10-to-0.11.md).
 >
 > 機能の提案や問題の報告は [issue](https://github.com/Helvesec/rmux/issues) をご利用ください。
 
@@ -224,7 +223,6 @@ cargo add rmux-sdk@0.11.0
 - [設定](../human-friendly-config.md)
 - [Windows の導入](../windows.md)
 - [端末グラフィックス](../terminal-graphics.md)
-- [0.10 からの移行](../migration/0.10-to-0.11.md)
 - [Web Share](https://rmux.io/docs/web-share/)
 
 ## 🏗️ アーキテクチャ

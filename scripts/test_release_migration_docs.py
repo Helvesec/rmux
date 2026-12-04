@@ -1,10 +1,9 @@
-"""Local acceptance check for the 0.11 release notes and destructive migration."""
+"""Check release documentation, upgrade instructions and publication links."""
 
 from pathlib import Path
 import os
 import re
 import shlex
-import shutil
 import subprocess
 import tempfile
 import textwrap
@@ -21,36 +20,14 @@ GUIDE = ROOT / "docs/migration/0.10-to-0.11.md"
 
 
 class ReleaseMigrationDocs(unittest.TestCase):
-    def test_local_source_evidence_and_retained_archive_paths(self):
-        # Documentary checks only: neither package execution nor native proof.
-        with self.subTest(document="notes evidence"):
-            text = NOTES.read_text(encoding="utf-8")
-            for target in (
-                "Cargo.toml", "crates/rmux-proto/src/envelope.rs",
-                "crates/rmux-core/Cargo.toml", "crates/rmux-core/tests/kitty_fallback.rs",
-                "docs/benchmarks.md",
-            ):
-                self.assertIn(
-                    "](../../" + target + ")", text
-                )
-            self.assertNotIn("/blob/v0.11.0/", text)
-            self.assertIn("](../../docs/migration/0.10-to-0.11.md)", text)
-            prose = " ".join(text.split())
-            self.assertIn("campaign artifact outside the qualified source content", prose)
-            self.assertIn("qualification run and package manifest", prose)
-
-        guide = GUIDE.read_text(encoding="utf-8")
-        # The retained v0.10.0 archive puts the Unix CLI under bin/ and the
-        # Windows CLI at its root, next to rmux-daemon.exe. Neither example
-        # may redirect saves to a new client or a private helper.
-        for assignment, expected in (
-            (r"(?m)^RMUX010=(.+)$", "/path/to/retained-0.10.0/bin/rmux"),
-            (r"(?m)^\$rmux010 = '([^']+)'$", r"C:\tools\retained-0.10.0\rmux.exe"),
-        ):
-            with self.subTest(assignment=assignment):
-                match = re.search(assignment, guide)
-                self.assertIsNotNone(match)
-                self.assertEqual(match.group(1), expected)
+    def test_upgrade_instructions_do_not_require_a_separate_guide(self):
+        self.assertFalse(GUIDE.exists())
+        for path in [ROOT / "README.md", *sorted((ROOT / "docs").rglob("*.md"))]:
+            with self.subTest(document=path.relative_to(ROOT)):
+                self.assertNotIn("migration/0.10-to-0.11.md", path.read_text(encoding="utf-8"))
+        windows = (ROOT / "docs/windows.md").read_text(encoding="utf-8")
+        self.assertIn("](release/0.11.0.md#before-upgrading)", windows)
+        self.assertIn("## Before Upgrading", NOTES.read_text(encoding="utf-8"))
 
     def test_readmes_link_the_published_release_and_matching_sdk(self):
         for path in [ROOT / "README.md", *sorted((ROOT / "docs/i18n").glob("README.*.md"))]:
@@ -63,10 +40,6 @@ class ReleaseMigrationDocs(unittest.TestCase):
                 self.assertIn("rmux-0.11.0-informational.svg", text)
                 self.assertNotIn("rmux-0.10.0-informational.svg", text)
                 self.assertIn("brew install Helvesec/rmux/rmux", text)
-                links = re.findall(r"\]\(([^)]+)\)", text)
-                migrations = [(path.parent / link).resolve() for link in links
-                              if link.endswith("migration/0.10-to-0.11.md")]
-                self.assertIn(GUIDE.resolve(), migrations)
                 self.assertIn("pull/494018", text)
                 self.assertIn("packages/rmux/0.11.0", text)
 
@@ -116,63 +89,16 @@ class ReleaseMigrationDocs(unittest.TestCase):
                     elif url.fragment:
                         self.assertIn(f'id="{url.fragment}"', text)
 
-    @unittest.skipUnless(os.name == "posix", "Unix shell and permission bits required")
-    def test_unix_saves_are_private_and_keep_each_inventory(self):
-        self.check_backup_example("sh")
-
-    @unittest.skipUnless(shutil.which("pwsh") or shutil.which("powershell"), "PowerShell required")
-    def test_powershell_saves_keep_each_inventory(self):
-        self.check_backup_example("powershell")
-
-    def check_backup_example(self, language):
-        block = GUIDE.read_text(encoding="utf-8").split(f"```{language}\n", 1)[1].split("```", 1)[0]
-        with tempfile.TemporaryDirectory() as directory:
-            home = Path(directory)
-            env = dict(os.environ, HOME=directory, USERPROFILE=directory)
-            # Emit identifiable content through the real backup commands and redirects.
-            if language == "sh":
-                block = block.replace("/path/to/retained-0.10.0/bin/rmux", "mock_rmux")
-                block = 'umask 022\nmock_rmux() { echo "$MARKER $*"; }\n' + block
-                command = ["sh", "-c"]
-            else:
-                block = block.replace(r"C:\tools\retained-0.10.0\rmux.exe", "Mock-Rmux")
-                block = 'function Mock-Rmux { "$env:MARKER $args"; $global:LASTEXITCODE = 0 }\n' + block
-                shell = shutil.which("pwsh") or shutil.which("powershell")
-                command = [shell, "-NoProfile", "-NonInteractive", "-Command"]
-
-            endpoints = ("first", "second", "first")
-            for marker, endpoint in enumerate(endpoints):
-                script = block.replace("-L work", "-L " + endpoint)
-                result = subprocess.run(command + [script], cwd=home, env=dict(env, MARKER=str(marker)),
-                                        capture_output=True, text=True, timeout=15)
-                self.assertEqual(result.returncode, 0, result.stderr)
-
-            for filename, action in (("sessions.txt", "list-sessions"), ("windows.txt", "list-windows"),
-                                     ("panes.txt", "list-panes"), ("work-0-0.txt", "capture-pane")):
-                paths = list(home.rglob(filename))
-                with self.subTest(language=language, file=filename):
-                    actual = [p.read_text(encoding="utf-8-sig").split()[:4] for p in paths]
-                    expected = [[str(i), "-L", endpoint, action] for i, endpoint in enumerate(endpoints)]
-                    self.assertCountEqual(actual, expected)
-                if language == "sh":
-                    for path in paths:
-                        with self.subTest(permissions=path):
-                            self.assertEqual(path.parent.stat().st_mode & 0o077, 0)
-                            self.assertEqual(path.stat().st_mode & 0o077, 0)
-
-    def test_migration_references_the_versioned_notes_not_private_commits(self):
-        guide = GUIDE.read_text(encoding="utf-8")
-        self.assertIn("../release/0.11.0.md#candidate-reference", guide)
-        self.assertNotRegex(guide, r"\b[0-9a-f]{40}\b")
-        for version in ("Ratatui 0.29", "Ratatui 0.30", "`ratatui-rmux` 0.10"):
-            self.assertIn(version, NOTES.read_text(encoding="utf-8"))
-
-    def test_published_notes_do_not_embed_obsolete_local_candidates(self):
+    def test_published_notes_keep_user_changes_not_internal_review_prose(self):
         text = NOTES.read_text(encoding="utf-8")
         self.assertNotIn("Draft", text)
         self.assertNotRegex(text, r"[0-9a-f]{40}")
-        self.assertIn("The release publisher appends the exact source SHA", text)
-        self.assertIn("source inspection, not native qualification", text)
+        for phrase in ("Candidate reference", "qualification run", "source inspection",
+                       "production lines", "No performance claim"):
+            self.assertNotIn(phrase, text)
+        for heading in ("Before Upgrading", "What's New", "Fixes", "Known Limitations",
+                        "Install", "Thanks"):
+            self.assertIn("## " + heading, text)
 
     def test_release_notes_links_resolve_before_tagging(self):
         documents = sorted((ROOT / "docs/release").glob("*.md"))
@@ -255,7 +181,7 @@ class ReleaseMigrationDocs(unittest.TestCase):
                     prefix = f"](https://github.com/Helvesec/rmux/blob/{sha}/".encode()
                     rendered = notes.replace(b"](../../", prefix)
                     self.assertTrue(published.startswith(rendered))
-                    self.assertIn(prefix + b"docs/migration/0.10-to-0.11.md)", published)
+                    self.assertIn(prefix + b"SECURITY.md#verifying-releases)", published)
                     self.assertNotIn(b"](../../", published)
                     footer = published[len(rendered):].decode()
                     for value in (release, sha,
@@ -263,64 +189,22 @@ class ReleaseMigrationDocs(unittest.TestCase):
                         self.assertIn(value, footer)
                     self.assertNotIn(REFERENCE, footer)
 
-    def test_release_and_migration_explain_the_wire_cut_and_recovery_limits(self):
-        for path in (NOTES, GUIDE):
-            self.assertTrue(path.is_file(), f"missing release document: {path}")
-        for path in (NOTES, GUIDE):
-            with self.subTest(document=path.relative_to(ROOT)):
-                text = path.read_text(encoding="utf-8")
-                prose = " ".join(text.split())
-                for required in (
-                    "0.10.0 (wire 8)", "0.11.0 (wire 9)",
-                    "restart the daemon", "Open sessions are lost",
-                    "running processes", "not a process checkpoint",
-                    "Windows 10 is not qualified",
-                ):
-                    self.assertIn(required, prose)
-                links = re.findall(r"\[[^\]]+\]\(([^)]+)\)", text)
-                self.assertTrue(links, "release documents must link their evidence")
-                for link in links:
-                    if re.match(r"[a-z]+://", link):
-                        continue
-                    target, _, anchor = link.partition("#")
-                    destination = (path.parent / target).resolve() if target else path
-                    self.assertTrue(destination.is_relative_to(ROOT))
-                    self.assertTrue(destination.is_file(), f"broken link: {link}")
-                    if anchor and destination.suffix == ".md":
-                        headings = re.findall(r"^#+ (.+)$", destination.read_text(), re.M)
-                        slugs = {re.sub(r"[^\w -]", "", h.lower()).replace(" ", "-")
-                                 for h in headings}
-                        self.assertIn(anchor, slugs, f"broken anchor: {link}")
-
-        notes = " ".join(NOTES.read_text(encoding="utf-8").split())
-        for required in (
-            "exact source SHA", "qualification run", "No performance claim",
-            "ad hoc", "not notarized", "unsigned", "Authenticode",
-            "Kitty Keyboard", "disabled by default", "floating panes",
-            "experimental", "loopback", "IME", "SIXEL", "SemVer 1.0",
-            "WinGet", "Chocolatey", "homebrew-core", "crates.io",
-            "#92", "#213", "#211", "#214", "#218", "#219",
-            "| Windows 10 |", "PREUVES-WINDOWS.md", "variant B",
-            "#259", "#261", "#254",
-            "## Deferred scope", "## Candidate reference",
-        ):
-            self.assertIn(required, notes)
-        for issue in (92, 211, 213, 214, 218, 219):
-            self.assertNotIn(f"| #{issue} |", notes)
-        guide = GUIDE.read_text(encoding="utf-8")
-        positions = [guide.index(section) for section in (
-            "## 1. Save", "## 2. Stop", "## 3. Install", "## 4. Recreate",
-            "## Roll back",
-        )]
-        self.assertEqual(positions, sorted(positions))
-        for required in (
-            "capture-pane -p -S -", "list-sessions", "list-windows", "list-panes",
-            "kill-server", "new-session", "-L", "-S", "0.10.0",
-            "configuration", "resurrect", "continuum", "not guaranteed",
-            "“uses incompatible protocol 8”",
-            "../release/0.11.0.md#candidate-reference",
-        ):
-            self.assertIn(required, guide)
+    def test_upgrade_preserves_shutdown_warning_matching_versions_and_rollback(self):
+        text = NOTES.read_text(encoding="utf-8")
+        upgrade = text.split("## Before Upgrading\n", 1)[1].split("\n## ", 1)[0]
+        prose = " ".join(upgrade.split())
+        for required in ("0.10 and 0.11 clients and daemons cannot connect",
+                         "Save your work before stopping", "ends its sessions",
+                         "programs running inside them", "Use your old client",
+                         "`-L` or `-S`", "`rmux-sdk` together to 0.11.0",
+                         "reinstall the complete 0.10 package",
+                         "does not restore the old sessions"):
+            self.assertIn(required, prose)
+        self.assertLess(upgrade.index("Save your"), upgrade.index("rmux kill-server"))
+        self.assertEqual(re.findall(r"```sh\n(.*?)\n```", upgrade, re.S), ["rmux kill-server"])
+        for required in ("Ratatui 0.29", "Ratatui 0.30", "Exited", "Closed",
+                         "#238", "#254", "#259", "experimental", "loopback"):
+            self.assertIn(required, text)
 
 
 if __name__ == "__main__":

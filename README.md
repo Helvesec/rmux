@@ -47,7 +47,6 @@
 > [!NOTE]
 > **RMUX 0.11.0 is out.** [Release notes](https://github.com/Helvesec/rmux/releases/tag/v0.11.0).
 >
-> Upgrading from 0.10? Save your work and stop the old server before installing: this ends its open sessions. [Upgrade guide](docs/migration/0.10-to-0.11.md).
 >
 > If you have a feature request or want to report anything, please [file an issue](https://github.com/Helvesec/rmux/issues).
 
@@ -225,7 +224,6 @@ The full documentation is available at [rmux.io/docs](https://rmux.io/docs/).
 - [Configuration](docs/human-friendly-config.md)
 - [Windows setup](docs/windows.md)
 - [Terminal graphics](docs/terminal-graphics.md)
-- [Upgrading from 0.10](docs/migration/0.10-to-0.11.md)
 - [Web Share](https://rmux.io/docs/web-share/)
 
 ## 🏗️ Architecture
