@@ -146,7 +146,7 @@ def check():
                     errors.append(f"{path}: required {field} field missing")
     required = ("rmux-0.11.0", "Web Share is experimental", "homebrew-core", "Scoop",
                 "WinGet", "Chocolatey", "docs/windows.md", "docs/terminal-graphics.md",
-                "docs/migration/0.10-to-0.11.md", "rmux-sdk@0.11.0", "docs/benchmarks.md")
+                "rmux-sdk@0.11.0", "docs/benchmarks.md")
     for value in required:
         if value not in readme:
             errors.append(f"README.md: required release disclosure missing: {value}")

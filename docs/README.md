@@ -4,7 +4,6 @@ Start with the [hosted documentation](https://rmux.io/docs/) or the guides below
 The [0.11.0 release](https://github.com/Helvesec/rmux/releases/tag/v0.11.0)
 includes downloads for Linux, macOS and Windows.
 
-- [Upgrading from 0.10](migration/0.10-to-0.11.md)
 - [Windows setup](windows.md)
 - [Configuration](human-friendly-config.md)
 - [Terminal graphics](terminal-graphics.md)

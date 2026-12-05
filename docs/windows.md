@@ -12,7 +12,7 @@ Set `RMUX_DISABLE_TINY_CLI=1` to use the full CLI helper while diagnosing a
 command compatibility issue.
 
 Before upgrading from 0.10, save your work and stop the old server. Stopping
-it ends its sessions. Follow the [migration guide](migration/0.10-to-0.11.md).
+it ends its sessions. See the [release notes](release/0.11.0.md#before-upgrading).
 
 ## Remove an archive installation
 

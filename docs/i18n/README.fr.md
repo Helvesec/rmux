@@ -47,7 +47,6 @@
 > [!NOTE]
 > **RMUX 0.11.0 est disponible.** [Notes de version](https://github.com/Helvesec/rmux/releases/tag/v0.11.0).
 >
-> Vous passez de la 0.10 ? Sauvegardez votre travail, puis arrêtez l'ancien serveur avant l'installation : cela termine ses sessions ouvertes. [Guide de migration](../migration/0.10-to-0.11.md).
 >
 > Pour proposer une fonctionnalité ou signaler un problème, [ouvrez une issue](https://github.com/Helvesec/rmux/issues).
 
@@ -225,7 +224,6 @@ La documentation complète est sur [rmux.io/docs](https://rmux.io/docs/).
 - [Configuration](../human-friendly-config.md)
 - [Installation Windows](../windows.md)
 - [Graphismes du terminal](../terminal-graphics.md)
-- [Migration depuis la 0.10](../migration/0.10-to-0.11.md)
 - [Web Share](https://rmux.io/docs/web-share/)
 
 ## 🏗️ Architecture
