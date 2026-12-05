@@ -823,6 +823,8 @@ async fn exited_pane_hook_does_not_target_recreated_same_slot() {
                 pane_id: Some(removed_pane.id().as_u32()),
                 window_id: Some(removed_window.id().as_u32()),
                 window_name: removed_window.name().map(str::to_owned),
+                exit_status: None,
+                exit_signal: None,
             },
         );
         state

@@ -619,6 +619,8 @@ async fn lifecycle_hook_send_keys_without_target_types_into_a_valid_notification
                     pane_id: None,
                     window_id: None,
                     window_name: None,
+                    exit_status: None,
+                    exit_signal: None,
                 })
                 .await;
             assert_eq!(event.hooks.len(), 1, "{hook}: the hook is dispatched");

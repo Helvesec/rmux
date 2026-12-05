@@ -213,6 +213,8 @@ impl RequestHandler {
                                             pane_id: Some(pane_id),
                                             window_id: Some(window_id.as_u32()),
                                             window_name: Some(window_name.clone()),
+                                            exit_status: metadata.status,
+                                            exit_signal: metadata.signal,
                                         },
                                     );
                                     (batch, event)
