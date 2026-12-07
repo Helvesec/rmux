@@ -1,14 +1,17 @@
 //! tmux 3.7b `cmd_send_keys_exec()` refuses input from a read-only target
 //! client: only `send-keys -X` (copy-mode commands) stays available to it.
-
-use std::sync::atomic::Ordering;
+//!
+//! A requester with no client of its own (a plain CLI, or a request off a
+//! control queue) is not judged by another client's read-only flag. tmux
+//! master made the same change in 90ac7184 ("Stop send-keys rejecting pane
+//! input when the default target client is readonly by checking the client
+//! that ran the command", GitHub issue 5940).
 
 use rmux_proto::{ErrorResponse, Response, RmuxError};
 
-use super::super::super::client_support::{best_client, LiveClient};
+use super::super::super::client_support::LiveClient;
 use super::super::super::control_support::{current_control_queue_identity, ManagedClient};
-use super::super::super::target_support::{inherited_pane_target, requester_environment_context};
-use super::super::super::{current_expected_attach_identity, RequestHandler};
+use super::super::super::RequestHandler;
 
 /// The client one `send-keys` runs for, once its read-only flag allowed it.
 pub(super) struct SendKeysTargetClient {
@@ -77,9 +80,9 @@ impl RequestHandler {
     /// Without it, it is `cmd_find_current_client()`: the requesting client
     /// when it is attached, so a control client attached with `-r` or `-f
     /// read-only` may not send keys from its own queue; for a requester without
-    /// a client of its own (a plain CLI, or a request off a control queue), the
-    /// best client of the session holding the requester's pane, whose
-    /// read-only flag then refuses the keys just the same.
+    /// a client of its own (a plain CLI, or a request off a control queue),
+    /// nothing is refused: a read-only viewer attached to the session must not
+    /// block automation that types into a pane (tmux master 90ac7184).
     async fn refuse_send_keys_from_read_only_client(
         &self,
         requester_pid: u32,
@@ -93,43 +96,12 @@ impl RequestHandler {
             client.read_only
         } else if current_control_queue_identity(requester_pid).is_some() {
             self.control_queue_is_read_only(requester_pid).await
-        } else if current_expected_attach_identity().is_some()
-            || self.requester_owns_live_attach(requester_pid).await
-        {
-            false
         } else {
-            self.current_client_is_read_only(requester_pid).await
+            false
         };
         if read_only {
             return Err(RmuxError::Server("client is read-only".to_owned()));
         }
         Ok(())
-    }
-
-    async fn requester_owns_live_attach(&self, requester_pid: u32) -> bool {
-        let active_attach = self.active_attach.lock().await;
-        active_attach
-            .by_pid
-            .get(&requester_pid)
-            .is_some_and(|active| !active.closing.load(Ordering::SeqCst))
-    }
-
-    /// The read-only flag of tmux's current client for a requester that has
-    /// none: the best client of the session holding the requester's pane
-    /// (tmux `cmd_find_best_client()`).
-    async fn current_client_is_read_only(&self, requester_pid: u32) -> bool {
-        let clients = self.live_clients().await;
-        if !clients.iter().any(|client| client.read_only) {
-            return false;
-        }
-        let pane_session = {
-            let context = requester_environment_context(requester_pid, &self.socket_path());
-            let state = self.state.lock().await;
-            inherited_pane_target(&state.sessions, context, None)
-                .ok()
-                .flatten()
-                .map(|target| target.session_name().clone())
-        };
-        best_client(&clients, pane_session.as_ref()).is_some_and(|client| client.read_only)
     }
 }

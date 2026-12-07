@@ -114,17 +114,6 @@ pub(in crate::handler) fn most_recent_client<'a>(
     )
 }
 
-/// tmux `cmd_find_best_client(s)`: the most recent client of `session`, or of
-/// any session when no client is attached to it.
-pub(in crate::handler) fn best_client<'a>(
-    clients: &'a [LiveClient],
-    session: Option<&SessionName>,
-) -> Option<&'a LiveClient> {
-    session
-        .and_then(|session| most_recent_client(clients, Some(session)))
-        .or_else(|| most_recent_client(clients, None))
-}
-
 /// tmux `cmd_find_best_session()` over every session: the most recently
 /// active one, which `cmd_find_from_nothing()` takes as the current session.
 fn most_recently_active_session(state: &HandlerState) -> Option<SessionName> {
@@ -265,7 +254,7 @@ impl RequestHandler {
 
 #[cfg(test)]
 mod tests {
-    use super::{best_client, most_recent_client, ClientActivityOrder, LiveClient};
+    use super::{most_recent_client, ClientActivityOrder, LiveClient};
     use crate::handler::control_support::{ControlClientIdentity, ManagedClient};
     use rmux_proto::SessionName;
 
@@ -287,10 +276,6 @@ mod tests {
                 registration: id,
             },
         }
-    }
-
-    fn session(name: &str) -> SessionName {
-        SessionName::new(name).expect("valid session name")
     }
 
     #[test]
@@ -316,20 +301,5 @@ mod tests {
         let clients = [client(None, 9, false, 1), client(Some("b"), 1, false, 2)];
         assert_eq!(most_recent_client(&clients, None), Some(&clients[1]));
         assert_eq!(most_recent_client(&clients[..1], None), None);
-    }
-
-    #[test]
-    fn best_client_prefers_the_session_then_falls_back_to_any_session() {
-        let clients = [client(Some("a"), 1, true, 1), client(Some("b"), 2, true, 2)];
-        assert_eq!(
-            best_client(&clients, Some(&session("a"))),
-            Some(&clients[0])
-        );
-        assert_eq!(
-            best_client(&clients, Some(&session("c"))),
-            Some(&clients[1])
-        );
-        assert_eq!(most_recent_client(&clients, Some(&session("c"))), None);
-        assert_eq!(best_client(&clients, None), Some(&clients[1]));
     }
 }
