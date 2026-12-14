@@ -496,6 +496,14 @@ fn is_runtime_target_or_client_lookup_error(message: &str) -> bool {
         || message.contains("no current client")
         || message.contains("no current target")
         || message.contains("no current session")
+        || is_missing_implicit_target_error(message)
+}
+
+// An omitted target that cannot be resolved (for example on a server with no
+// sessions) is a runtime lookup failure. A flag without its value is reported
+// as "missing -t target" instead and stays an eager syntax error.
+fn is_missing_implicit_target_error(message: &str) -> bool {
+    message.ends_with(" requires -t target") || message.ends_with(" requires -s target")
 }
 
 // Option lookup belongs to execution, even when syntax validation recursively
