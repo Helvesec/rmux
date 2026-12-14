@@ -242,3 +242,62 @@ async fn source_dimension_errors_execute_in_order_and_parse_only_ignores_values(
         }
     }
 }
+
+#[tokio::test]
+async fn parse_only_defers_implicit_targets_without_sessions() {
+    // tmux resolves an omitted target at execution. Configuration tooling
+    // checks files with source-file -n on a server that has no sessions.
+    let handler = RequestHandler::new();
+    let source = |stdin: &str, parse_only: bool| {
+        handler.handle(Request::SourceFile(Box::new(SourceFileRequest {
+            paths: vec!["-".into()],
+            quiet: false,
+            parse_only,
+            verbose: parse_only,
+            expand_paths: false,
+            target: None,
+            caller_cwd: None,
+            stdin: Some(stdin.to_owned()),
+        })))
+    };
+    let stdout = |source: &rmux_proto::SourceFileResponse| {
+        String::from_utf8_lossy(
+            source
+                .command_output()
+                .map(|output| output.stdout())
+                .unwrap_or_default(),
+        )
+        .into_owned()
+    };
+
+    let config = "bind-key - split-window -v\nbind-key n next-window\nsplit-window -h\nset-option -g @tail yes\n";
+    let Response::SourceFile(parsed) = source(config, true).await else {
+        panic!("parse-only source must report its commands");
+    };
+    assert_eq!(parsed.exit_status().unwrap_or(0), 0, "{parsed:?}");
+    let listed = stdout(&parsed);
+    for command in config.lines() {
+        assert!(listed.contains(command), "{command}: {listed:?}");
+    }
+
+    // Flags stay eager, and execution still reports the unresolved target.
+    for (stdin, parse_only, expected) in [
+        ("bind-key x split-window -Q\n", true, "unknown flag -Q"),
+        (
+            "split-window -h\n",
+            false,
+            "split-window requires -t target",
+        ),
+    ] {
+        let diagnostic = match source(stdin, parse_only).await {
+            Response::SourceFile(source) => format!(
+                "{}{}",
+                stdout(&source),
+                String::from_utf8_lossy(source.stderr())
+            ),
+            Response::Error(response) => response.error.to_string(),
+            response => panic!("{stdin:?}: {response:?}"),
+        };
+        assert!(diagnostic.contains(expected), "{stdin:?}: {diagnostic:?}");
+    }
+}
