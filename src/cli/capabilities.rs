@@ -144,6 +144,16 @@ fn control_mode_contract() -> serde_json::Value {
         "entrypoint": "rmux -C",
         "line_ending": "\\n",
         "unknown_percent_lines": "ignore",
+        "extensions": {
+            "%pane-exited": {
+                "client_flag": "pane-exited",
+                "disable_flag": "!pane-exited",
+                "default_enabled": false,
+                "scope": "all-sessions",
+                "unknown_value": "-",
+                "retained_dead_panes": false
+            }
+        },
         "output_escape": {
             "encoding": "tmux-octal",
             "pattern": "\\ooo",
@@ -158,6 +168,7 @@ fn control_mode_contract() -> serde_json::Value {
             "%output": ["%output", "pane_id", "octal_escaped_bytes"],
             "%extended-output": ["%extended-output", "pane_id", "age", "octal_escaped_bytes"],
             "%pause": ["%pause", "pane_id"],
+            "%pane-exited": ["%pane-exited", "pane_id", "status_or_dash", "signal_or_dash"],
             "%continue": ["%continue", "pane_id"],
             "%exit": ["%exit", "reason"],
             "%message": ["%message", "message"],
@@ -250,5 +261,30 @@ mod tests {
         assert!(!tokens.contains(&"command"));
         assert!(!tokens.contains(&"pane_created"));
         assert!(!tokens.contains(&"session_width"));
+    }
+    #[test]
+    fn pane_exit_extension_advertises_explicit_connection_consent_and_fixed_fields() {
+        let report = capabilities_report();
+        let contract = &report["control_mode"];
+        let extension = &contract["extensions"]["%pane-exited"];
+        assert_eq!(extension["default_enabled"], false);
+        assert_eq!(extension["client_flag"], "pane-exited");
+        assert_eq!(extension["disable_flag"], "!pane-exited");
+        assert_eq!(extension["scope"], "all-sessions");
+        assert_eq!(extension["unknown_value"], "-");
+        assert_eq!(extension["retained_dead_panes"], false);
+        assert_eq!(
+            contract["line_shapes"]["%pane-exited"],
+            serde_json::json!([
+                "%pane-exited",
+                "pane_id",
+                "status_or_dash",
+                "signal_or_dash"
+            ])
+        );
+        assert!(report["control_notifications"]
+            .as_array()
+            .unwrap()
+            .contains(&serde_json::json!("%pane-exited")));
     }
 }

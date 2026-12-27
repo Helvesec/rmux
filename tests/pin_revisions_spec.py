@@ -20,6 +20,18 @@ import pin_revision_sources as sources
 from pin_activation_controls import PinActivationControls
 
 
+class PinGitStatusTests(unittest.TestCase):
+    def test_only_integer_zero_allows_history_reads(self):
+        result = subprocess.CompletedProcess(["git"], 0, stdout=b"history\n")
+        with patch.object(revisions.subprocess, "run", return_value=result):
+            self.assertEqual(revisions._git(ROOT, "log"), b"history\n")
+            for status in (False, 0.0, 1):
+                result.returncode = status
+                with self.subTest(status=status), self.assertRaisesRegex(
+                        ValueError, "pin revision Git history unavailable"):
+                    revisions._git(ROOT, "log")
+
+
 class PinRevisionTests(PinActivationControls, unittest.TestCase):
     def setUp(self):
         directory = ROOT / "target/pin-revision-tests"
@@ -29,7 +41,7 @@ class PinRevisionTests(PinActivationControls, unittest.TestCase):
         self.root = Path(self.temporary.name)
         self.git("init", "-q")
         self.git("config", "user.name", "Sidney Sissaoui")
-        self.git("config", "user.email", "shideneyu@gmail.com")
+        self.git("config", "user.email", "fixture@example.invalid")
         self.git("config", "commit.gpgsign", "false")
         self.projection = json.loads((ROOT / "benches/perf/qualification/population.json").read_bytes())
         # Always start at the historical epoch, even after real revisions exist.
@@ -307,7 +319,7 @@ class PinRevisionTests(PinActivationControls, unittest.TestCase):
         expected = json.loads(self.original)
         for name in revisions.ALLOWED:
             expected["preserved_definitions"][name]["ast_sha256"] = revisions.ALLOWED[name][2]
-        self.assertEqual(effective, expected)
+        self.assertTrue(archive.same_projection(effective, expected))
         # A state that never existed at an epoch is not historical evidence.
         with self.assertRaises(ValueError):
             self.decode(self.revised("screen_cleanup"))
@@ -532,6 +544,7 @@ class PinRevisionTests(PinActivationControls, unittest.TestCase):
             # An independent Git ancestry query is the oracle for rev-list.
             result = subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor",
                                      row["pin_commit"], "HEAD"], capture_output=True)
+            self.assertIs(type(result.returncode), int)
             self.assertIn(result.returncode, (0, 1))
             if result.returncode == 0:
                 active.append(row["function"])

@@ -132,7 +132,7 @@ pub(super) const LIST_COMMAND_SIGNATURES: &[(&str, &str)] = &[
     ),
     (
         "respawn-pane",
-        "(respawnp) [-k] [-c start-directory] [-e environment] [-t target-pane] [shell-command [argument ...]]",
+        "(respawnp) [-k] [-c start-directory] [-e environment] [-t target-pane] [shell-command [argument ...]] | --isolated session:%id [-c start-directory] [-e environment] -- program [argument ...]",
     ),
     (
         "respawn-window",

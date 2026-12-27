@@ -4,7 +4,7 @@ use rmux_proto::{octal_escape, SessionId, SessionName, WindowTarget};
 
 use crate::client_names::is_control_client_name;
 use crate::format_runtime::{render_runtime_template, RuntimeFormatContext};
-use crate::pane_terminals::HandlerState;
+use crate::pane_terminals::{HandlerState, PaneExitMetadata};
 
 const LAYOUT_CHANGE_TEMPLATE: &str =
     "%layout-change #{window_id} #{window_layout} #{window_visible_layout} #{window_raw_flags}";
@@ -13,6 +13,7 @@ const LAYOUT_CHANGE_TEMPLATE: &str =
 pub(crate) struct ControlClientSnapshot {
     pub(crate) pid: u32,
     pub(crate) session_name: Option<SessionName>,
+    pub(crate) pane_exited: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -27,6 +28,7 @@ pub(crate) fn collect_control_notifications(
     event: &LifecycleEvent,
     event_session_identity: Option<SessionId>,
     event_window_identity: Option<(SessionId, WindowId)>,
+    pane_exit: Option<PaneExitMetadata>,
     clients: &[ControlClientSnapshot],
 ) -> Vec<PreparedControlNotification> {
     match event {
@@ -113,9 +115,14 @@ pub(crate) fn collect_control_notifications(
         | LifecycleEvent::ClientResized { .. }
         | LifecycleEvent::AlertBell { .. }
         | LifecycleEvent::AlertActivity { .. }
-        | LifecycleEvent::AlertSilence { .. }
-        | LifecycleEvent::PaneExited { .. }
-        | LifecycleEvent::PaneDied { .. }
+        | LifecycleEvent::AlertSilence { .. } => Vec::new(),
+        LifecycleEvent::PaneExited { pane_id, .. } => pane_exited_notifications(
+            *pane_id,
+            pane_exit.and_then(|exit| exit.status),
+            pane_exit.and_then(|exit| exit.signal),
+            clients,
+        ),
+        LifecycleEvent::PaneDied { .. }
         | LifecycleEvent::PaneFocusIn { .. }
         | LifecycleEvent::PaneFocusOut { .. }
         | LifecycleEvent::PaneSetClipboard { .. }
@@ -126,6 +133,28 @@ pub(crate) fn collect_control_notifications(
         | LifecycleEvent::AfterSendKeys { .. }
         | LifecycleEvent::AfterSetOption { .. } => Vec::new(),
     }
+}
+
+fn pane_exited_notifications(
+    pane_id: Option<u32>,
+    exit_status: Option<i32>,
+    exit_signal: Option<i32>,
+    clients: &[ControlClientSnapshot],
+) -> Vec<PreparedControlNotification> {
+    let Some(pane_id) = pane_id else {
+        return Vec::new();
+    };
+    let status = exit_status.map_or_else(|| "-".to_owned(), |value| value.to_string());
+    let signal = exit_signal.map_or_else(|| "-".to_owned(), |value| value.to_string());
+    let line = format!("%pane-exited %{pane_id} {status} {signal}");
+    clients
+        .iter()
+        .filter(|client| client.pane_exited)
+        .map(|client| PreparedControlNotification {
+            pid: client.pid,
+            line: line.clone(),
+        })
+        .collect()
 }
 
 #[must_use]

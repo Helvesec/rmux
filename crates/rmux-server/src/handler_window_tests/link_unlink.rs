@@ -1531,32 +1531,6 @@ async fn unlink_window_kill_if_last_rekeys_renumbered_silence_timers_without_del
     insert_window(&handler, &alpha, 2).await;
     create_session(&handler, unrelated.as_str()).await;
 
-    // ConPTY's startup preamble is activity even for these quiet children.
-    // Publish and drain it before arming the timers whose deadlines we pin.
-    for session in [&alpha, &unrelated] {
-        handler
-            .wait_for_pane_startup_output_for_test(&PaneTarget::new(session.clone(), 0))
-            .await;
-        let (pane_id, generation) = {
-            let state = handler.state.lock().await;
-            let pane_id = state
-                .sessions
-                .session(session)
-                .expect("fixture session exists")
-                .window()
-                .active_pane()
-                .expect("fixture pane exists")
-                .id();
-            (
-                pane_id,
-                Some(state.pane_output_generation(session, pane_id)),
-            )
-        };
-        handler
-            .flush_pending_pane_alert_for_exit(pane_id, generation)
-            .await;
-    }
-
     let response = handler
         .handle(Request::SetOption(SetOptionRequest {
             scope: ScopeSelector::Session(alpha.clone()),
@@ -1566,6 +1540,9 @@ async fn unlink_window_kill_if_last_rekeys_renumbered_silence_timers_without_del
         }))
         .await;
     assert!(matches!(response, Response::SetOption(_)), "{response:?}");
+    // Even quiet children can publish ConPTY startup activity. Keep reader
+    // dispatch outside the interval measuring unlink's effect on the timers.
+    let _reader_dispatch = handler.pane_alert_dispatch.lock().await;
     let response = handler
         .handle(Request::SetOption(SetOptionRequest {
             scope: ScopeSelector::Global,

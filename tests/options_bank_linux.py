@@ -656,6 +656,7 @@ def per_option_plan(registry, contract, names):
     require(isinstance(names, list) and names and len(names) == len(set(names)), 'option selection')
     entries = {entry['name']: entry for entry in registry['options']}
     require(set(names) <= set(entries), 'unknown/renamed option')
+    require('application-clipboard' not in names, 'RMUX extension requires its isolated clipboard recipe')
     plan = [{'role': 'inventory-' + flags, 'argv': ['show-options', flags], 'error': False}
             for flags in ('-s', '-g', '-gw', '-pA')]
     cells = {}
@@ -975,8 +976,28 @@ def per_option_observations(commands, plan, cells, os_name='linux'):
     return observations
 
 
+# C-D99. Only initial and post-unset reads differ. Keep raw RESULT.json intact.
+CLIPBOARD_DEFAULTS = {
+    'get-clipboard': {'oracle': 'buffer', 'candidate': 'off'},
+    'set-clipboard': {'oracle': 'external', 'candidate': 'on'},
+}
+
+
+def clipboard_default(name, phase, registry_default, observations):
+    defaults = CLIPBOARD_DEFAULTS[name]
+    require(registry_default == defaults['candidate'], 'clipboard registry default: ' + name)
+    by_role = {row['role']: row for row in observations}
+    for role in (name + ':default', name + ':inherited'):
+        row = by_role[role]
+        require(row['stdout'] == defaults[phase] + '\n', 'clipboard default: ' + role)
+        # Carry both checked expectations in the comparison, never a fake stdout.
+        del row['stdout']
+        row['defaults'] = defaults.copy()
+    return defaults[phase]
+
+
 def per_option_phase(receipt, contract, phase):
-    from options_bank import inventory_gate, default_birth, command_time
+    from options_bank import inventory_gate, default_birth, command_time, native_inventory_gate
     from options_bank_server_effects import CONFIGURATIONS
     registry = load(contract['registry']['path'])
     inventory_gate(registry, contract)
@@ -1114,12 +1135,14 @@ def per_option_phase(receipt, contract, phase):
             if entry.get('is_array', False) and entry['default'].get('kind') != 'array':
                 import re
                 default = '\n'.join(re.split('[' + re.escape(entry['separator']) + ']+', default))
+            if entry['name'] in CLIPBOARD_DEFAULTS:
+                default = clipboard_default(entry['name'], phase, default, observations)
             expected_default = default + '\n' if default or not entry.get('is_array', False) else ''
             require(commands[cells[entry['name']]['indices'][0]+2]['stdout'] == expected_default,
                     'independent option default: ' + entry['name'])
     names = {line.split(' ', 1)[0].split('[', 1)[0].removesuffix('*')
              for command in commands[2:6] for line in command['stdout'].splitlines()}
-    require(names == {entry['name'] for entry in registry['options']}, 'independent native option inventory')
+    native_inventory_gate(names, registry, phase)
     return observations
 
 def sha(path):

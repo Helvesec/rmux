@@ -91,7 +91,7 @@ pub(in crate::handler) struct ActiveAttach {
     pub(in crate::handler) session_id: SessionId,
     pub(in crate::handler) last_session: Option<rmux_proto::SessionName>,
     pub(in crate::handler) last_session_id: Option<SessionId>,
-    pub(in crate::handler) flags: ClientFlags,
+    pub(in crate::handler) flags: super::attached_flags::AttachedClientFlags,
     pub(in crate::handler) control_tx: AttachControlSender,
     pub(in crate::handler) control_backlog: Arc<AtomicUsize>,
     pub(in crate::handler) _read_demand: PaneOutputReadDemandGuard,
@@ -163,6 +163,8 @@ pub(in crate::handler) struct AttachedClientControlOutcome {
         Option<super::super::lifecycle_support::UnsequencedLifecycleEvent>,
     pub(in crate::handler) session_name: rmux_proto::SessionName,
     pub(in crate::handler) client_name: String,
+    /// `detach-client -E` reached a client refusing exec orders: detached plainly.
+    pub(in crate::handler) detach_exec_refused: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -537,8 +539,7 @@ impl ActiveAttachState {
             .ok_or_else(|| {
                 rmux_proto::RmuxError::Server("attached client disappeared".to_owned())
             })?;
-        active.flags.toggle_read_only();
-        Ok(active.flags)
+        Ok(active.flags.toggle_read_only())
     }
 
     #[cfg(test)]

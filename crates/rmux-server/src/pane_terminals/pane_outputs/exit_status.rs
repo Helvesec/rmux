@@ -156,6 +156,15 @@ impl HandlerState {
         &mut self,
         target: &PaneTarget,
     ) -> Result<(), RmuxError> {
+        self.mark_pane_dead_for_test(target, PaneExitMetadata::without_exit_details())
+    }
+
+    #[cfg(test)]
+    pub(crate) fn mark_pane_dead_for_test(
+        &mut self,
+        target: &PaneTarget,
+        metadata: PaneExitMetadata,
+    ) -> Result<(), RmuxError> {
         let pane_id = pane_id_for_target(
             &self.sessions,
             target.session_name(),
@@ -164,7 +173,6 @@ impl HandlerState {
         )?;
         let runtime_session_name =
             self.runtime_session_name_for_window(target.session_name(), target.window_index());
-        let metadata = PaneExitMetadata::without_exit_details();
         self.dead_panes
             .entry(runtime_session_name.clone())
             .or_default()

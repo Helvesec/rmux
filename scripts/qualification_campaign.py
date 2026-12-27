@@ -14,6 +14,7 @@ import time
 import candidate_identity as identity
 import qualification_final_smokes as final_smokes
 from qualification_recipe import applicable, default_manifest, expected_matrix, launch_records
+from qualification_tests import qualification_output, reject_skips
 
 
 # Provisioned by the campaign owner, never by a runner or from its environment.
@@ -110,13 +111,12 @@ def test_population(text):
 
 
 def check_output(text, scenario, expected=None):
-    require(not re.search(r"(?im)^\s*(?:skip(?:ped|ping)?\b)|\bskipped=[1-9]|"
-                          r"\b[1-9][0-9]* ignored\b", text), "skip is not qualification PASS")
     if scenario.get("command", [])[:2] == ["python", "scripts/qualification_tests.py"]:
         # Raw stdout/stderr remain bound in the receipt. Account only for the
         # outer harnesses; their successful parents own any child-only probes.
-        from qualification_tests import qualification_output
         text = qualification_output(text)
+    else:
+        reject_skips(text)
     if scenario.get("tests"):
         results = re.findall(r"test result: ok\. (\d+) passed; (\d+) failed; (\d+) ignored;", text)
         require(results and sum(int(r[0]) for r in results) > 0, "empty test population")

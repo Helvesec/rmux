@@ -97,6 +97,24 @@ fn requester_context_reads_tmux_pane_without_rmux_unless_tmux_names_another_serv
         pane
     );
     assert_eq!(context(&[("TMUX", ""), ("TMUX_PANE", "%4")]), pane);
+    // Empty RMUX provides no server identity. Only TMUX_PANE may apply.
+    assert_eq!(
+        context(&[
+            ("RMUX", ""),
+            ("RMUX_PANE", "%9"),
+            ("RMUX_SOURCE_DEPTH", "2"),
+            ("TMUX_PANE", "%4"),
+        ]),
+        pane
+    );
+    assert_eq!(
+        context(&[
+            ("RMUX", ""),
+            ("TMUX", "/tmp/other.sock,9,2"),
+            ("TMUX_PANE", "%4"),
+        ]),
+        none
+    );
     assert_eq!(
         context(&[("TMUX_PANE", "%4"), ("RMUX_SOURCE_DEPTH", "2")]),
         pane
@@ -106,7 +124,7 @@ fn requester_context_reads_tmux_pane_without_rmux_unless_tmux_names_another_serv
         context(&[("TMUX", "/tmp/tmux-1000/default,9,2"), ("TMUX_PANE", "%4")]),
         none
     );
-    // RMUX still decides when present; RMUX_PANE stays bound to it.
+    // Nonempty RMUX decides which server owns the pane.
     assert_eq!(
         context(&[("RMUX", "/tmp/other.sock,9,2"), ("TMUX_PANE", "%4")]),
         none

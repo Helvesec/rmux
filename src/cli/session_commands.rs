@@ -204,15 +204,23 @@ fn current_working_directory_string() -> Option<String> {
 #[cfg(windows)]
 fn invoking_client_environment() -> Option<Vec<String>> {
     let shell = crate::windows_shell::invoking_client_shell().or_else(|| {
-        crate::helper_handoff::launcher_path()?;
-        std::env::var("RMUX_INTERNAL_CLIENT_SHELL")
-            .ok()
-            .filter(|shell| !shell.is_empty())
+        internal_client_shell_handoff(
+            crate::helper_handoff::launcher_path(),
+            std::env::var("RMUX_INTERNAL_CLIENT_SHELL").ok(),
+        )
     });
     Some(crate::windows_shell::invoking_client_environment(
         std::env::vars_os(),
         shell,
     ))
+}
+
+#[cfg(windows)]
+fn internal_client_shell_handoff(
+    launcher: Option<PathBuf>,
+    shell: Option<String>,
+) -> Option<String> {
+    launcher.and(shell).filter(|shell| !shell.is_empty())
 }
 
 #[cfg(not(windows))]

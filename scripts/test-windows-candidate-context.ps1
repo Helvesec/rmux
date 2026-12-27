@@ -1,4 +1,4 @@
-# Run all archive exclusions in one identity context and private Cargo target.
+# Run the identity-dependent archive exclusions in one identity context and private Cargo target.
 # The caller must enter through candidate_identity.py with -- pwsh -File ... .
 $ErrorActionPreference = "Stop"
 if (-not $env:RMUX_IDENTITY_PYTHON -or -not $env:RMUX_IDENTITY_SCRIPT) {

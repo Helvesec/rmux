@@ -58,8 +58,10 @@ mod rollback;
 mod scroll_on_clear;
 mod session_mutation;
 mod sixel;
+#[cfg(feature = "web")]
 mod web_render;
 pub(crate) use session_mutation::SessionTransferSnapshot;
+#[cfg(feature = "web")]
 pub(crate) use web_render::WebRenderState;
 mod session_runtime;
 mod terminal_shutdown;

@@ -6,8 +6,7 @@ use std::time::Duration;
 use rmux_ipc::{wait_for_peer_close, LocalListener, LocalStream, PeerIdentity};
 use rmux_proto::{
     encode_frame, ErrorResponse, FrameDecoder, Request, Response, WaitForMode,
-    CAPABILITY_SDK_PANE_STATE_EXIT_EVENTS, CAPABILITY_SDK_SESSION_LEASE_BY_ID_V2,
-    CAPABILITY_SDK_WAITS_ARMED,
+    CAPABILITY_SDK_SESSION_LEASE_BY_ID_V2, CAPABILITY_SDK_WAITS_ARMED,
 };
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::sync::{oneshot, watch};

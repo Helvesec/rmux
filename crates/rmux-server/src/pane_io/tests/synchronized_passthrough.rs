@@ -6,6 +6,8 @@ use super::*;
 mod graphics_effects;
 #[path = "graphics_restore.rs"]
 mod graphics_restore;
+#[path = "stalled_terminal.rs"]
+mod stalled_terminal;
 use crate::pane_io::live_render::LivePaneRender;
 use crate::pane_io::reader::{publish_pane_bytes_for_test, publish_pane_eof_for_test};
 use crate::pane_io::take_passthrough_frame_for_client;

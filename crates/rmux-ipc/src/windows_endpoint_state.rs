@@ -32,16 +32,23 @@ use crate::windows_endpoint_record::{
     ProcessStamp,
 };
 use crate::windows_endpoint_reservation::{
-    decide as decide_reservation, ManagedEndpointStartReservation, ManagedStartClaim,
-    ReservationDecision,
+    ManagedEndpointStartReservation, ManagedStartClaim, ReservationDecision, ReservationIntent,
 };
 use crate::windows_endpoint_security::{
     ensure_private_directory, validate_private_handle, wide_path, SameUserSecurityAttributes,
 };
 use crate::windows_process_stamp::{current as current_process_stamp, is_live as process_is_live};
 
+mod discovery;
+use discovery::default_legacy_component;
+pub(crate) use discovery::discover_default_endpoint;
+
 const MANAGED_PIPE_MARKER: &str = "-g-";
 const MAX_STATE_BYTES: u64 = 512;
+
+mod diagnostics;
+pub(crate) use diagnostics::is_endpoint_for_label;
+
 /// Registration held by a managed listener for its lifetime.
 pub(crate) struct ManagedEndpointRegistration {
     key: String,
@@ -161,11 +168,17 @@ pub fn legacy_shutdown_endpoint(pipe_name: &Path) -> io::Result<Option<LocalEndp
 
 /// Atomically reserves a private Windows label endpoint for daemon startup.
 ///
-/// Explicit `-S`, `RMUX`, and `TMUX` pipe paths are unchanged: paths without
-/// the managed private shape remain caller-owned. A dead or stopped managed
-/// generation is always rotated before it can be launched again.
+/// Launchers rotate dead or stopped generations. Explicit `-S`, `RMUX` and
+/// `TMUX` pipes outside the managed namespace remain caller-owned.
 pub fn reserve_managed_endpoint_start(
     pipe_name: &Path,
+) -> io::Result<ManagedEndpointStartReservation> {
+    reserve_endpoint(pipe_name, ReservationIntent::Launch)
+}
+
+pub(crate) fn reserve_endpoint(
+    pipe_name: &Path,
+    intent: ReservationIntent,
 ) -> io::Result<ManagedEndpointStartReservation> {
     let Some(components) = managed_components(pipe_name.as_os_str())? else {
         return Ok(ManagedEndpointStartReservation::explicit(
@@ -180,7 +193,7 @@ pub fn reserve_managed_endpoint_start(
             phase: EndpointPhase::Starting,
             key: components.key.clone(),
             nonce: components.nonce.clone(),
-            legacy_component: None,
+            legacy_component: default_legacy_component(&components),
             process: requester,
         };
         ensure_legacy_namespace_available(&components, &record)?;
@@ -195,14 +208,12 @@ pub fn reserve_managed_endpoint_start(
             legacy_endpoint,
         ));
     };
-    let decision = decide_reservation(&record, &components.nonce, process_is_live(record.process));
+    let decision = intent.decide(&record, &components.nonce, process_is_live(record.process))?;
 
     if decision == ReservationDecision::JoinCurrent {
-        let endpoint = managed_endpoint(&components, &record.nonce);
-        let legacy_endpoint = legacy_endpoint(&components, record.legacy_component.as_deref());
         return Ok(ManagedEndpointStartReservation::join(
-            endpoint,
-            legacy_endpoint,
+            managed_endpoint(&components, &record.nonce),
+            legacy_endpoint(&components, record.legacy_component.as_deref()),
         ));
     }
 
@@ -211,6 +222,9 @@ pub fn reserve_managed_endpoint_start(
     }
     record.phase = EndpointPhase::Starting;
     record.process = requester;
+    if let Some(component) = default_legacy_component(&components) {
+        record.legacy_component = Some(component);
+    }
     ensure_legacy_namespace_available(&components, &record)?;
     state.write_record(&record)?;
     let legacy_endpoint = legacy_endpoint(&components, record.legacy_component.as_deref());
@@ -530,7 +544,10 @@ fn open_private_file(
         // SAFETY: path and security attributes remain live for the call.
         CreateFileW(
             wide.as_ptr(),
-            GENERIC_READ | GENERIC_WRITE | READ_CONTROL,
+            match disposition {
+                FileDisposition::Existing => GENERIC_READ | READ_CONTROL,
+                _ => GENERIC_READ | GENERIC_WRITE | READ_CONTROL,
+            },
             FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
             security.as_ptr(),
             match disposition {

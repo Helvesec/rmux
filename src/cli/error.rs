@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use rmux_client::{default_socket_path, AutoStartError, ClientError, NestedContextError};
+use rmux_client::{is_default_socket_path, AutoStartError, ClientError, NestedContextError};
 use rmux_proto::{DisplayMessageDurationParseError, RmuxError};
 
 use crate::tmux_error_surface::tmux_client_connect_error_message;
@@ -176,11 +176,7 @@ impl ExitFailure {
 }
 
 fn incompatible_daemon_kill_server_command(socket_path: &Path) -> String {
-    if default_socket_path()
-        .ok()
-        .as_deref()
-        .is_some_and(|default_path| default_path == socket_path)
-    {
+    if is_default_socket_path(socket_path).unwrap_or(false) {
         return "rmux kill-server".to_owned();
     }
 

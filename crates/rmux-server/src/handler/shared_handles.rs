@@ -33,6 +33,7 @@ impl Clone for RequestHandler {
         Self {
             state: self.state.clone(),
             active_attach: self.active_attach.clone(),
+            application_clipboard: self.application_clipboard.clone(),
             clipboard_queries: self.clipboard_queries.clone(),
             active_attach_epoch: self.active_attach_epoch.clone(),
             active_attach_forwarders: self.active_attach_forwarders.clone(),
@@ -137,6 +138,7 @@ pub(crate) struct WeakRequestHandler {
     state: Weak<Mutex<HandlerState>>,
     active_attach: Weak<Mutex<ActiveAttachState>>,
     clipboard_queries: Weak<StdMutex<ClipboardQueryState>>,
+    application_clipboard: Weak<super::application_clipboard::ApplicationClipboard>,
     active_attach_epoch: Weak<AtomicU64>,
     active_attach_forwarders: Weak<AtomicUsize>,
     client_creation_sequence: Weak<AtomicU64>,
@@ -207,6 +209,7 @@ impl WeakRequestHandler {
         Some(RequestHandler {
             state: self.state.upgrade()?,
             active_attach: self.active_attach.upgrade()?,
+            application_clipboard: self.application_clipboard.upgrade()?,
             clipboard_queries: self.clipboard_queries.upgrade()?,
             active_attach_epoch: self.active_attach_epoch.upgrade()?,
             active_attach_forwarders: self.active_attach_forwarders.upgrade()?,
@@ -311,6 +314,7 @@ impl RequestHandler {
         WeakRequestHandler {
             state: Arc::downgrade(&self.state),
             active_attach: Arc::downgrade(&self.active_attach),
+            application_clipboard: Arc::downgrade(&self.application_clipboard),
             clipboard_queries: Arc::downgrade(&self.clipboard_queries),
             active_attach_epoch: Arc::downgrade(&self.active_attach_epoch),
             active_attach_forwarders: Arc::downgrade(&self.active_attach_forwarders),

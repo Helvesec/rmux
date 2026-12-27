@@ -71,7 +71,7 @@ fn custom_socket_parent_0775_is_tmux_compatible_but_socket_stays_private(
 #[test]
 fn socket_label_under_group_writable_tmpdir_still_uses_managed_private_dir(
 ) -> Result<(), Box<dyn Error>> {
-    let harness = CliHarness::new("socket-label-0775")?;
+    let harness = CliHarness::for_socket_resolution("socket-label-0775")?;
     let root = harness.tmpdir().join("labels");
     fs::create_dir_all(&root)?;
     fs::set_permissions(&root, fs::Permissions::from_mode(0o775))?;
@@ -294,7 +294,11 @@ fn setup_tmux_shim_creates_local_bin_symlink() -> Result<(), Box<dyn Error>> {
     let shim = home.join(".local").join("bin").join("tmux");
     assert_shim_reaches_executed_rmux(&fs::read_link(&shim)?)?;
 
-    let tmux = Command::new(&shim).arg("-V").output()?;
+    let tmux = Command::new(&shim)
+        .arg("-S")
+        .arg(harness.socket_path())
+        .arg("-V")
+        .output()?;
     assert_status_success(&tmux);
     assert_eq!(stdout(&tmux), "tmux 3.4\n");
     Ok(())
@@ -324,6 +328,8 @@ fn setup_tmux_shim_targets_stable_rmux_invocation_path() -> Result<(), Box<dyn E
     let stale_launcher = harness.tmpdir().join("old-launcher");
     fs::write(&stale_launcher, b"another installation")?;
     let output = Command::new("rmux")
+        .arg("-S")
+        .arg(harness.socket_path())
         .args(["setup", "tmux-shim"])
         .env("HOME", &home)
         .env("PATH", &profile_bin)
@@ -337,6 +343,33 @@ fn setup_tmux_shim_targets_stable_rmux_invocation_path() -> Result<(), Box<dyn E
         profile_rmux,
         "the shim should follow a stable package/profile entrypoint across upgrades"
     );
+    Ok(())
+}
+
+#[test]
+fn setup_tmux_shim_uses_the_launcher_and_original_argv() -> Result<(), Box<dyn Error>> {
+    use std::os::unix::process::CommandExt;
+
+    let harness = CliHarness::new("setup-tmux-shim-handoff")?;
+    let helper = package_fixture_executable(&harness)?;
+    let launcher = harness.tmpdir().join("launcher");
+    fs::copy(&helper, &launcher)?;
+    let alias = harness.tmpdir().join("rmux");
+    symlink(&launcher, &alias)?;
+    let home = harness.tmpdir().join("home");
+    let output = Command::new(&helper)
+        .arg0(&launcher)
+        .arg("__rmux-internal-full-helper")
+        .arg(&alias)
+        .arg("-S")
+        .arg(harness.socket_path())
+        .args(["setup", "tmux-shim"])
+        .env("HOME", &home)
+        .env("RMUX_TMPDIR", harness.tmpdir())
+        .env("RMUX_INTERNAL_PUBLIC_BINARY_PATH", &helper)
+        .output()?;
+    assert_status_success(&output);
+    assert_eq!(fs::read_link(home.join(".local/bin/tmux"))?, alias);
     Ok(())
 }
 
@@ -364,6 +397,8 @@ fn setup_tmux_shim_refreshes_previous_homebrew_binary() -> Result<(), Box<dyn Er
     symlink(&old_rmux, &shim)?;
 
     let output = Command::new(&current_rmux)
+        .arg("-S")
+        .arg(harness.socket_path())
         .args(["setup", "tmux-shim"])
         .env("HOME", &home)
         .output()?;
@@ -377,6 +412,8 @@ fn setup_tmux_shim_refreshes_previous_homebrew_binary() -> Result<(), Box<dyn Er
     symlink(&old_rmux, &shim)?;
     fs::remove_file(&old_rmux)?;
     let dangling_output = Command::new(&current_rmux)
+        .arg("-S")
+        .arg(harness.socket_path())
         .args(["setup", "tmux-shim"])
         .env("HOME", &home)
         .output()?;
@@ -411,6 +448,8 @@ fn setup_tmux_shim_refreshes_previous_nix_store_binary() -> Result<(), Box<dyn E
     symlink(&old_rmux, &shim)?;
 
     let output = Command::new(&current_rmux)
+        .arg("-S")
+        .arg(harness.socket_path())
         .args(["setup", "tmux-shim"])
         .env("HOME", &home)
         .output()?;

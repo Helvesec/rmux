@@ -104,7 +104,7 @@ async fn program_status_read_attribution_preserves_old_batch_and_fragment_contro
         context,
         PaneReadBatch {
             bytes: b"\x1b]7501;state=working:app=stale\x07".to_vec(),
-            foreground_group: Some(old_group),
+            foreground: ForegroundReads::first(Some(old_group)),
         },
         true,
     )
@@ -122,12 +122,69 @@ async fn program_status_read_attribution_preserves_old_batch_and_fragment_contro
         context,
         PaneReadBatch {
             bytes: b"\\".to_vec(),
-            foreground_group: Some(group),
+            foreground: ForegroundReads::first(Some(group)),
         },
         true,
     )
     .unwrap();
     assert!(transcript.lock().program_status().records().is_empty());
+
+    // The old clear stays filtered across a split terminator. A standalone
+    // request is visible even with a missing or conflicting last sample.
+    for worker in [false, true] {
+        for (old, new, sample) in [
+            ("\x1b]7501;state=clear\x07", "", Some(group)),
+            ("\x1b]7501;state=clear\x1b", "\\", Some(group)),
+            ("\x1b]7501;state=clear", "\x07", Some(group)),
+            ("\x1b]7501;state=clear\x1b", "\\", None),
+            ("\x1b]7501;state=clear\x1b", "\\", Some(old_group)),
+            ("\x1b]7501;state=clear\x07", "", None),
+            ("\x1b]7501;state=clear\x07", "", Some(old_group)),
+        ] {
+            let transcript = PaneTranscript::shared(10, TerminalSize { cols: 80, rows: 24 });
+            {
+                let mut t = transcript.lock();
+                t.observe_foreground_group(Some(old_group));
+                t.append_bytes(b"\x1b]7501;state=done:id=saved\x07");
+            }
+            let mut foreground = ForegroundReads::first(Some(old_group));
+            foreground.record(old.len(), sample);
+            let work = "\x1b]7501;state=working:id=work\x07";
+            let bytes =
+                format!("{old}{new}{work}\x1b]7501;state=blocked:app=first\x07").into_bytes();
+            // Force a pre-effect refusal and retry with the same samples.
+            transcript
+                .lock()
+                .set_rename_policy(true, Some(rmux_core::WindowId::new(1)));
+            let effects = Arc::new(crate::pane_io::PaneEffectSink::new(
+                |_| {},
+                Arc::new(crate::pane_rename_queue::PaneRenameQueue::new()),
+            ));
+            let (replies, permit) = publish_pane_bytes_admitted(
+                PanePublishContext {
+                    transcript: &transcript,
+                    pane_alert_callback: Some(&effects),
+                    ..context
+                },
+                PaneReadBatch { bytes, foreground },
+                worker,
+            )
+            .await
+            .unwrap();
+            assert!(permit.is_some());
+            assert!(replies.is_empty());
+            let t = transcript.lock();
+            let records = t.program_status().records();
+            assert_eq!(records.len(), 2 + usize::from(sample == Some(group)));
+            assert_eq!(records[0].id, "saved");
+            if sample == Some(group) {
+                assert_eq!(records[1].id, "work");
+            }
+            let summary = t.program_status().summary().unwrap();
+            assert_eq!(summary.app.as_deref(), Some("first"));
+            assert_eq!(summary.state.as_str(), "blocked");
+        }
+    }
 
     // A format observation can arm the handoff before fresh output arrives.
     {
@@ -140,7 +197,7 @@ async fn program_status_read_attribution_preserves_old_batch_and_fragment_contro
         context,
         PaneReadBatch {
             bytes: b"\x1b]7501;state=idle:app=fresh\x07".to_vec(),
-            foreground_group: Some(group),
+            foreground: ForegroundReads::first(Some(group)),
         },
         true,
     )
@@ -165,4 +222,87 @@ async fn program_status_read_attribution_preserves_old_batch_and_fragment_contro
         .unwrap()
         .unwrap();
     assert_eq!(fresh.unwrap().app.as_deref(), Some("fresh"));
+}
+
+tokio::task_local! {
+    static SHELL_GROUP: u32;
+}
+
+// Only this reader task pauses between the first sample and the immediate
+// read. Let the shell start its job, then wait for actual PTY readability.
+pub(super) fn handoff_after_read(terminal: &PtyIo, group: Option<u32>) {
+    let _ = SHELL_GROUP.try_with(|&shell| {
+        assert_eq!(group, Some(shell));
+        terminal.write_all(b"go\n").unwrap();
+        let mut fds = [rustix::event::PollFd::new(
+            terminal,
+            rustix::event::PollFlags::IN,
+        )];
+        let timeout = rustix::event::Timespec {
+            tv_sec: 5,
+            tv_nsec: 0,
+        };
+        assert_eq!(rustix::event::poll(&mut fds, Some(&timeout)).unwrap(), 1);
+        let job = rmux_os::process::unix::foreground_pid(terminal.as_fd()).unwrap();
+        assert_ne!(job, shell);
+        eprintln!("first read group {shell}, second read ready under group {job}");
+    });
+}
+
+#[tokio::test]
+async fn program_status_two_reads_keep_first_job_report() {
+    let script = r#"
+        stty -echo || exit 1
+        set -m
+        printf x
+        read -t 10 start || exit 1
+        /bin/bash -c 'printf "\033]7501;state=blocked:app=first\007"; read -t 10 finish'
+        :
+    "#;
+    // Disable echo before enabling job control, so stty never owns
+    // the foreground and only the reporting job can take it from bash.
+    let child = ChildCommand::new("/bin/bash")
+        .args(["--noprofile", "--norc", "-c", script])
+        .spawn()
+        .unwrap();
+    let shell = child.child().pid().as_u32();
+    let transcript = PaneTranscript::shared(10, TerminalSize { cols: 80, rows: 24 });
+    transcript.lock().observe_foreground_group(Some(shell));
+    let output = pane_output_channel();
+    let mut events = output.subscribe();
+    let reader = read_pane_output(
+        child.master().try_clone().unwrap(),
+        SessionName::new("two-reads").unwrap(),
+        PaneId::new(1),
+        transcript.clone(),
+        output,
+        None,
+        None,
+        None,
+    );
+    let task = tokio::spawn(SHELL_GROUP.scope(shell, reader));
+    let publication = tokio::time::timeout(Duration::from_secs(8), events.recv()).await;
+    let status = transcript.lock().program_status().clone();
+    let (master, mut child) = child.into_parts();
+    if publication.is_ok() {
+        master.write_all(b"done\n").unwrap();
+    } else {
+        task.abort();
+    }
+    // If the reader failed, Darwin needs the last master closed to
+    // release any unread output before the child can be reaped.
+    drop(master);
+    tokio::task::spawn_blocking(move || child.wait())
+        .await
+        .unwrap()
+        .unwrap();
+    task.await.unwrap().unwrap();
+    let rmux_core::events::OutputCursorItem::Event(event) = publication.unwrap() else {
+        panic!("missing coalesced publication");
+    };
+    assert_eq!(event.bytes(), b"x\x1b]7501;state=blocked:app=first\x07");
+    assert_eq!(status.records().len(), 1, "first job report lost");
+    let report = status.summary().unwrap();
+    assert_eq!(report.app.as_deref(), Some("first"));
+    assert_eq!(report.state.as_str(), "blocked");
 }

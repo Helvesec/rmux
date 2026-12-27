@@ -155,6 +155,8 @@ pub(crate) struct ControlClientFlags {
     /// or `-f read-only`, toggled by `switch-client -r`. It refuses this
     /// client's `send-keys` (other than `-X`); its other commands still run.
     pub(crate) read_only: bool,
+    /// Explicit subscription to the global RMUX pane exit extension.
+    pub(crate) pane_exited: bool,
 }
 
 impl ControlClientFlags {
@@ -170,6 +172,7 @@ impl ControlClientFlags {
                 .map_or((false, token), |token| (true, token));
             match token {
                 "ignore-size" | "ignoresize" => self.ignore_size = !remove,
+                "pane-exited" => self.pane_exited = !remove,
                 "no-output" => self.no_output = !remove,
                 "wait-exit" => self.wait_exit = !remove,
                 // tmux 3.7b `server_client_set_flags()` masks `!read-only` off a

@@ -23,6 +23,7 @@ mod client_environment_support;
 mod client_runtime_support;
 mod client_support;
 pub(crate) use client_support::attach_resize_publication::AttachResizePublication;
+mod application_clipboard;
 mod clipboard_query_support;
 #[cfg(test)]
 #[path = "handler_clipboard_query_test_pause.rs"]
@@ -211,6 +212,7 @@ pub(crate) struct RequestHandler {
     state: Arc<Mutex<HandlerState>>,
     active_attach: Arc<Mutex<ActiveAttachState>>,
     clipboard_queries: Arc<StdMutex<ClipboardQueryState>>,
+    application_clipboard: Arc<application_clipboard::ApplicationClipboard>,
     active_attach_epoch: Arc<AtomicU64>,
     active_attach_forwarders: Arc<AtomicUsize>,
     client_creation_sequence: Arc<AtomicU64>,

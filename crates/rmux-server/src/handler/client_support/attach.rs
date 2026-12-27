@@ -386,13 +386,16 @@ impl RequestHandler {
 
 /// tmux 3.7b `server_client_control_flags()`: a control client also takes
 /// `no-output`, `wait-exit`, `pause-after` and `pause-after=N` (each also as
-/// `!flag`). Its session commit applies them to [`crate::control::ControlClientFlags`].
+/// `!flag`). RMUX additionally accepts the opt-in `pane-exited` extension.
+/// Its session commit applies them to [`crate::control::ControlClientFlags`].
 fn is_control_only_attach_flag(token: &str) -> bool {
     let token = token.strip_prefix('!').unwrap_or(token);
-    matches!(token, "no-output" | "wait-exit" | "pause-after")
-        || token
-            .strip_prefix("pause-after=")
-            .is_some_and(|seconds| seconds.parse::<u32>().is_ok())
+    matches!(
+        token,
+        "no-output" | "wait-exit" | "pause-after" | "pane-exited"
+    ) || token
+        .strip_prefix("pause-after=")
+        .is_some_and(|seconds| seconds.parse::<u32>().is_ok())
 }
 
 /// The shared client flags of an `attach-session -f` list; a control client's

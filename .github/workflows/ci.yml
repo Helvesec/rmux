@@ -4,7 +4,7 @@ on:
   push:
     branches:
       - main
-      - release/0.11.0
+      - release/0.11.1
   pull_request:
     branches:
       - main
@@ -108,7 +108,7 @@ jobs:
           [[ "$CANDIDATE_RELEASE_KIND" =~ ^(shadow|rc|stable)$ ]]
           case "$RMUX_CANDIDATE_PROFILE" in
             canonical) test "$GITHUB_REF" = refs/heads/main ;;
-            premerge-rehearsal-v1) test "$GITHUB_REF" = refs/heads/release/0.11.0 ;;
+            premerge-rehearsal-v1) test "$GITHUB_REF" = refs/heads/release/0.11.1 ;;
             *) exit 1 ;;
           esac
           test "$GITHUB_RUN_ATTEMPT" = 1
@@ -1225,6 +1225,11 @@ jobs:
         with:
           python-version: "3.13"
 
+      # The final-sink child needs RMUX_IDENTITY_PYTHON, RMUX_IDENTITY_SCRIPT
+      # and a parent test binary built in the same private target.
+      - name: Test Windows control-mode hex delivery under candidate identity
+        run: python scripts/candidate_identity.py with -- cargo test --locked -p rmux-server --lib control::command_validation::tests::control_hex_delivers_ -- --test-threads=1
+
       - name: Candidate identity regression
         run: python -m unittest discover -s scripts -p 'test_candidate*.py'
 
@@ -1323,8 +1328,8 @@ jobs:
             }
           }
 
-      # The build job runs these exclusions from source: public API consumers
-      # with Cargo, and child/final-sink tests under candidate identity.
+      # windows-test-build runs the public API consumers with Cargo.
+      # windows-candidate-source runs child and final-sink tests under candidate identity.
       - name: Run Windows test shard
         shell: pwsh
         env:
@@ -1333,6 +1338,7 @@ jobs:
             and not binary(candidate_identity_children)
             and not (package(rmux-server) and kind(lib) and (
             test(/::bracketed_paste_final_sink(_tests)?::/)
+            or test(/^control::command_validation::tests::control_hex_delivers_/)
             or test(=handler::pane_command_tests::respawn_pane_rejects_an_interior_nul_and_the_same_child_keeps_reading)
             or test(/^test_shell::final_sink::windows_byte_child::tests::(the_generated_final_sink_child_has_candidate_identity_before_use|a_fresh_private_build_retains_the_sources_compiler_and_executable_it_used|a_pre_populated_build_target_is_never_selected_as_the_child|a_real_absolute_rustc_override_builds_the_child_with_that_exact_compiler|the_child_reports_a_setup_failure_and_still_acknowledges_teardown)$/)))
         run: |

@@ -9,7 +9,7 @@ use rmux_proto::{
 use crate::pane_terminals::session_not_found;
 
 use super::tokens::{parse_compact_flag_cluster, CommandTokens, CompactFlag};
-use super::values::{missing_argument, unsupported_flag};
+use super::values::unsupported_flag;
 use super::{implicit_session_name, parse_session_target};
 
 pub(super) fn parse_list_sessions(mut args: CommandTokens) -> Result<Request, RmuxError> {
@@ -360,7 +360,7 @@ fn implicit_list_panes_target(
         Some(Target::Pane(target)) => {
             Ok((target.session_name().clone(), Some(target.window_index())))
         }
-        None => Err(missing_argument("list-panes", "-t target")),
+        None => Err(RmuxError::Server("no current target".to_owned())),
     }
 }
 

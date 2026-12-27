@@ -327,6 +327,50 @@ async fn buffer_mode_answers_detached_and_preserves_selector_and_terminator() {
 }
 
 #[tokio::test]
+async fn osc52_reads_are_silent_by_default_with_a_buffer_and_client() {
+    let fixture = create_fixture("clipboard-default-read").await;
+    let (_, mut control) = register_attach(
+        &fixture.handler,
+        1388,
+        &fixture.session,
+        AttachSettings::default(),
+    )
+    .await;
+    fixture
+        .handler
+        .store_buffer(None, b"controlled-buffer".to_vec())
+        .await
+        .unwrap();
+    for terminator in [InputEndType::Bel, InputEndType::St] {
+        request_query(&fixture, TerminalClipboardQuery::new("c", terminator)).await;
+        assert!(
+            captured_input(&fixture).await.is_empty(),
+            "default must not expose a paste buffer"
+        );
+    }
+    assert_eq!(fixture.handler.pending_clipboard_query_count_for_test(), 0);
+    while let Ok(message) = control.try_recv() {
+        if let AttachControl::Write(bytes) = message {
+            assert_ne!(
+                bytes, CLIPBOARD_QUERY_SEQUENCE,
+                "default must not query the outer terminal"
+            );
+        }
+    }
+    // Explicit opt-in still exposes the controlled buffer.
+    set_global_option(&fixture.handler, OptionName::GetClipboard, "buffer").await;
+    request_query(
+        &fixture,
+        TerminalClipboardQuery::new("c", InputEndType::Bel),
+    )
+    .await;
+    assert_eq!(
+        captured_input(&fixture).await,
+        b"\x1b]52;c;Y29udHJvbGxlZC1idWZmZXI=\x07"
+    );
+}
+
+#[tokio::test]
 async fn set_clipboard_external_and_get_clipboard_off_are_silent() {
     let fixture = create_fixture("clipboard-disabled").await;
     fixture
@@ -335,6 +379,8 @@ async fn set_clipboard_external_and_get_clipboard_off_are_silent() {
         .await
         .expect("buffer stores");
 
+    set_global_option(&fixture.handler, OptionName::SetClipboard, "external").await;
+    set_global_option(&fixture.handler, OptionName::GetClipboard, "buffer").await;
     request_query(
         &fixture,
         TerminalClipboardQuery::new("c", InputEndType::Bel),
@@ -1327,4 +1373,46 @@ async fn unsolicited_clipboard_response_is_consumed_without_reaching_the_pane() 
         .expect("unsolicited response is rejected"));
     feed_clipboard_response(&fixture.handler, 501, b"\x1b]52;c;dW5zb2xpY2l0ZWQ=\x07").await;
     assert!(captured_input(&fixture).await.is_empty());
+}
+
+#[tokio::test]
+async fn render_client_request_and_both_route_fragmented_replies() {
+    for mode in ["request", "both"] {
+        for end in [InputEndType::Bel, InputEndType::St] {
+            let fixture = create_fixture(&format!("clipboard-render-{mode}-{end:?}")).await;
+            enable_get_clipboard(&fixture.handler, mode).await;
+            let (_, mut rx) = register_attach(
+                &fixture.handler,
+                1399,
+                &fixture.session,
+                AttachSettings {
+                    render_stream: true,
+                    ..AttachSettings::default()
+                },
+            )
+            .await;
+            request_query(&fixture, TerminalClipboardQuery::new("c", end)).await;
+            recv_clipboard_query(&fixture.handler, 1399, &mut rx).await;
+            let mut pending = Vec::new();
+            for fragment in [b"\x1b]52;c;".as_slice(), b"bmV3LWRhdGE=\x07".as_slice()] {
+                fixture
+                    .handler
+                    .handle_attached_live_input(1399, &mut pending, fragment)
+                    .await
+                    .unwrap();
+            }
+            assert!(pending.is_empty());
+            let suffix = if end == InputEndType::Bel {
+                b"\x07".as_slice()
+            } else {
+                b"\x1b\\".as_slice()
+            };
+            assert_eq!(
+                captured_input(&fixture).await,
+                [b"\x1b]52;c;bmV3LWRhdGE=".as_slice(), suffix].concat()
+            );
+            let state = fixture.handler.state.lock().await;
+            assert_eq!(state.buffers.stack_head().is_some(), mode == "both");
+        }
+    }
 }

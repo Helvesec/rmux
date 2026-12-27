@@ -196,6 +196,8 @@ pub(super) fn active_session_target(
     )))
 }
 
+// Preserve "no current target" from the resolver. An absent implicit target
+// is an execution failure, not a missing option operand during source validation.
 fn implicit_target_for_type(
     sessions: &ManagedSessionStore,
     find_context: &TargetFindContext,
@@ -209,7 +211,10 @@ fn implicit_target_for_type(
             TargetFindFlags::NONE,
             find_context,
         )
-        .map_err(|_| missing_argument(command_name, "-t target"))
+        .map_err(|error| match error {
+            RmuxError::InvalidTarget { .. } => missing_argument(command_name, "-t target"),
+            error => error,
+        })
 }
 
 pub(super) fn implicit_session_name(
@@ -287,7 +292,10 @@ pub(super) fn marked_pane_target_or_current(
             Target::Pane(target) => target,
             _ => unreachable!("default marked pane lookup must return a pane"),
         })
-        .map_err(|_| missing_argument(command_name, "-s target"))
+        .map_err(|error| match error {
+            RmuxError::InvalidTarget { .. } => missing_argument(command_name, "-s target"),
+            error => error,
+        })
 }
 
 pub(super) fn implicit_split_target(

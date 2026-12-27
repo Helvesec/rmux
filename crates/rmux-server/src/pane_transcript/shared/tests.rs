@@ -110,3 +110,42 @@ fn preview_reads_frozen_presentation_and_discards_poison() {
     assert!(transcript.preview_screen().is_none());
     assert!(std::panic::catch_unwind(|| drop(transcript.lock())).is_err());
 }
+
+#[test]
+fn pane_destruction_waits_for_transcript_and_output_owners() {
+    let transcript = PaneTranscript::shared(100_000, SIZE);
+    transcript.lock().append_bytes(b"retained history\r\n");
+    let reader = transcript.clone();
+    let output = crate::pane_io::pane_output_channel();
+    let subscriber = output.subscribe();
+    transcript.retire_memory(Some(&output));
+    let ticket = Arc::downgrade(transcript.inner.heap_relief.get().unwrap());
+    // Retrying teardown reuses the ticket rather than releasing early.
+    transcript.retire_memory(Some(&output));
+    drop(transcript);
+    assert!(ticket.upgrade().is_some());
+    drop(reader);
+    assert!(ticket.upgrade().is_some());
+    drop(output);
+    assert!(ticket.upgrade().is_some());
+    drop(subscriber);
+    assert!(ticket.upgrade().is_none());
+}
+
+#[test]
+fn live_pane_mutations_do_not_arm_heap_relief() {
+    let transcript = PaneTranscript::shared(64, SIZE);
+    transcript.lock().append_bytes(b"output\r\n\x1bc");
+    transcript.lock().set_limit(0);
+    assert!(transcript.inner.heap_relief.get().is_none());
+}
+
+#[test]
+fn destroyed_poisoned_transcript_still_releases_its_ticket() {
+    let transcript = PaneTranscript::shared(64, SIZE);
+    transcript.poison_for_test();
+    transcript.retire_memory(None);
+    let ticket = Arc::downgrade(transcript.inner.heap_relief.get().unwrap());
+    drop(transcript);
+    assert!(ticket.upgrade().is_none());
+}

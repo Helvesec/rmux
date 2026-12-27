@@ -864,3 +864,28 @@ fn push_captures_fast_epoch_before_releasing_output_state() {
 fn publish_captures_fast_epoch_before_releasing_output_state() {
     assert_clear_invalidates_paused_fast_send(true);
 }
+
+#[test]
+fn one_clipboard_larger_than_retention_budget_reaches_live_receiver() {
+    let sender = pane_output_channel_with_limits(8, 128);
+    let mut receiver = sender.subscribe();
+    let sequence = vec![b'A'; PANE_OUTPUT_PASSTHROUGH_BYTE_CAPACITY + 8];
+    sender.send_for_generation_with_passthroughs(
+        None,
+        b"end".to_vec(),
+        vec![TerminalPassthrough::clipboard(sequence.clone())],
+    );
+    let Some(OutputCursorItem::Event(event)) = receiver.try_recv() else {
+        panic!("live event");
+    };
+    assert_eq!(event.passthroughs().len(), 1);
+    assert_eq!(event.passthroughs()[0].payload(), sequence);
+    // A later event must evict the oversize batch, keeping backlog bounded.
+    sender.send_for_generation_with_passthroughs(
+        None,
+        b"next".to_vec(),
+        vec![TerminalPassthrough::clipboard(b"small".to_vec())],
+    );
+    let state = sender.inner.state.lock().unwrap();
+    assert!(state.retained_passthrough_bytes <= PANE_OUTPUT_PASSTHROUGH_BYTE_CAPACITY);
+}

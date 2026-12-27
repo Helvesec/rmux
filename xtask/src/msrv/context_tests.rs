@@ -127,7 +127,7 @@ impl Fixture {
                 "-c",
                 "user.name=Sidney Sissaoui",
                 "-c",
-                "user.email=shideneyu@gmail.com",
+                "user.email=fixture@example.invalid",
                 "commit",
                 "--no-gpg-sign",
                 "-qm",

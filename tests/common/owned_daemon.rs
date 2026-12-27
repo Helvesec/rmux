@@ -215,7 +215,7 @@ fn peer_pid(stream: &UnixStream) -> io::Result<u32> {
     }
 }
 
-fn process_birth(pid: u32) -> io::Result<Option<String>> {
+pub(super) fn process_birth(pid: u32) -> io::Result<Option<String>> {
     #[cfg(target_os = "linux")]
     {
         let stat = match fs::read_to_string(format!("/proc/{pid}/stat")) {

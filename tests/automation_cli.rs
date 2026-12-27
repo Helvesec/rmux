@@ -1104,6 +1104,7 @@ fn quiet_waits_fail_closed_when_observed_pane_is_killed() -> Result<(), Box<dyn 
             None => std::thread::sleep(Duration::from_millis(300)),
         }
         assert_success(&window.run(&["kill-pane", "-t", &target])?);
+        drop(window);
 
         let output = wait_child_with_timeout(wait_child, Duration::from_secs(2))?;
         assert_eq!(
@@ -1118,7 +1119,7 @@ fn quiet_waits_fail_closed_when_observed_pane_is_killed() -> Result<(), Box<dyn 
             "{arguments:?} reported success for a killed pane: {}",
             stdout(&output)
         );
-        assert_success(&window.run(&["kill-session", "-t", session])?);
+        assert_success(&harness.run(&["kill-session", "-t", session])?);
     }
     assert!(
         daemon.child_mut().try_wait()?.is_none(),
@@ -1658,9 +1659,7 @@ fn assert_stream_lag_seed_after_wait(
         serve().map_err(|error| error.to_string())
     });
     let mut stream = window
-        .base_command()
-        .arg("-S")
-        .arg(&proxy_path)
+        .command_on_socket(&proxy_path)
         .args(["stream-pane", "-t", "alpha:0.0", mode])
         .stdin(Stdio::null())
         .stdout(fs::File::create(&output_path)?)

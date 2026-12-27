@@ -217,6 +217,7 @@ impl HandlerState {
             pipe.stop();
         }
         let mut removed_outputs = self.remove_session_pane_outputs(session_name);
+        removed_outputs.retire_memory();
         removed_outputs.abort_output_readers();
         let _ = self.dead_panes.remove(session_name);
         let _ = self.kept_dead_pane_preparations.remove(session_name);

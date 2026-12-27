@@ -942,6 +942,8 @@ mod lock_identity_regressions;
 
 #[path = "handler_attach_tests/client_security.rs"]
 mod client_security;
+mod exec_order_inventory_tests;
+mod hardened_exec_orders_tests;
 
 #[path = "handler_attach_tests/attached_count_identity.rs"]
 mod attached_count_identity;

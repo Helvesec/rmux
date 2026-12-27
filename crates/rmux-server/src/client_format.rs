@@ -12,7 +12,44 @@ use crate::client_activity::ClientActivityTimestamp;
 use crate::format_runtime::RuntimeFormatContext;
 use rmux_proto::TerminalSize;
 
-/// One attached or control client's `#{client_*}` values, already stringified.
+/// Unix name service lookups can block. Capture the authenticated uid with
+/// the bindings, but resolve it only if a format actually reads client_user.
+/// Clones used by nested expansions share the result for this snapshot.
+#[cfg(unix)]
+#[derive(Debug, Clone, Default, Eq)]
+pub(crate) struct ClientUser {
+    uid: Option<u32>,
+    name: std::sync::Arc<std::sync::OnceLock<String>>,
+}
+
+#[cfg(unix)]
+impl ClientUser {
+    pub(crate) fn from_uid(uid: u32) -> Self {
+        Self {
+            uid: Some(uid),
+            ..Self::default()
+        }
+    }
+
+    pub(crate) fn as_str(&self) -> &str {
+        self.uid.map_or("", |uid| {
+            self.name
+                .get_or_init(|| crate::server_access::user_name_for_uid(uid))
+        })
+    }
+}
+
+#[cfg(unix)]
+impl PartialEq for ClientUser {
+    fn eq(&self, other: &Self) -> bool {
+        self.uid == other.uid
+    }
+}
+
+#[cfg(windows)]
+type ClientUser = String;
+
+/// One attached or control client's `#{client_*}` values.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(crate) struct ClientFormatBindings {
     pub(crate) job_identity: Option<(bool, u64)>,
@@ -31,7 +68,7 @@ pub(crate) struct ClientFormatBindings {
     pub(crate) key_table: String,
     pub(crate) prefix: String,
     pub(crate) uid: String,
-    pub(crate) user: String,
+    pub(crate) user: ClientUser,
     pub(crate) utf8: String,
     pub(crate) control_mode: String,
     pub(crate) readonly: String,
@@ -62,7 +99,6 @@ impl ClientFormatBindings {
             .with_named_value("client_key_table", self.key_table.clone())
             .with_named_value("client_prefix", self.prefix.clone())
             .with_named_value("client_uid", self.uid.clone())
-            .with_named_value("client_user", self.user.clone())
             .with_named_value("client_utf8", self.utf8.clone())
             .with_named_value("client_control_mode", self.control_mode.clone())
             .with_named_value("client_readonly", self.readonly.clone())

@@ -251,11 +251,55 @@ fn modifier_dirname_matches_empty_and_trailing_slash_semantics() {
 // -----------------------------------------------------------------------
 
 #[test]
+fn status_length_prefixed_fields_keep_literal_hashes_and_escape_raw_nuls() {
+    struct StatusValues;
+    impl FormatVariables for StatusValues {
+        fn format_value(&self, _: FormatVariable) -> Option<String> {
+            None
+        }
+
+        fn format_value_by_name(&self, name: &str) -> Option<String> {
+            match name {
+                "pane_program_status_message" => Some("雪#".into()),
+                "pane_title" => Some("a\0b".into()),
+                _ => None,
+            }
+        }
+
+        fn format_status_field(&self, name: &str) -> (String, bool) {
+            (self.format_value_by_name(name).unwrap(), true)
+        }
+    }
+
+    let template = concat!(
+        "#{n:pane_program_status_message}:#{pane_program_status_message}|",
+        "#{n:pane_title}:#{pane_title}|#{pane_program_status_message}"
+    );
+    assert_eq!(render_template(template, &StatusValues), "4:雪#|3:a\0b|雪#");
+    assert_eq!(
+        super::super::render_status_template(template, &StatusValues),
+        "4:雪\0|3:a\x01b|雪\0"
+    );
+}
+
+#[test]
 fn modifier_length() {
     assert_eq!(
         render_template("#{n:session_name}", &StaticWindowValues),
         "5" // "alpha".len() == 5
     );
+    for (format, expected) in [
+        ("#{n:session_name}:#{window_index}", "5:5"),
+        ("#{n:session_name}:#{session_name_extra}", "5:"),
+        ("#{n:session_name}:#{session_name", "5:"),
+        ("#{n:#{session_name}}:#{#{session_name}}", "5:alpha"),
+    ] {
+        assert_eq!(
+            render_template(format, &StaticWindowValues),
+            expected,
+            "{format}"
+        );
+    }
 }
 
 #[test]

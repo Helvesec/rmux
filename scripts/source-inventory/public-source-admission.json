@@ -1,0 +1,1809 @@
+{
+  "schema": "rmux-public-source-admission/3",
+  "source_sha256": "238dd918ca8eb1bcf3aa624a94695c23630907e890dd19cf4274a06ed2a8e451",
+  "changes": [
+    {
+      "path": "Cargo.toml",
+      "before": "100644 blob bedcffb446d576de9242c08699944b450b8a2ed3",
+      "after": "100644 blob 668a83bc9e9253a1b87a7af945de9112d3c81dc3"
+    },
+    {
+      "path": "crates/rmux-client/Cargo.toml",
+      "before": "100644 blob 0bb456e59dabb1f705f24621d0df35169ba6ca7b",
+      "after": "100644 blob 5d25c9ccc8e5dbef1969eab775472286ca35b2e6"
+    },
+    {
+      "path": "crates/rmux-client/src/attach/screen.rs",
+      "before": "100644 blob 9caa24c705b541da278ad8535bd1f344e9268121",
+      "after": "100644 blob 338e7473cda95cdb5852b0b6ec4fb4e08218555a"
+    },
+    {
+      "path": "crates/rmux-client/src/auto_start/error.rs",
+      "before": "100644 blob a7829f5a78ce220d9b19472d59ec86071634eec7",
+      "after": "100644 blob 266d0a88ea91f3593bc936b851f914241bd14014"
+    },
+    {
+      "path": "crates/rmux-client/src/auto_start/tests.rs",
+      "before": "100644 blob a216e761dbe3c40b41f54fcdfcc8ec5b4828591a",
+      "after": "100644 blob bdafc997d27d496e14e3ed2eba13e6ebe69e6c8d"
+    },
+    {
+      "path": "crates/rmux-client/src/connection/tests.rs",
+      "before": "100644 blob 6f9598a5e7688d009d7912043efcb2f37535422f",
+      "after": "100644 blob 13bcfd76fb964511167265d6d334fe4ab52311be"
+    },
+    {
+      "path": "crates/rmux-core/Cargo.toml",
+      "before": "100644 blob 14a748c8eb3b4cafbd3db9cf4a1c9b36ca9540cd",
+      "after": "100644 blob e8a3bf07a7b73ac8887c1ff155eea3f0683aebf3"
+    },
+    {
+      "path": "crates/rmux-core/src/command_inventory/signatures.rs",
+      "before": "100644 blob 9b1f1ce177ede8a0eb1d0c73127a6f3add062b3c",
+      "after": "100644 blob 44a6475874dd21a9d079fece5011c0597b06cb47"
+    },
+    {
+      "path": "crates/rmux-core/src/command_parser.rs",
+      "before": "100644 blob 1add91ded3da564a5ab43b92efb44faaff155d0e",
+      "after": "100644 blob 3e6aac1a92c822cef411b8ba172705a6bf77a850"
+    },
+    {
+      "path": "crates/rmux-core/src/command_parser/argument_check.rs",
+      "before": "100644 blob 1ae3d19488e08f613318f2a14cb855274923c5aa",
+      "after": "100644 blob 350da05a16494f055c4f2bb8f7696425c0019e42"
+    },
+    {
+      "path": "crates/rmux-core/src/command_parser/argument_check/tests.rs",
+      "before": "100644 blob bf95b43d2d81c5264091fd8b55720be5b91a0747",
+      "after": "100644 blob 36c96d4ebdf19c39ab437487ae3e91ad12d2cf5c"
+    },
+    {
+      "path": "crates/rmux-core/src/command_parser/isolated_pane.rs",
+      "before": null,
+      "after": "100644 blob 9be94c9da7350d234e4a09de30f456c842dcb448"
+    },
+    {
+      "path": "crates/rmux-core/src/command_schema.rs",
+      "before": "100644 blob 38223b5cc6274713e4c9f850ed6150c8a9e1fcaf",
+      "after": "100644 blob a23a6b5eae75fbdf9249396882023a5f9cf5c8d9"
+    },
+    {
+      "path": "crates/rmux-core/src/formats.rs",
+      "before": "100644 blob 0b838c4aa698a166be5db3d3a531d9559fc47c1d",
+      "after": "100644 blob b7acf0edf576838ddeeeaba0fe03a737a0c73b1b"
+    },
+    {
+      "path": "crates/rmux-core/src/formats/condition.rs",
+      "before": "100644 blob 15278f8a1b794fbe0945af1d8b7b69eb3d1f0aa3",
+      "after": "100644 blob f5852c9e96a3da6a2684f63b4e0c49fc7fbd3af7"
+    },
+    {
+      "path": "crates/rmux-core/src/formats/context.rs",
+      "before": "100644 blob 71795131662d50887a924197e3a03b29cef3e7a5",
+      "after": "100644 blob bbc0293958278fc1f604b3746f3369731155b92a"
+    },
+    {
+      "path": "crates/rmux-core/src/formats/expand.rs",
+      "before": "100644 blob 824936cf7ed8336f8745ca603e96378401d6c94f",
+      "after": "100644 blob f4c7deac1a7c6afffc29a501b07a23a5452f16ab"
+    },
+    {
+      "path": "crates/rmux-core/src/formats/modifiers.rs",
+      "before": "100644 blob 3407bbbec81073c3b0f9382d20e0b8068452d3bd",
+      "after": "100644 blob d0fd9401477f758fcb5189fba087d65649c7e236"
+    },
+    {
+      "path": "crates/rmux-core/src/formats/registry.rs",
+      "before": "100644 blob 3dce9c654e90eb1d7669e68b1678ffaef472403b",
+      "after": "100644 blob 7003e89755313557527842900dad44728c514656"
+    },
+    {
+      "path": "crates/rmux-core/src/formats/tests/advanced_values.rs",
+      "before": "100644 blob 07091b518a77db5013006e8a6137f1fa02ce895f",
+      "after": "100644 blob 2aa109f31db2e44752bb98d3f4ae36a41566184c"
+    },
+    {
+      "path": "crates/rmux-core/src/formats/tests/expansion_budget.rs",
+      "before": "100644 blob 332d153af73ff19d2bfb537700199869a1b69346",
+      "after": "100644 blob 56d81539bd8ba08c3c9d29a0efa8a60096365449"
+    },
+    {
+      "path": "crates/rmux-core/src/formats/tests/transformations.rs",
+      "before": "100644 blob 12524123d5d482cd27db46d94ab10c7284f9d38b",
+      "after": "100644 blob b45a6439ca733b46f0cfb3aeb823d9b1e0746f52"
+    },
+    {
+      "path": "crates/rmux-core/src/formats/transforms.rs",
+      "before": "100644 blob 4ef10634f048aff05059f9d630999bf50b5e3954",
+      "after": "100644 blob 2c19a724a46a810bacb4fd3dea952a33b4b2baeb"
+    },
+    {
+      "path": "crates/rmux-core/src/grid/cell.rs",
+      "before": "100644 blob 31ce723fa30e014a5678c129da7fc0d03de17b01",
+      "after": "100644 blob 371e399809fff43b016fafcfcf9ddbcdef098345"
+    },
+    {
+      "path": "crates/rmux-core/src/input/csi_helpers.rs",
+      "before": "100644 blob c5e51f11de98c63fef7a4620cfb91af10dd57454",
+      "after": "100644 blob 694a89c94cfb519b6912e98182753ae2579a5533"
+    },
+    {
+      "path": "crates/rmux-core/src/input/graphics_query.rs",
+      "before": "100644 blob ed8f23633c3fb9007a0fe59bc56a885cdd658a3c",
+      "after": "100644 blob 22b4be203c906c3dc7051e457cbcb63cef7f474e"
+    },
+    {
+      "path": "crates/rmux-core/src/input/mod.rs",
+      "before": "100644 blob 1474431c5faee0cc42be6d65a30be77fc29c1e6c",
+      "after": "100644 blob 673c6b864d27b3f0e39a6aed8a72fc7ded1c51df"
+    },
+    {
+      "path": "crates/rmux-core/src/input/program_status_osc.rs",
+      "before": "100644 blob f65d7ef77a83f67a966e89f53547ac8ff1a11c81",
+      "after": "100644 blob 97f9b1b2eda233826c7e448696277dcdff69e4bf"
+    },
+    {
+      "path": "crates/rmux-core/src/input/shell_marks.rs",
+      "before": "100644 blob fa3a7e1e797e518336c836badfb30830a507fefb",
+      "after": "100644 blob 620508a55d6bf501172bd25ba12b915aad0c9345"
+    },
+    {
+      "path": "crates/rmux-core/src/input/state_machine.rs",
+      "before": "100644 blob 74ce4a1ecbe93ade0fdbaffaf3b60609f67cc20b",
+      "after": "100644 blob 6b72232dad21d88e5bde86d7d81be57c7583f55c"
+    },
+    {
+      "path": "crates/rmux-core/src/input/tests.rs",
+      "before": "100644 blob 030fb88cb153ba5cf293446df5c76cb0643c1afb",
+      "after": "100644 blob 4da5a1711f7d970cd79070f336348cbbf8e526f2"
+    },
+    {
+      "path": "crates/rmux-core/src/input/tests/winops_and_resets.rs",
+      "before": "100644 blob 6f0416146420bf52ef9395601584d58f62682f6a",
+      "after": "100644 blob d005b555fb354aea337f7b464e95c8e50fccc3c0"
+    },
+    {
+      "path": "crates/rmux-core/src/input/writer.rs",
+      "before": "100644 blob 269a15eca082025e05a6b495dbe0800597a40e06",
+      "after": "100644 blob e1f9bc5d777300a5348d27af57dc5a329342de19"
+    },
+    {
+      "path": "crates/rmux-core/src/lifecycle.rs",
+      "before": "100644 blob ec9b441090a726b9abc659c5ddf71f75dd78ad78",
+      "after": "100644 blob 551784ddba33a9e79e233c33c6349156f7f298a2"
+    },
+    {
+      "path": "crates/rmux-core/src/options/tests/effects_defaults.rs",
+      "before": "100644 blob a02478c3e9d67c529ab278b86df537d275ce3cd0",
+      "after": "100644 blob 9f3f594a0ec8223bb5e5c827d9ae366c3e6186bc"
+    },
+    {
+      "path": "crates/rmux-core/src/program_status.rs",
+      "before": "100644 blob 8d6fcb920ebbfa8f740eacac9257900754092a6d",
+      "after": "100644 blob 5a7af26ad51962c4a24051ecfcacba699542c35a"
+    },
+    {
+      "path": "crates/rmux-core/src/screen.rs",
+      "before": "100644 blob 7a4455938c072595538fba2c07a03c7a2f4a4cca",
+      "after": "100644 blob fc1a392019c1576b8d4dc2eaba9d89c8903f95a0"
+    },
+    {
+      "path": "crates/rmux-core/src/screen/metadata.rs",
+      "before": "100644 blob ad782e208a4074f8f32ef402f4bb48ef504ef925",
+      "after": "100644 blob c3d18fe8983a54e72feef169dc243ec350dcd15b"
+    },
+    {
+      "path": "crates/rmux-core/src/screen/tests.rs",
+      "before": "100644 blob b2e03f977bc91fd2bea8eccf898ce1eb17fb0714",
+      "after": "100644 blob bdd976988bdbe9b5a5cf14392b240c8eca9a9a33"
+    },
+    {
+      "path": "crates/rmux-core/src/screen/writer.rs",
+      "before": "100644 blob 39a6cccc2692589a57cfba81182c820a72138147",
+      "after": "100644 blob 8ceff702dbd145462190799c646f7aabd26c387a"
+    },
+    {
+      "path": "crates/rmux-core/src/screen/writer/reset.rs",
+      "before": "100644 blob 5608d473a878216790905f33adde49cab6178cd5",
+      "after": "100644 blob fc8f7973d40ea352573e022908c7e4c8085e89be"
+    },
+    {
+      "path": "crates/rmux-core/src/session/recency.rs",
+      "before": "100644 blob 4eae37b2db933835268ec02d8af8927b0a85a8fd",
+      "after": "100644 blob ef90768b6a1e48f10c1ca71025aed46d112a07e6"
+    },
+    {
+      "path": "crates/rmux-core/src/terminal/mod.rs",
+      "before": "100644 blob 0ca550d69ea8ad64cee0d49c4e422f75b3a9484d",
+      "after": "100644 blob 6275ac31373f58a27c57df5350025e43f9ed15c6"
+    },
+    {
+      "path": "crates/rmux-core/src/terminal_screen.rs",
+      "before": "100644 blob f53cc19453aa1ee82bcd8154bbb823a56531037a",
+      "after": "100644 blob 30ea9b4b7650b0716c1a7d448cb7fc774beb25a8"
+    },
+    {
+      "path": "crates/rmux-core/src/terminal_screen/tests.rs",
+      "before": "100644 blob d31d972736544d46f31c491ad6e62bf7fb0874ec",
+      "after": "100644 blob 40da80cc2fa59078331c67da304a5fb45b457adc"
+    },
+    {
+      "path": "crates/rmux-core/src/utf8.rs",
+      "before": "100644 blob 1797f026fd67efc6ba2794783814a6b948f5e681",
+      "after": "100644 blob e815cae3725fc9e50bcabe4bb6a13300a95f7b08"
+    },
+    {
+      "path": "crates/rmux-core/src/utf8/tests.rs",
+      "before": "100644 blob 06b790fe1e844e7052c18dddd058bbb26b456a82",
+      "after": "100644 blob 269b26878bfbd9a9cb43c0edbebaebdaed8340a6"
+    },
+    {
+      "path": "crates/rmux-ipc/src/windows_endpoint_diagnostics.rs",
+      "before": "100644 blob ea008104ff6aaf91de2cdcd61837af5562c613bf",
+      "after": null
+    },
+    {
+      "path": "crates/rmux-ipc/src/windows_endpoint_state.rs",
+      "before": "100644 blob 21c17fdd47eb868ab31e5bfc26b5d8a1b064c8da",
+      "after": "100644 blob a2e113251e3ba875193f87da280867961d0c949a"
+    },
+    {
+      "path": "crates/rmux-ipc/src/windows_endpoint_state/diagnostics.rs",
+      "before": null,
+      "after": "100644 blob ea008104ff6aaf91de2cdcd61837af5562c613bf"
+    },
+    {
+      "path": "crates/rmux-ipc/src/windows_endpoint_state/discovery/tests.rs",
+      "before": "100644 blob 24b665e172d7a11fe4da660dd27c22e9ecdb2d45",
+      "after": "100644 blob d6abec6003062ea56d7c265ef42450aaf2643b09"
+    },
+    {
+      "path": "crates/rmux-os/src/daemon.rs",
+      "before": "100644 blob 48097ccc9db3a84723044764fb38ac6290408af6",
+      "after": "100644 blob fc7239de80e36b455c9ccf6847de49ac6ee73de6"
+    },
+    {
+      "path": "crates/rmux-os/src/lib.rs",
+      "before": "100644 blob b518f5f0e93394f999b74bd4be4b989e42e8260b",
+      "after": "100644 blob 8e41b3bb50fc76c12e277dbc4d6af4346b64dfcd"
+    },
+    {
+      "path": "crates/rmux-os/src/process.rs",
+      "before": "100644 blob 81046358d24355dde7c63321be6d6c25241dab78",
+      "after": "100644 blob d2c65fdfc24d97f289b67e1003d800f9b12cdc6f"
+    },
+    {
+      "path": "crates/rmux-os/src/process/macos_impl.rs",
+      "before": "100644 blob d865ee13aa8dc567f94d010a55d86567c3a1b3a9",
+      "after": "100644 blob 3f50a4f97d9c1d56b5044df51e8b3ee3987b2459"
+    },
+    {
+      "path": "crates/rmux-os/src/process_tests.rs",
+      "before": "100644 blob b566844b2496174a8bf673951b64e0079f33e0d3",
+      "after": "100644 blob aa7aca88295acde6f972c2d04d7fca417c5cef6b"
+    },
+    {
+      "path": "crates/rmux-os/src/process_tree/terminal.rs",
+      "before": "100644 blob 29750ae6f8de7452890c8542940f05cba312c17b",
+      "after": "100644 blob 8dd1e2f1f7f7b08d187ba6c4fedd50c5a7280e18"
+    },
+    {
+      "path": "crates/rmux-os/tests/public_api_compat.rs",
+      "before": null,
+      "after": "100644 blob f38ba9591a7365912ad95a813197bff855f97a5f"
+    },
+    {
+      "path": "crates/rmux-proto/Cargo.toml",
+      "before": "100644 blob bce6bd5ab1155e37f80a2cd7c21c521e94a6fd99",
+      "after": "100644 blob 8e4645df42eb524c97e5b7b01265c328b80da565"
+    },
+    {
+      "path": "crates/rmux-proto/src/capabilities.rs",
+      "before": "100644 blob ef5a3f8286cd6e3a081e3f9c10f699a049d14c2a",
+      "after": "100644 blob 02d522aa58e3edaf2e3a243aea83a931bb689147"
+    },
+    {
+      "path": "crates/rmux-proto/src/response/pane.rs",
+      "before": "100644 blob 71c03f36f9633c7af12d3787e54a98397cf46de4",
+      "after": "100644 blob ea646a2fdb232956a1c55925945a2041e7f14beb"
+    },
+    {
+      "path": "crates/rmux-proto/src/source_file_input.rs",
+      "before": "100644 blob a339b6a076d1be415250fdc2e3bff32a77dec8d1",
+      "after": "100644 blob ad0d603f51e49eaa39fbdef623e1bc1957e9023a"
+    },
+    {
+      "path": "crates/rmux-proto/tests/capability_registry.rs",
+      "before": "100644 blob 1a6e321609f52deb1f566e85b4982e5685cd017c",
+      "after": "100644 blob 5ee4db46830027e305968f2e634e0b191b389440"
+    },
+    {
+      "path": "crates/rmux-pty/src/backend/linux.rs",
+      "before": "100644 blob dd4e9a2c4b140fab51bfc6a2a1ade28559874ac3",
+      "after": "100644 blob 2c8c40bcdc569a089930937b15ad046cceb1896a"
+    },
+    {
+      "path": "crates/rmux-sdk/Cargo.toml",
+      "before": "100644 blob a8dce5de775c488460a3095052c79322a210333c",
+      "after": "100644 blob 739b5b0feb3769f804eb86159022c3ae6e51a149"
+    },
+    {
+      "path": "crates/rmux-sdk/src/bootstrap/discovery/tests.rs",
+      "before": "100644 blob 7eb7edeba22ff52c23c8280f6e58d010c0a5d2d3",
+      "after": "100644 blob 566c6998137a6b701dcd2a3aea3728ec583c1de6"
+    },
+    {
+      "path": "crates/rmux-sdk/src/handles/rmux/command_process.rs",
+      "before": "100644 blob d5babc94ffee7c17dd9209a985e7820013565c4a",
+      "after": "100644 blob 8b4e6b25701571812a531d44f7c45e97f90810ba"
+    },
+    {
+      "path": "crates/rmux-sdk/src/transport/state.rs",
+      "before": "100644 blob ad6ba7f9399de7f0edd3ffafc1197174736a8429",
+      "after": "100644 blob 2b0368e7e1626832d3da5803b7e39390a9ac43e6"
+    },
+    {
+      "path": "crates/rmux-sdk/src/transport/tests.rs",
+      "before": "100644 blob a8a9f9c327c7849817bb6c8850fd1d4a0a1743cf",
+      "after": "100644 blob 85f6e0597bf5a83c3e7438b916e48f840e6cbd27"
+    },
+    {
+      "path": "crates/rmux-sdk/tests/cmd.rs",
+      "before": "100644 blob 32438b20db0a6fec7b98ae8a87c065a97c8308a1",
+      "after": "100644 blob 66c7cd7e06216b9db3b78b486a14bed15f480b45"
+    },
+    {
+      "path": "crates/rmux-sdk/tests/lifecycle.rs",
+      "before": "100644 blob 7c66719835925804f830a9aff85f8a01975ba25c",
+      "after": "100644 blob 1ec8a7ec12ff014d7c93aed7c33c584378bb6b4b"
+    },
+    {
+      "path": "crates/rmux-sdk/tests/owned_session_lease_transport.rs",
+      "before": "100644 blob da7df8be0ef473350c5f7ff918c2b6c05b7cfbdf",
+      "after": "100644 blob 9b1d50dcf91edec73a39039f7873de806fe32b76"
+    },
+    {
+      "path": "crates/rmux-server/Cargo.toml",
+      "before": "100644 blob 546e3199b70a10f6cae701beb7d04aee8c9e33e5",
+      "after": "100644 blob bc5cf7dc540bad3cfa38b24a30f778ccb46893d1"
+    },
+    {
+      "path": "crates/rmux-server/src/buffer_file_io.rs",
+      "before": "100644 blob 3e767afff89e36b9f43d8b8fb0e0d68b32357c98",
+      "after": "100644 blob 796c9cfd8f3638b57f27ebdd1e6895eea946e331"
+    },
+    {
+      "path": "crates/rmux-server/src/buffer_file_io/read_limit.rs",
+      "before": null,
+      "after": "100644 blob 832075a6e1432b26db9533393e2c1a0f41d23e1a"
+    },
+    {
+      "path": "crates/rmux-server/src/buffer_file_io/unix.rs",
+      "before": "100644 blob 93f6e31b634f2bf87ca4797ec7dd1dafe387033a",
+      "after": "100644 blob 6a29b54b61cb3fe4a19f184c0e1da25dbc6b89b7"
+    },
+    {
+      "path": "crates/rmux-server/src/buffer_file_io/unix/darwin_fifo_reader.rs",
+      "before": "100644 blob 6b4eed8656d0fc86096cb6bbf1c58e6cb2e9cf7b",
+      "after": "100644 blob 77370c5f1c5987c88b84e0c371a8c9436100465a"
+    },
+    {
+      "path": "crates/rmux-server/src/buffer_file_io/unix/fifo_reader_fallback.rs",
+      "before": "100644 blob 5edd03c38146cba21051bea0ada050899a405e08",
+      "after": "100644 blob b6a2c553dc3ad7ab6ac73f0825969fcf86b36fe6"
+    },
+    {
+      "path": "crates/rmux-server/src/buffer_file_io/unix/size_limit_tests.rs",
+      "before": "100644 blob a3d4ec45d004cbd696bd0d04b90666c1deb50e5e",
+      "after": "100644 blob d0ae14655eb271e054f2eb3a8390984e2816f1b0"
+    },
+    {
+      "path": "crates/rmux-server/src/buffer_file_io/windows.rs",
+      "before": "100644 blob a0224deb1d3f2d25a1d1c3c56f04f10dff8a8edc",
+      "after": "100644 blob e47afcb5a926e19f6cacf464ca546f041ea9c61d"
+    },
+    {
+      "path": "crates/rmux-server/src/client_format.rs",
+      "before": "100644 blob db434c8c02b789c2337724c21a48ec6d7520d79a",
+      "after": "100644 blob 2931a9de520b2bd5ad3c540cf1f02f49b3ea27bd"
+    },
+    {
+      "path": "crates/rmux-server/src/clipboard_protocol.rs",
+      "before": "100644 blob 7aa675c1d6169a7a02b721f4f410c57e08358091",
+      "after": "100644 blob b012748b9e3a049461fa57ea53e305d677ea8da6"
+    },
+    {
+      "path": "crates/rmux-server/src/completion.rs",
+      "before": null,
+      "after": "100644 blob 2eb653df5dfb5da9f303cde318ffb74ba7a026cc"
+    },
+    {
+      "path": "crates/rmux-server/src/config_paths.rs",
+      "before": "100644 blob 92f2d106cf0192bde404a745895f314a4c5155d9",
+      "after": "100644 blob 84e0c0fd123a9fc86f4438c70dd98c78fd9c5d31"
+    },
+    {
+      "path": "crates/rmux-server/src/control/command_validation.rs",
+      "before": "100644 blob df464b595a92819e038249c8a4a59135cfd38f49",
+      "after": "100644 blob 562bae3810a071977c183da601ff838e676bd670"
+    },
+    {
+      "path": "crates/rmux-server/src/control/eof.rs",
+      "before": "100644 blob 624607f7304157424844ffc8499f8246d0dc5d99",
+      "after": "100644 blob 578299789e5386b801581b4af4140d51d7452fe4"
+    },
+    {
+      "path": "crates/rmux-server/src/control/format_subscriptions.rs",
+      "before": "100644 blob a7c209bfd01a1afa96ea8b668c264fb7da250907",
+      "after": "100644 blob f62b2f08a487040072bdf845e08c4d38db766c00"
+    },
+    {
+      "path": "crates/rmux-server/src/control/format_subscriptions/client_tests.rs",
+      "before": "100644 blob e6c655ecf0c488e8166bf9fcd5cbdb682d032a60",
+      "after": "100644 blob 3f500e0f763bec6a6a628319096f70cb46baac29"
+    },
+    {
+      "path": "crates/rmux-server/src/control/format_subscriptions/wildcard.rs",
+      "before": "100644 blob b908193d04fda88df2f1e40d78c62803fe775728",
+      "after": "100644 blob a76b86bdd583c3d3c458c9f5f20f7d8f77d659ce"
+    },
+    {
+      "path": "crates/rmux-server/src/control/format_subscriptions/wildcard_tests.rs",
+      "before": "100644 blob 4e48683ab3020665aeab2b717ec5424360c5e756",
+      "after": "100644 blob abcb223076a5731d334beb1dd5c3ffaa34429944"
+    },
+    {
+      "path": "crates/rmux-server/src/control/output_queue.rs",
+      "before": "100644 blob 0d0b16545c2cc288d8199674e3a9ac4e57561114",
+      "after": "100644 blob ed4b01d43769e64fb0e7fcc0fbc9e83961ae612e"
+    },
+    {
+      "path": "crates/rmux-server/src/control/pane_event_delivery.rs",
+      "before": "100644 blob ab37fa1e929b48b887e02b076c572b2671d8a276",
+      "after": "100644 blob 9ad5affa556ce204f3301c7ec28389e0f7de075b"
+    },
+    {
+      "path": "crates/rmux-server/src/control/response_events.rs",
+      "before": "100644 blob 407ec8bc8798a3c2b51aede333d9c4659f9ce232",
+      "after": "100644 blob 4e14aa7758a5e5b505be88f8b1fb2ebb1e8d14e1"
+    },
+    {
+      "path": "crates/rmux-server/src/control/server_events.rs",
+      "before": "100644 blob 4a2d70c41e39434fd7339b5c8986fe61d8be2c7e",
+      "after": "100644 blob 80c12366a4287fae3606fd97fd2d446471276b13"
+    },
+    {
+      "path": "crates/rmux-server/src/control/tests.rs",
+      "before": "100644 blob a01bbf9bc03b6f59f0fd550a69801584a16031f5",
+      "after": "100644 blob 0669a8fdcec4af590a68ccf1be8eac33420f3e99"
+    },
+    {
+      "path": "crates/rmux-server/src/control/transport.rs",
+      "before": "100644 blob f54d349e50db3cc22b7f7553f155d66a1ba90c1b",
+      "after": "100644 blob eb985990d8ae843980c2a3540c34213993d6b7db"
+    },
+    {
+      "path": "crates/rmux-server/src/control/transport_commands.rs",
+      "before": "100644 blob 8785c0e644d29fba8885d9f1767e3534f170609d",
+      "after": "100644 blob 3b5d9c1187d08b3dbfce9f599f16b895bf6f5ea6"
+    },
+    {
+      "path": "crates/rmux-server/src/control/transport_commands/parse_error_fifo_tests.rs",
+      "before": "100644 blob d7642b750b60afa9c1915ac654b5d652cbac8c0d",
+      "after": "100644 blob 4022677e624b37b36c2d94c5d7bb085d9db63139"
+    },
+    {
+      "path": "crates/rmux-server/src/control/transport_completion.rs",
+      "before": "100644 blob 442091e5ad315a4f5a840191f2bc570d0750cd0b",
+      "after": "100644 blob 52d4b67432242322998231f10c7a7bf11b4b0270"
+    },
+    {
+      "path": "crates/rmux-server/src/control_notifications.rs",
+      "before": "100644 blob 0e299bcc3de57d59c740b6a393fb49a39313dcbf",
+      "after": "100644 blob b1eb736efc846c153fdc0abd34f4d71851517d8b"
+    },
+    {
+      "path": "crates/rmux-server/src/foreground_probe.rs",
+      "before": "100644 blob 4f695b0a806165f964bd4848b1775405c0d2496b",
+      "after": "100644 blob 03c761eaeea37b4ac86057c9acde58ee200fc499"
+    },
+    {
+      "path": "crates/rmux-server/src/format_runtime.rs",
+      "before": "100644 blob d0802b34721ca6ee5dabd318b58aae0a32ff2577",
+      "after": "100644 blob 11ee415012693f04cffac1bc114a6472e89d3021"
+    },
+    {
+      "path": "crates/rmux-server/src/format_runtime/draw.rs",
+      "before": null,
+      "after": "100644 blob a2dd410d09a06f08ba340b7ef495f995eb489af3"
+    },
+    {
+      "path": "crates/rmux-server/src/format_runtime/process.rs",
+      "before": "100644 blob 109664242e8d2d4fb4a61d38ad65b5d5a40c17c6",
+      "after": "100644 blob e7de3a375c3bfdccc18c1ab343c9d82ff6b03c80"
+    },
+    {
+      "path": "crates/rmux-server/src/format_runtime/program_status.rs",
+      "before": null,
+      "after": "100644 blob 59c70e758f62a6ab8cc7bea4db6527ed9ae0b1cc"
+    },
+    {
+      "path": "crates/rmux-server/src/format_runtime/variables.rs",
+      "before": "100644 blob 2a608bb6aec667451171d0f6881af84f11fa2677",
+      "after": "100644 blob b6a0d05e8831b2603ba15bd2c4a5d2571219d52e"
+    },
+    {
+      "path": "crates/rmux-server/src/format_runtime/variables/format_variables.rs",
+      "before": "100644 blob 8e913ef9292f5a2ce449d15cb3b9c3af58be0437",
+      "after": "100644 blob 811927c251dd737ec14ac1744e7b359b4fa1d736"
+    },
+    {
+      "path": "crates/rmux-server/src/format_runtime/variables/runtime_value.rs",
+      "before": "100644 blob 27aff9fc834c053766c210e7606a7a57e65f6676",
+      "after": "100644 blob c2f931a1c6e2ae701561b86ca33e7980d39db17c"
+    },
+    {
+      "path": "crates/rmux-server/src/handler.rs",
+      "before": "100644 blob c969b3fb349ed9f0590d582d5dc31eb33c10716e",
+      "after": "100644 blob 683f1955671b3c55c63130b4bbc2cd00726d0d2e"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/attach_support.rs",
+      "before": "100644 blob ebc04309dc0c7e1e4c2c03621cc898945d2fc579",
+      "after": "100644 blob 61f733ee7360f717f9d2900bae8c5ec6d2e2804c"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/attach_support/registration.rs",
+      "before": "100644 blob 1942380f0c77de1a9e57b6ecdf3fb1ee4bf4bd60",
+      "after": "100644 blob e61950192d1df97ae279212cc1cb7b59442ccbf4"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/attach_support/resize_policy/identity.rs",
+      "before": "100644 blob d782ddf1f2f8c0e6d9667d2842ea24a3b64d7b10",
+      "after": "100644 blob 5c65a3546d5bef45e4dcde4c464415818854f98c"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/attach_support/state.rs",
+      "before": "100644 blob 9e1688b435c45b5499dda1b9d9745852763c7331",
+      "after": "100644 blob 8362f67c5faf01137fbd83579e2894d5e50061d5"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/attach_support/switch_commit.rs",
+      "before": "100644 blob 1eadafd60aee9146854d88b448f09fde7e198945",
+      "after": "100644 blob 9d2be90783f5c28795b4c07c524ecee4b9ac06c4"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/client_runtime_support.rs",
+      "before": "100644 blob eb5c4e00de5ab597b91ac0668e1265e42810522c",
+      "after": "100644 blob c53a87e14fa6aba49106eaa73873309807cef403"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/client_support.rs",
+      "before": "100644 blob 027e9c729f67aa5e50cbf89b69f011bad1853e03",
+      "after": "100644 blob eb8e70c808793ec0babe643823e9df14489e4e7c"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/construction.rs",
+      "before": "100644 blob f65b6e32b49b8f3b9ff437176d0aeef06ffb137c",
+      "after": "100644 blob 4b34f469c51486501f469421dd639d7ace6f0bfd"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/control_support/notifications.rs",
+      "before": "100644 blob 0eee10ab52f33d4319d142edb681ddb58a0163ee",
+      "after": "100644 blob bf43085823099a909939a5fdd30b8f16e85fb9fd"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/control_support/window_notifications.rs",
+      "before": "100644 blob c341c0c6ef9a5114bd4f076f95cab1eccb5d450e",
+      "after": "100644 blob 5edec9e2a46dc4fadd4ef29cd3323133c00652cf"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/copy_mode_support/pipe_command.rs",
+      "before": "100644 blob a9dde2e0aff50cea109cad64cf88d7ba88e4276d",
+      "after": "100644 blob fc5c549767c6549d3ffb0d9286b61ff8920ec744"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/lifecycle_support.rs",
+      "before": "100644 blob 869506dd6e335db6eef99fbdf9159ace87f8c4d5",
+      "after": "100644 blob 832124116b1b423456173214e5498379fae55830"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/mode_tree_support/mode_tree_build.rs",
+      "before": "100644 blob f838a5d6f8d2ff6b9e1610f8dd263f15a51338e1",
+      "after": "100644 blob 7563b2fb94f96cfff89fde78772f43ebd092430b"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/mode_tree_support/mode_tree_customize_build.rs",
+      "before": "100644 blob 79a7071573eee3f85ba49fa3aaddb29d40924fe2",
+      "after": "100644 blob 556a25419b3b6cfc246f8683d74a5be85ae76c71"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/mode_tree_support/mode_tree_preview.rs",
+      "before": "100644 blob eca76d3e77fb15a56cce1a113328e478df66a482",
+      "after": "100644 blob 4a7ac049dd544aee0bf0fe266577a77e683adc38"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/mode_tree_support/mode_tree_preview/label.rs",
+      "before": "100644 blob 89bce8cb3d0cfe16f0fd99b052e26b098e80a718",
+      "after": "100644 blob 5df081d3618a97df7c0e3ece1e787ff7ff378aa8"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/mode_tree_support/mode_tree_render.rs",
+      "before": "100644 blob 7d9d198c4e887f178fae617fc30cd673d9b70d99",
+      "after": "100644 blob be36f672a689d358a0f42c85877ea33527997d6d"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/mode_tree_support/mode_tree_tree_build.rs",
+      "before": "100644 blob 4af50b3a688ddfcfd6eff8cd1dec2abad6c82980",
+      "after": "100644 blob c806e3ca4dcf21d14c9fccfd6449c9715b04abdb"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/overlay_support/buffer_editor.rs",
+      "before": "100644 blob 44150084632feefa6c18ab65715c441a0cb712bb",
+      "after": "100644 blob 4c64ede4641376b4ec3f7fda96fd03ee805c43c8"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/overlay_support/commands.rs",
+      "before": "100644 blob 44b453b4161cc70d2a08f89f1e86dfe85f6963d0",
+      "after": "100644 blob 5360cabc2f18d061ab9224032d6f3068887c59b5"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/overlay_support/layout.rs",
+      "before": "100644 blob 681f36024e8e53f1674a156a1818727f9b807696",
+      "after": "100644 blob 7d099acfe412390a91ade5d5b506e142ce5b1a7e"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/overlay_support/resize.rs",
+      "before": "100644 blob 9a7ad6e942f16ac8644a3846b3600e232f601b33",
+      "after": "100644 blob 1256a9c7bc7537a11c2bbc2241e09aba4adabc1e"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/pane_support/pane_attached_input.rs",
+      "before": "100644 blob 30d9dc575750d996ae1c2f6feec8f6118b1b4e1b",
+      "after": "100644 blob 0f609297009a529c66cb195ed46196c5ec00f6de"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/pane_support/pane_attached_input/keyboard.rs",
+      "before": "100644 blob 84e0da8c7abc29581707cf154dc62621742dba52",
+      "after": "100644 blob 5fcc424927fbd38fe1b8ac11c571852caf00cd3e"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/pane_support/pane_attached_input/live.rs",
+      "before": "100644 blob 4ed3a8b0e6e0e2c6eaedb985b64aade0d7d9690a",
+      "after": "100644 blob 6cadb383d295419cf1ff93f3849e5812c71c87ca"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/pane_support/pane_attached_input/live/decode.rs",
+      "before": "100644 blob d7a38a8ccae3b49609495dd0fb0e6341d34a081c",
+      "after": "100644 blob c6f7ab81feeec5f2c373562f7795c912f44e17cb"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/pane_support/pane_attached_input/live/dispatch.rs",
+      "before": "100644 blob baddbebda18ae70b185c4a13f96c37819b6f5bea",
+      "after": "100644 blob 08926a3e6cdd5534fc4bd4dd7e2dd3e2f54257e1"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/pane_support/pane_attached_input/live/frame_order.rs",
+      "before": "100644 blob 4baa059fa1dea362af3506446549fbb9aba60ce5",
+      "after": "100644 blob e07d18c07be8c4883c8e359c76a60bf7ab93162e"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/pane_support/pane_attached_input/live/modal.rs",
+      "before": "100644 blob b455fd6ed69e3944eedcdbf01bf55df5e9ee5e78",
+      "after": "100644 blob 29885ab734a69310f065775b54583c77cf2313a1"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/pane_support/pane_attached_input/live/work_queue.rs",
+      "before": "100644 blob d5ec27bcb4b1d625bbe44dc46dfbeaf514f28031",
+      "after": "100644 blob 8daad3e85f895d7e6cd394a0f52deec07f16d10c"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/pane_support/pane_attached_input/synchronized.rs",
+      "before": "100644 blob 802f529db46d49cebe74460701c4ceed8a6217ba",
+      "after": "100644 blob 4a1263e1569dc89b88e3e7a9b3bde25cda4dcda6"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/pane_support/pane_inspection/display_message_dispatch.rs",
+      "before": "100644 blob a4c8a901a25fafdd23b0cb96ffa8fcd585cd26ec",
+      "after": "100644 blob 65342664adf12189f2d89eaaea3197d94ea4cef3"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/pane_support/pane_io_encoding.rs",
+      "before": "100644 blob f903918d9c2b0d3e812e9c7bb7ecefa7dc45f6c0",
+      "after": "100644 blob 2368280df9321180b8206accb1212222badba8f9"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/pane_support/pane_io_encoding/key_encoding.rs",
+      "before": "100644 blob 8bbeec2689d7059f83c05ac61053639e5ec95bf4",
+      "after": "100644 blob 5a9286c304867ab81cd9cbca3e567a9df868e267"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/pane_support/pane_lifecycle.rs",
+      "before": "100644 blob 827bf8435c5c1f2b040baca211db16eef2714318",
+      "after": "100644 blob be8bcc9ed09944678fb7835732d533ef58f46973"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/pane_support/pane_lifecycle/dead_pane_footer.rs",
+      "before": "100644 blob 4b0ae8114bf13354d49d8156f57e903356a2928f",
+      "after": "100644 blob 9f70d39887a1247a2b42a7208015e63dcafac938"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/prompt_support.rs",
+      "before": "100644 blob 71532806d00acdff3bc185ce5237a665c385d6c2",
+      "after": "100644 blob 1d0d936d51631577ea653e50ee5da8fe2b5941cf"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/prompt_support/events.rs",
+      "before": "100644 blob c55363b22aee6345d1e76baa501fe12a6a5202be",
+      "after": "100644 blob 165fc5ae36a0fbb67fad648ba1a282f9eb62db67"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/prompt_support/input.rs",
+      "before": "100644 blob 2f791b375d28ac48c12b4a704a95eec230d1f9f3",
+      "after": "100644 blob 73090340ddd239ae49169bef4c81ba9e62d1903a"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/prompt_support/lifecycle.rs",
+      "before": "100644 blob 6c9594de1d400523799a2b04e2d4323bba06f167",
+      "after": "100644 blob c9a32c385eaef65b4836f4c291c5d902ae512eda"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/prompt_support/name_completion.rs",
+      "before": null,
+      "after": "100644 blob da4f361995e9b07871aa30b2e018552db3c4ba34"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/prompt_support/render.rs",
+      "before": "100644 blob 149b8c65eee32bbbbedbd2fd4d057d2a9cbcd539",
+      "after": "100644 blob 885b52c1eb4d213450e156e2c6bdcdab603dc8be"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/scripting_support/command_execution.rs",
+      "before": "100644 blob 95ec1f81f454549ae35f2993340d53c923bdeb0a",
+      "after": "100644 blob 26424536a8a0c07b8ae87336ab59211eeb72aaa7"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/scripting_support/invocation.rs",
+      "before": "100644 blob becc542c476638383f8bf890ba5f3c04157e846a",
+      "after": "100644 blob 21905b427b8a46e5be3a527265168f9c7b1c36b0"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/scripting_support/list_parse.rs",
+      "before": "100644 blob 542a05e5f552d7771ed93f0ae933b8faed2f9c05",
+      "after": "100644 blob 255f7531a49f8fb3e02a1fad55b96b8894bc7a3f"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/scripting_support/pane_parse.rs",
+      "before": "100644 blob 499c6c8a5afa5f511d1a2a32d022f3cc7e7e0ccf",
+      "after": "100644 blob 9fffbca3e94f4ac282dd7f5d32cee296e736a3eb"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/scripting_support/request_parse.rs",
+      "before": "100644 blob b4dc04b3ab9fb8d8b7b4f4498e126ed95c370ae9",
+      "after": "100644 blob 3d39795ae08dee5d922449250fe8c1154de11c57"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/scripting_support/request_parse/tests.rs",
+      "before": "100644 blob db214f5fb5d407721f175879e33bc8b758f75072",
+      "after": "100644 blob 225a590ab08c2d95d2a87984af1845658f0e8aee"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/scripting_support/runtime_execution.rs",
+      "before": "100644 blob 45af7306385f3788d3314242a02845130f028974",
+      "after": "100644 blob 3859085320e996f9c46557b26f840f899e01b9ed"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/scripting_support/source_input_admission.rs",
+      "before": "100644 blob a0f0f797ae5b73a86395b14472628ef6ef2e3605",
+      "after": "100644 blob 4b4146fd903a829bc67cdc2f1196026ceb1a21be"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/scripting_support/source_runtime.rs",
+      "before": "100644 blob 2cbc754381c0630d801d19c21219b74fc257d459",
+      "after": "100644 blob 36e3bc487e0a9f182e9416707bb44deb0ff22e97"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/scripting_support/source_runtime/validation.rs",
+      "before": "100644 blob 6247ed9c2f69de30efbe31799f444628ea735204",
+      "after": "100644 blob 2199cbfa91b5ee9de6408b1aabe5c97f685bf7bb"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/scripting_support/targets.rs",
+      "before": "100644 blob eb85f66577fb846d4e03a8c8fd542be8506d6940",
+      "after": "100644 blob 36a6c07495f37f0d7d70454b4fd2560b89e249d4"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/scripting_support/window_snapshot_parse.rs",
+      "before": "100644 blob 8e2e166375491946e8512108663351597939f023",
+      "after": "100644 blob e6c71a7c53e02c5d41b3a6c99e9ebec27ad2fddb"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/server_access_support.rs",
+      "before": "100644 blob 7032f1440946d7f8d5c7f16da683c94586ec3b43",
+      "after": "100644 blob 692fc92b4185076f8453970c3383747f38c5ee99"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/shared_handles.rs",
+      "before": "100644 blob bfffcc15e5757a46c0aacdff2719ae3155f18e55",
+      "after": "100644 blob 25e46218b24db84aed95372d76075097a39690fa"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/shutdown_support/shutdown_idle_policy.rs",
+      "before": "100644 blob f4f7cd2b5f13b205f8cd46e40c4fd611fab8f9e5",
+      "after": "100644 blob f31c695a109b4d7883817415a3afe0efaa892050"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/target_support.rs",
+      "before": "100644 blob e5484a18ed97507f88f54d51f158d3e5ac6bb2ac",
+      "after": "100644 blob f2b0edc6761e50aa2e36ea3307b3561d884e5398"
+    },
+    {
+      "path": "crates/rmux-server/src/handler/web_support.rs",
+      "before": "100644 blob f385ab9102d74f0c713092bec52598f29b5207cc",
+      "after": "100644 blob a06a40c676617f0b612f5f708be3dc161cbcc92a"
+    },
+    {
+      "path": "crates/rmux-server/src/handler_alert_tests.rs",
+      "before": "100644 blob 344a34eaac35bc246a7e03eb0f4c67c8c923ba98",
+      "after": "100644 blob 474e77c0d2df8e82a38ab07ac63474b63b47a51a"
+    },
+    {
+      "path": "crates/rmux-server/src/handler_alert_tests/application_clipboard.rs",
+      "before": "100644 blob d58e30e2382e9ba4426b7ad84d1e3108f72729e6",
+      "after": "100644 blob 647839607566ce807ffe6256b0f5c1b0672da4e4"
+    },
+    {
+      "path": "crates/rmux-server/src/handler_alert_tests/terminal_capabilities.rs",
+      "before": "100644 blob 057daa9eaf5bc82303d074b59bfa59131dec9612",
+      "after": "100644 blob c1f1c53b63246d4ed5fcfcde3d4756afd861e696"
+    },
+    {
+      "path": "crates/rmux-server/src/handler_attach_tests.rs",
+      "before": "100644 blob ffca0e56eb0d1efd7504474a2e7248fcf4b4da43",
+      "after": "100644 blob 2aa78db0eb9f51287db2d37743418f7ba47724fd"
+    },
+    {
+      "path": "crates/rmux-server/src/handler_attach_tests/attach_render.rs",
+      "before": "100644 blob e64920ed99373cb669037714a17aea0b871507e7",
+      "after": "100644 blob 0e59e49b57e99bab982c7193a759ac07bffb0f65"
+    },
+    {
+      "path": "crates/rmux-server/src/handler_attach_tests/resize_selection_race.rs",
+      "before": "100644 blob ab0696151526b3f31b55bcd5ec75d8c12591c15f",
+      "after": "100644 blob 8a3e5045750a5e92f0ac37b2f18edf4329d7f5f9"
+    },
+    {
+      "path": "crates/rmux-server/src/handler_client/control_alias_occurrence_tests.rs",
+      "before": "100644 blob b92892975ade65d54c5bdb7e0a53b115406b337d",
+      "after": "100644 blob cff4b70cbd66a31823d3ec0b8108a162093b7bf4"
+    },
+    {
+      "path": "crates/rmux-server/src/handler_clipboard_query_tests.rs",
+      "before": "100644 blob 9bedd1c943b1e41446055ae917531f6d3685d6dc",
+      "after": "100644 blob ed12852ac0286238807d48efc2f4cfe74ae1db14"
+    },
+    {
+      "path": "crates/rmux-server/src/handler_control_notification_tests.rs",
+      "before": "100644 blob f79c2127a9af10ca51c1e9ebcb1e05f20c36ec12",
+      "after": "100644 blob 82d01ded594b74ba2bf2d93e2a7aadc2fe4235b2"
+    },
+    {
+      "path": "crates/rmux-server/src/handler_cquit_tests/probe.rs",
+      "before": "100644 blob 6908f02380bcefccc0cadbbd0b49849f500d5bf4",
+      "after": "100644 blob 0116b3ef24a90cd060fe94910b2e0c663b26a7a4"
+    },
+    {
+      "path": "crates/rmux-server/src/handler_display_message_tests.rs",
+      "before": "100644 blob b8c6e041354011ea8ab27a394d09841cf445dc3b",
+      "after": "100644 blob e88117c65a5b84d088c9b77dcab9a25ff31bb476"
+    },
+    {
+      "path": "crates/rmux-server/src/handler_display_message_tests/wrap1.rs",
+      "before": "100644 blob 2a85230bb4ec3fc9ebba104f3de879362747374c",
+      "after": "100644 blob 164163a4cc361c0d932d53b290197d6105a1c1ba"
+    },
+    {
+      "path": "crates/rmux-server/src/handler_display_message_tests/wrap1/conpty_attest.rs",
+      "before": "100644 blob 51f7390be6c2b9de023824afd677130ec33378e8",
+      "after": "100644 blob 7fa11e260bbf15715f638e6435a3f204e4039f30"
+    },
+    {
+      "path": "crates/rmux-server/src/handler_lifecycle_target_tests.rs",
+      "before": "100644 blob f79c857c2ac6513c5822b66af642f97520cbe448",
+      "after": "100644 blob dcd29c0c2d8ab6915cc335dc8aa1198ebe69b8bf"
+    },
+    {
+      "path": "crates/rmux-server/src/handler_mode_tree/preview/label_tests.rs",
+      "before": "100644 blob 3722ec3e0318d88adebc968115a6ce3be589fcde",
+      "after": "100644 blob 5416c8aa6157ff7dd8cc923fc2d976d5d5ccf1ae"
+    },
+    {
+      "path": "crates/rmux-server/src/handler_mode_tree/tests/hash_render.rs",
+      "before": "100644 blob e09e1d3cc7019ab11ce10a86d89efff3af827f55",
+      "after": "100644 blob ba1be4b21b4c729d9bf00836e274ae17d44128d2"
+    },
+    {
+      "path": "crates/rmux-server/src/handler_pane_exit_format_tests.rs",
+      "before": "100644 blob 4d33890a48e139508258fbb9847d6ca1521dc69c",
+      "after": "100644 blob b2be246d343e92bec1271b03925b40056dc89f0d"
+    },
+    {
+      "path": "crates/rmux-server/src/handler_prompt/events/tests.rs",
+      "before": "100644 blob 71a2dcac50877be18b0a7402e9a6dc514a258cb4",
+      "after": "100644 blob 385df86bd6b24e327018c17d2365633debac2f94"
+    },
+    {
+      "path": "crates/rmux-server/src/handler_prompt/vi/tests.rs",
+      "before": "100644 blob 48d42cedfd1176b0520f4ddc044728dc12236497",
+      "after": "100644 blob 62b9e99e5b2ed4f530de472b30c8c98606ae62ae"
+    },
+    {
+      "path": "crates/rmux-server/src/handler_prompt_tests.rs",
+      "before": "100644 blob b0e74122ce230853eff283099b94fbddb06e1efc",
+      "after": "100644 blob 5ceb2ea2076604cae62ec2662f59df31ffb87933"
+    },
+    {
+      "path": "crates/rmux-server/src/handler_scripting_tests/fpc1.rs",
+      "before": "100644 blob 84d08f4ea0ece196d9ba66ee1622c8a03fd0ef7b",
+      "after": "100644 blob dfcce1678653d5f0a2217b42e7c0230ba2245446"
+    },
+    {
+      "path": "crates/rmux-server/src/handler_scripting_tests/fpc1_junction.rs",
+      "before": "100644 blob 8e76a0b03e736e9b16c433bc6db4b3be65cca842",
+      "after": "100644 blob ab2c115c3bbc50725e7cb299d909ce0ef7a2278c"
+    },
+    {
+      "path": "crates/rmux-server/src/handler_scripting_tests/fpc1_r1.rs",
+      "before": "100644 blob dca43e285621c2c0c8ad386c8632a56d882cc065",
+      "after": "100644 blob b8019f052192a42214510587bd413397147b8764"
+    },
+    {
+      "path": "crates/rmux-server/src/handler_scripting_tests/frs1.rs",
+      "before": "100644 blob 854bf1b653c24450f670c04c90ae4a7c744bc6cc",
+      "after": "100644 blob f234e5d89dfb57424d632b7680cdde4a49c3197a"
+    },
+    {
+      "path": "crates/rmux-server/src/handler_scripting_tests/queue_exact_target_send_keys.rs",
+      "before": "100644 blob 4cd7246e472e27cc82d2c3a517a47d3d057f747a",
+      "after": "100644 blob e450733e2adc23c90d05327ed76fce6580708e72"
+    },
+    {
+      "path": "crates/rmux-server/src/handler_scripting_tests/source_file_core.rs",
+      "before": "100644 blob 514910fc0dbdea3b9c52a3819fb50e6a5ad54d35",
+      "after": "100644 blob 73e0591458a43cfada626c44e83d1993b4e81398"
+    },
+    {
+      "path": "crates/rmux-server/src/handler_send_keys_tests/basic_dispatch.rs",
+      "before": "100644 blob a7bb0687db70a9cbaf9edd88a4be92f1eac7d1fb",
+      "after": "100644 blob 3a31805cfd1bd6274baa97303035150b7ecaa3c6"
+    },
+    {
+      "path": "crates/rmux-server/src/handler_send_keys_tests/kitty_native.rs",
+      "before": "100644 blob d8ff2330cba8503e433c0068d7298219400f63b2",
+      "after": "100644 blob e865a7e5b7b8a9c4c30a5925f1b3a464446ac9bb"
+    },
+    {
+      "path": "crates/rmux-server/src/handler_send_keys_tests/kitty_review.rs",
+      "before": "100644 blob 5c224e24b6668a54e052025ec39ff3ea275dfe25",
+      "after": "100644 blob 3a66f489001eb41947e24069babd2e39cbe74529"
+    },
+    {
+      "path": "crates/rmux-server/src/handler_send_keys_tests/kitty_runtime.rs",
+      "before": "100644 blob 3c8ab9a6dd3f531df5f886496de40113e2363d4c",
+      "after": "100644 blob bebc829b04e5428a346ceafd8ff750d2e2d627e7"
+    },
+    {
+      "path": "crates/rmux-server/src/handler_send_keys_tests/live_attach.rs",
+      "before": "100644 blob 9615957546003208af3d87973157e19cccbd30c3",
+      "after": "100644 blob 4ffc511e026bffd2a6b1565ea57bcf8788d454b2"
+    },
+    {
+      "path": "crates/rmux-server/src/handler_server_access_transport_tests.rs",
+      "before": "100644 blob acd895760e6f2570cdad195998a1c10bd078df44",
+      "after": "100644 blob fadac4988d0f596984220952520d6abadaedcdf7"
+    },
+    {
+      "path": "crates/rmux-server/src/handler_shutdown/tests.rs",
+      "before": "100644 blob 1c44d8f17595471136f6d75ca2a616a8cffed51f",
+      "after": "100644 blob b97d6b81cabf40bc4eb50e6ca09eea8ca20f122e"
+    },
+    {
+      "path": "crates/rmux-server/src/handler_targets/inherited_tests.rs",
+      "before": "100644 blob 1e6d54b40a840b1f985340634359fd4876f3e4d0",
+      "after": "100644 blob e7ebbf4e0339e7b07c8cb55aaed441eba5ac8d2f"
+    },
+    {
+      "path": "crates/rmux-server/src/handler_theme/sixel_tests.rs",
+      "before": "100644 blob 57243674c413415e090253d3bd95b8a25d9d14c4",
+      "after": "100644 blob 9f14597fea3a6ee6dac090a815f287a7ec5bed0a"
+    },
+    {
+      "path": "crates/rmux-server/src/handler_window_tests/link_unlink.rs",
+      "before": "100644 blob 5c78eede3467b710d5de45dd45788ba17343c0e4",
+      "after": "100644 blob 302deb14ea9761532f92870aee384d892a19005c"
+    },
+    {
+      "path": "crates/rmux-server/src/handler_window_tests/move_window.rs",
+      "before": "100644 blob 97d304dfaed27e7ece5074c9cdfbf06b8c7ada29",
+      "after": "100644 blob 2a859608d764be4ad313912ef4512202b71e2a74"
+    },
+    {
+      "path": "crates/rmux-server/src/handler_window_tests/renumber.rs",
+      "before": "100644 blob c0341122c439fa7130dbfb1cad174f796d212414",
+      "after": "100644 blob 3d98b048b19d7f5bbed1f7ad8135ecb6887cc9d2"
+    },
+    {
+      "path": "crates/rmux-server/src/handler_window_tests/silence_fanout.rs",
+      "before": "100644 blob 73e71420f7fbc404b0ed84832aa8ace757c2e7b2",
+      "after": "100644 blob 2abdd50ed0efe08d4c2e0151b019ade74dbd4a30"
+    },
+    {
+      "path": "crates/rmux-server/src/handler_window_tests/swap_rotate.rs",
+      "before": "100644 blob 4db0e3d78e13de1a9805256271e0ec58334ecef7",
+      "after": "100644 blob e9382a7e47b1aad9e8d6b5afc3a69233929aa106"
+    },
+    {
+      "path": "crates/rmux-server/src/handler_zoom_tests.rs",
+      "before": "100644 blob 9f2bb5c8b10be3be68c0a2f63eca619620be173f",
+      "after": "100644 blob 438faed2d495698d4ae8987dc2f815b1598f1bc9"
+    },
+    {
+      "path": "crates/rmux-server/src/input_keys.rs",
+      "before": "100644 blob b5925332eb5e2f71d4f1a47870a890ffbe9976d2",
+      "after": "100644 blob 12b54bc40bf98f4c48ae79e3fc66bd946ce05f48"
+    },
+    {
+      "path": "crates/rmux-server/src/listener/runtime_entry_tests.rs",
+      "before": "100644 blob 2480da2ecacd7f7498f393773e41da823e30abe4",
+      "after": "100644 blob 84c8f5a1b25fda455b9b56be84301a2aa3f61648"
+    },
+    {
+      "path": "crates/rmux-server/src/pane_io.rs",
+      "before": "100644 blob be1971af490334ff06f18a6185b454300cba3389",
+      "after": "100644 blob fc78a5065ab883e94c3a5b13776f5387876caf1a"
+    },
+    {
+      "path": "crates/rmux-server/src/pane_io/attach_control/tests.rs",
+      "before": "100644 blob 1c5fcf4619e54bb7ae0db0f88909ccd163d0a05f",
+      "after": "100644 blob 52f3c1df73068214189370adb645bdd776b23554"
+    },
+    {
+      "path": "crates/rmux-server/src/pane_io/reader.rs",
+      "before": "100644 blob 2b2287e1e8b348347823282705396b1bb6732d65",
+      "after": "100644 blob 0115ca0271fd381fb1f7260be8831738e342945c"
+    },
+    {
+      "path": "crates/rmux-server/src/pane_io/reader/foreground_first_report_tests.rs",
+      "before": null,
+      "after": "100644 blob 1df4f762f54bc6e0577d625c4da8533215623e59"
+    },
+    {
+      "path": "crates/rmux-server/src/pane_io/reader/program_status_tests.rs",
+      "before": "100644 blob 5a5dfabfcc3310b025a992199fb2e40c58615817",
+      "after": "100644 blob 1b6d3cd3c0ac13b8c1686441daef48f01ec58a53"
+    },
+    {
+      "path": "crates/rmux-server/src/pane_io/reader/publication.rs",
+      "before": "100644 blob 23362b585a035b5466d0060a1f23057ccd05c822",
+      "after": "100644 blob c8c35fbdcab1e9899b1dd000f5843b4cb530946b"
+    },
+    {
+      "path": "crates/rmux-server/src/pane_io/reader/rename_admission_native_tests.rs",
+      "before": "100644 blob b85f812963ef61749321929457d3d547c94a89a5",
+      "after": "100644 blob f3e5484949382061a5bffa52cc982497d741e8ea"
+    },
+    {
+      "path": "crates/rmux-server/src/pane_io/tests.rs",
+      "before": "100644 blob b437d7fda0633e0aad22ad6ad2b425f3630007eb",
+      "after": "100644 blob dbb51a130fbf9c9c9ed1b4afcb60376862a0cd97"
+    },
+    {
+      "path": "crates/rmux-server/src/pane_io/types.rs",
+      "before": "100644 blob 79d8b1c36d7f0a259e34fc00b793567046dc777a",
+      "after": "100644 blob b7d59ee5ff5796f44d274b4139e218ad3f08d55f"
+    },
+    {
+      "path": "crates/rmux-server/src/pane_io/types/channel.rs",
+      "before": "100644 blob dbcbaffb301147c34834e1c4d69630a1ba185525",
+      "after": "100644 blob e7241f4c53d740d487598ab981c0803324dd404e"
+    },
+    {
+      "path": "crates/rmux-server/src/pane_io/types/tests.rs",
+      "before": "100644 blob 53fcc60787961fad7a01670711201641057082e0",
+      "after": "100644 blob e85873751ca98eee337bb94ec17e890c563ad069"
+    },
+    {
+      "path": "crates/rmux-server/src/pane_terminals.rs",
+      "before": "100644 blob 027a7e6748acab20b9fa94d057bf7accd7c00271",
+      "after": "100644 blob cf0bbb22355d2198ba03fd533e755628322fb170"
+    },
+    {
+      "path": "crates/rmux-server/src/pane_terminals/deferred_initial.rs",
+      "before": "100644 blob 48d0f34ed46e7f5cfa191cd6e9274f00b185e8ec",
+      "after": "100644 blob 7514966449e990c3bfe93e5d01c845016f6086a2"
+    },
+    {
+      "path": "crates/rmux-server/src/pane_terminals/lifecycle_state.rs",
+      "before": "100644 blob 1334e8758925101e007f01eafc4cba31c00e0790",
+      "after": "100644 blob 6fdd9bbe6f051e8e682035e350eecb391cca350e"
+    },
+    {
+      "path": "crates/rmux-server/src/pane_terminals/native_resize_tests.rs",
+      "before": "100644 blob 27535b6037a4a077615604776d289b7d4ec7b4ad",
+      "after": "100644 blob 4b681bc39299fb0ae39db66f996104826c21137e"
+    },
+    {
+      "path": "crates/rmux-server/src/pane_terminals/pane_lifecycle.rs",
+      "before": "100644 blob df97b99b362715a873a862ad789386c32e851311",
+      "after": "100644 blob df19e5c5c1a2f673147466377f8ee5fee609ef2c"
+    },
+    {
+      "path": "crates/rmux-server/src/pane_terminals/pane_lifecycle/linked_kill.rs",
+      "before": "100644 blob b08cea5be6e728477c98c98617aa65eef55d9842",
+      "after": "100644 blob 7136e691463e59acefe3226a7bc9130e2ceaadf8"
+    },
+    {
+      "path": "crates/rmux-server/src/pane_terminals/pane_outputs/exit_status.rs",
+      "before": "100644 blob 688581cbcae009c5fa1b4f1973a2654fd0a63c96",
+      "after": "100644 blob 24450a5c384332aa2d3da4ea4198a37cac79fa60"
+    },
+    {
+      "path": "crates/rmux-server/src/pane_terminals/pane_outputs/spawn.rs",
+      "before": "100644 blob b7d9d83c52f8fc39edea93e4f1444382b462ba2e",
+      "after": "100644 blob 6dd9dfdc3ef58bfabd55d03c6f35d528f772f427"
+    },
+    {
+      "path": "crates/rmux-server/src/pane_terminals/pane_transcripts.rs",
+      "before": "100644 blob 1ad01a221c937649e09f88ec3fa731e9c380b698",
+      "after": "100644 blob 67f9f8f7bfd2b4e0efbc42bd9138be13f7ea9f7f"
+    },
+    {
+      "path": "crates/rmux-server/src/pane_terminals/pane_transcripts/transcript_policy_tests.rs",
+      "before": "100644 blob 8764492870cbf9d85b774e14a2bc209511fb4dc2",
+      "after": "100644 blob 7aa9a09ffe2adc48cdd2c213d47bbc768afe5883"
+    },
+    {
+      "path": "crates/rmux-server/src/pane_terminals/session_mutation.rs",
+      "before": "100644 blob 18baa84c3b803d86a3c2a1263436fdb685b0ca1e",
+      "after": "100644 blob 5d14b7c7a1689075b756de083e51cf4c5eae40ed"
+    },
+    {
+      "path": "crates/rmux-server/src/pane_terminals/session_runtime.rs",
+      "before": "100644 blob b01a8dd59363da2ed7d9296a795b76471c2778b2",
+      "after": "100644 blob 473abacdd6b00c73b0a7c7d9a788543252ef0efa"
+    },
+    {
+      "path": "crates/rmux-server/src/pane_terminals/window_selection_fixture.rs",
+      "before": "100644 blob c2dd7253de373e7a0d1674e12e6c2d9c8209c92a",
+      "after": "100644 blob 30acd58b9b7e3f9080303c921b6234cbf8168cf7"
+    },
+    {
+      "path": "crates/rmux-server/src/pane_terminals/window_support/window_link_commands.rs",
+      "before": "100644 blob a5c735fcfe0de706f636a1856e606bb204ddc42f",
+      "after": "100644 blob b626440c2b8e1c18d5f197ad61305fc111eb2f2e"
+    },
+    {
+      "path": "crates/rmux-server/src/pane_terminals/window_support/window_movement.rs",
+      "before": "100644 blob 018d8563b30fb7f8655616b66b6231c76b9a65bc",
+      "after": "100644 blob 6d933f44898d58d9db06b6a06179bfce9ce9f029"
+    },
+    {
+      "path": "crates/rmux-server/src/pane_transcript.rs",
+      "before": "100644 blob 0764d0ee4ddd57b5741afc4280a8fa1de1569653",
+      "after": "100644 blob 6a7ad0fccbd6cc57071cc975e3c479002edf7e77"
+    },
+    {
+      "path": "crates/rmux-server/src/pane_transcript/shared.rs",
+      "before": "100644 blob 5429c83e709f26ae69103bd7f812442c34a7f137",
+      "after": "100644 blob b95825ebbf53ffc8af24b640a448b01e7d882a4a"
+    },
+    {
+      "path": "crates/rmux-server/src/pane_transcript/timers.rs",
+      "before": "100644 blob a55bb37f8f51fcf1cfaa90b5421476bbdcc24f43",
+      "after": "100644 blob fa95b39a6218d0217cb070341c5ddcef774f7cd8"
+    },
+    {
+      "path": "crates/rmux-server/src/program_status_delayed_batch_tests.rs",
+      "before": null,
+      "after": "100644 blob 400e6707d9d359bf503e1e3243e948b36dbda04e"
+    },
+    {
+      "path": "crates/rmux-server/src/program_status_presentation_tests.rs",
+      "before": null,
+      "after": "100644 blob 0bec973d7c428682a6a37460c8522338f5e94c37"
+    },
+    {
+      "path": "crates/rmux-server/src/renderer.rs",
+      "before": "100644 blob c006e754e70ff336643576e4c4c543f8bb5c946f",
+      "after": "100644 blob 4757aaed6a55b0a5da7994b09b9f6dc2a5e67b2d"
+    },
+    {
+      "path": "crates/rmux-server/src/renderer/borders/status.rs",
+      "before": "100644 blob 9906e239bc8804c5fab69db8699b95283577ddf9",
+      "after": "100644 blob 9e31a48c39372f9b608f7ac8571db34f11e4d648"
+    },
+    {
+      "path": "crates/rmux-server/src/renderer/copy_mode_position.rs",
+      "before": "100644 blob 531f320c19deb217a72e9ad23333fdf233254918",
+      "after": "100644 blob 659bad6efaffbf74250dd6c2f28415919d8597e6"
+    },
+    {
+      "path": "crates/rmux-server/src/renderer/overlay.rs",
+      "before": "100644 blob 0b5eae7e1023456c6bc895e6559e5a4338641f09",
+      "after": "100644 blob 979c1e875856ba91685b1843c88360852818f783"
+    },
+    {
+      "path": "crates/rmux-server/src/renderer/overlay/popup.rs",
+      "before": "100644 blob 6093b738467aab9ee477763d44433f98e39b2bd2",
+      "after": "100644 blob f1849663f8f0afb0a09c9c2c7a533800aff7629a"
+    },
+    {
+      "path": "crates/rmux-server/src/renderer/overlay/tests.rs",
+      "before": "100644 blob 46cb7b87189e7cf1d91a1e73c8d1ae5640782373",
+      "after": "100644 blob c2987ef3dd1257fb8d38df48fd3e43ffd6e13a8a"
+    },
+    {
+      "path": "crates/rmux-server/src/renderer/status.rs",
+      "before": "100644 blob 928b48f5e9c03e3ca1a7c4007143e0d6d7ffe895",
+      "after": "100644 blob adcfea3c44f7933c1d3a218adc53771173bf7d8d"
+    },
+    {
+      "path": "crates/rmux-server/src/renderer/status/message.rs",
+      "before": "100644 blob c735199f0055c07dc91abe578330f845590d0524",
+      "after": "100644 blob c50b206ef1f4a031d12655db69e910ac968fd1f8"
+    },
+    {
+      "path": "crates/rmux-server/src/renderer/status/prompt.rs",
+      "before": "100644 blob 0002033e22c210557c4844823090c39e7eea4e4c",
+      "after": "100644 blob 160780c551af3176f633ee32434fde9b46038530"
+    },
+    {
+      "path": "crates/rmux-server/src/renderer/status/prompt/completion.rs",
+      "before": null,
+      "after": "100644 blob 95d998445d6980003b0f4dda1729bc00cba2ad56"
+    },
+    {
+      "path": "crates/rmux-server/src/renderer/status/status_format.rs",
+      "before": "100644 blob 2f1ecca757a29bfa6c679c9fc2ac38706279ad89",
+      "after": "100644 blob 3e7b96095ab9cee4c06ef601f48c5f3592a9615e"
+    },
+    {
+      "path": "crates/rmux-server/src/renderer/status/window_list.rs",
+      "before": "100644 blob 960b8643558425b4afb74ad6caf05ef4643de885",
+      "after": "100644 blob e5054dc362ebe03f76dd3f4857624a085beaa3c0"
+    },
+    {
+      "path": "crates/rmux-server/src/renderer/tests.rs",
+      "before": "100644 blob da75f02792b04443afe95de8de6aab9f7a103b44",
+      "after": "100644 blob f367d8d5118a079cebde1a83396d6e37b9f1fa75"
+    },
+    {
+      "path": "crates/rmux-server/src/server_access.rs",
+      "before": "100644 blob f55d9f3c50461e76bb413fe7c7017fd4f71a8a5d",
+      "after": "100644 blob 703ae68af08aaa42b1f644725ee2d887802995a4"
+    },
+    {
+      "path": "crates/rmux-server/src/status_jobs/scope.rs",
+      "before": "100644 blob 8e00007a36afffc12909521555ed8776db3609a7",
+      "after": "100644 blob 8ab45b9ba7ef9a65d62e04b873a1f6843ef42129"
+    },
+    {
+      "path": "crates/rmux-server/src/status_lines.rs",
+      "before": "100644 blob c5efe4c382317978a1ff12400974f6a95c39b1fc",
+      "after": "100644 blob 4db2bca0ecd6fac1de21e2d9d3ccaacc902865f3"
+    },
+    {
+      "path": "crates/rmux-server/src/terminal.rs",
+      "before": "100644 blob b496ea176b6d550b06ca7342a5846ef2c4409f68",
+      "after": "100644 blob 5f2c76ac1f6a2f03f4df9edf5da20d8ecead3ab9"
+    },
+    {
+      "path": "crates/rmux-server/src/terminal/profile.rs",
+      "before": "100644 blob 5854c19d98afa36ad3fdbb192b3245f3688cf4d8",
+      "after": "100644 blob 226d9012cf8f49dcd160130be8dab02bc82f13ef"
+    },
+    {
+      "path": "crates/rmux-server/src/terminal/shell_spec.rs",
+      "before": "100644 blob b3d3e811dbee67fcef3dfd09ea752289ab575d40",
+      "after": "100644 blob d0427910291ba86fa034266c6c7658d165681945"
+    },
+    {
+      "path": "crates/rmux-server/src/terminal/tests.rs",
+      "before": "100644 blob 2b2a311c4cec66adaab7939407ac1e6f2211a44f",
+      "after": "100644 blob af34d8a3e03d414765d2ae2439dbc00258916221"
+    },
+    {
+      "path": "crates/rmux-server/src/test_shell.rs",
+      "before": "100644 blob f9893e5078c8c00449b15117e1f591b5e3091208",
+      "after": "100644 blob 6d663501e24b57e8db36c650b6eff6c4c6cb1af4"
+    },
+    {
+      "path": "crates/rmux-server/src/web/leases.rs",
+      "before": "100644 blob a61a3ff57e9066a8b73eb0bf87e49c991ef989d8",
+      "after": "100644 blob 16d3da7814017ee9ced201c074392553f903be71"
+    },
+    {
+      "path": "crates/rmux-server/src/web/outbound.rs",
+      "before": "100644 blob 9670ab6de89c0cb549331190fd6dac6f2a5dfc4c",
+      "after": "100644 blob 47fbc2c940f43740d2d87b2fabb907f5e3c63905"
+    },
+    {
+      "path": "crates/rmux-server/src/web/registry.rs",
+      "before": "100644 blob 5642545cfc165dedf04f24df1baf6e428a65a5b6",
+      "after": "100644 blob 23d6bb49edadc327b73bade6bf2857263e019ab0"
+    },
+    {
+      "path": "crates/rmux-server/tests/daemon_readiness_linux.rs",
+      "before": "100644 blob 8a870a2ef160f2d5998ed12679f1e50a2a236f08",
+      "after": "100644 blob dfd0635f56d7c5f9d1b0dc8a510a978d54262e69"
+    },
+    {
+      "path": "crates/rmux-server/tests/request_end_to_end.rs",
+      "before": "100644 blob d843d5be5058bb0699356cad00f4222c0a6ba658",
+      "after": "100644 blob 3be5f14e09b5459d0a69793a2845dc1d4a0e5f94"
+    },
+    {
+      "path": "crates/rmux-server/tests/send_keys_windows.rs",
+      "before": "100644 blob 53053f2a90b41a441f185fa37dff5d0cffe7719e",
+      "after": "100644 blob 2e018bf451646856fb06af9017af21846c99f0eb"
+    },
+    {
+      "path": "crates/rmux-server/tests/status_windows.rs",
+      "before": "100644 blob 3716b04d1240e6d3fba663bd9309704175def7de",
+      "after": "100644 blob 0d30b7f382fd1ff454330897731504c400082c7a"
+    },
+    {
+      "path": "src/cli/automation/wait/quiet_race_tests.rs",
+      "before": "100644 blob ef76e9602fe5ec0b17f1be03d5ccd1720e7b7075",
+      "after": "100644 blob 52563fe6a8a062153de3075706026bbfcfdb31a5"
+    },
+    {
+      "path": "src/cli/claude_launcher.rs",
+      "before": "100644 blob 4efe116d0957fef05bdc72331a3b72224c03a129",
+      "after": "100644 blob 338619051a485ce3364f30f867d90ba7bdf8f604"
+    },
+    {
+      "path": "src/cli/claude_launcher/tmux_shim.rs",
+      "before": "100644 blob 84d673f68e5b73fd6cabdf46b10b4a740abfa253",
+      "after": "100644 blob 5aa7fe66e58edc263551966a3b47b17cabf5ad2c"
+    },
+    {
+      "path": "src/cli/diagnose/configuration.rs",
+      "before": "100644 blob e8c96f89af637211d3d9b7aae69a96cda9da2af7",
+      "after": "100644 blob c3a379d9d1dac811a150907f3934fbc87cd3f6a1"
+    },
+    {
+      "path": "src/cli/diagnose/mod.rs",
+      "before": "100644 blob a2328758b71fe291d7e7730a0f5f7f9e354f7156",
+      "after": "100644 blob bfbee9b04348f3cc3130fc53a81a06e93847f1a1"
+    },
+    {
+      "path": "src/cli/error.rs",
+      "before": "100644 blob 49cad09ebbe32ca0c6e1ff219a75003f5ff57d7f",
+      "after": "100644 blob c141464b668a961df3bd737e4e8af7a4ed438fea"
+    },
+    {
+      "path": "src/cli/json_output/tests/framing.rs",
+      "before": "100644 blob 11b1e801a13af3e4eda21791b34ed8a3029cc2e4",
+      "after": "100644 blob d6bd923e127c406ad65338144bafe5f3cf3fc232"
+    },
+    {
+      "path": "src/cli/pane_commands.rs",
+      "before": "100644 blob c370a97f8a5466679870b8104d2154dca99c9b6d",
+      "after": "100644 blob 9cd63f08817a15f83fb0cdf7d7ce2ef05466a738"
+    },
+    {
+      "path": "src/cli/pane_commands/resize_transport_tests.rs",
+      "before": "100644 blob a162837527703c649d923459d5b79bdb21e89c71",
+      "after": "100644 blob 0552d2700f3559c61414dbae07ed5b7655aff2b2"
+    },
+    {
+      "path": "src/cli/pane_commands/split_key_transport_tests.rs",
+      "before": "100644 blob 13418fb50958ab96bd1d3c32746a1a8a234064b6",
+      "after": "100644 blob 1c8c06ba796dc9d71537234dde4a43edcd9a59be"
+    },
+    {
+      "path": "src/cli/session_commands.rs",
+      "before": "100644 blob 9a6ebc36986ccc6b763908408e3442fd1bddbc44",
+      "after": "100644 blob fc707fe412164ad23e8f1b085a49e2fbecc9f3ae"
+    },
+    {
+      "path": "src/cli/session_commands/tests.rs",
+      "before": "100644 blob 8a3db1eee3c2842747cedb3a9364b209d0fa398c",
+      "after": "100644 blob bf80bc951b27db5d25b98eaa9deb122b5aa68cf1"
+    },
+    {
+      "path": "src/cli/tmux_dropin.rs",
+      "before": "100644 blob 3120221ed741e995ac21b8065a75128c6ecba432",
+      "after": "100644 blob 4758163094b3156051d3bf450e214bc45d49e8eb"
+    },
+    {
+      "path": "src/cli/window_snapshot.rs",
+      "before": "100644 blob 0aada8b08c8bd6e50a0fefe8d239e4e4b90be51a",
+      "after": "100644 blob e711e234182b837584c2f6cfd0a5472c133fbc23"
+    },
+    {
+      "path": "src/cli_args/pane.rs",
+      "before": "100644 blob f1fb9df55cd1d03ffb5364abfa4eeffd72378c24",
+      "after": "100644 blob 54fcc6e0cab34981d1601b79c5047392275e645e"
+    },
+    {
+      "path": "src/cli_args_tests/pane_io.rs",
+      "before": "100644 blob 58f254e75aaa516407c8943b616dbcd1ad7f7a81",
+      "after": "100644 blob a5e15aca1f2f2aa68cfbd722f46ec3543a710c78"
+    },
+    {
+      "path": "src/cli_test_inventory_tests.rs",
+      "before": "100644 blob 726d38233131558583b87f95e994600139d04b1c",
+      "after": "100644 blob a610aa2955678de1569d858f42a241dabfd7127a"
+    },
+    {
+      "path": "src/helper_handoff.rs",
+      "before": null,
+      "after": "100644 blob e2f5222a22977a969218ef5237793f2a5643fcfb"
+    },
+    {
+      "path": "src/main.rs",
+      "before": "100644 blob 9b7e8ae8d04453befd99e649d27b4d8ea230f9a0",
+      "after": "100644 blob 745c247146f23bd480f4bd0729a3a7714b0cc2bb"
+    },
+    {
+      "path": "src/session_inventory_tests.rs",
+      "before": "100644 blob ccc433e012d7d5fbf7c6bfc758ac0c6408c763d3",
+      "after": "100644 blob 340e970726a1ff6e0520f92eb61864a6ccdf1cba"
+    },
+    {
+      "path": "src/tiny_main.rs",
+      "before": "100644 blob 5533b12c1556946ae1df30e459787160be0b6bc8",
+      "after": "100644 blob cd956e78a253ffe7592e6cf8c6eeb8e05c37a33e"
+    },
+    {
+      "path": "src/tiny_main/command.rs",
+      "before": "100644 blob a917b82f67033ee844de03c6dccc2f78be8c90d3",
+      "after": "100644 blob b186d8eb957839bbfe6e9291623d42a3a486e4d9"
+    },
+    {
+      "path": "src/tiny_main/helper.rs",
+      "before": "100644 blob 9016f4349f878c5a8781b03417209d2ae8c883bf",
+      "after": "100644 blob f2dd5616f5dae6f0eba4f3a4dc2a31f126cca82d"
+    },
+    {
+      "path": "src/tiny_main/parse.rs",
+      "before": "100644 blob 3e1e8c8973d8b200a62f4c252a462be3379ed9d6",
+      "after": "100644 blob c8c244e8e95119a820164b686b79386761611b28"
+    },
+    {
+      "path": "src/tiny_main/runtime_execution.rs",
+      "before": "100644 blob 42c23c14871d5f2050fb7ebaf11e673437b923d8",
+      "after": "100644 blob c63b15f39c241edc0d1901d80446a0f381e0855c"
+    },
+    {
+      "path": "src/tiny_main/tests.rs",
+      "before": "100644 blob ad013385964ffed783562794360c1128d95fd640",
+      "after": "100644 blob 1cbbc4770f161176314a07aab97cc1c7deae0d7d"
+    },
+    {
+      "path": "src/tiny_main/tests/runtime_alias_perf.rs",
+      "before": "100644 blob c23ae17fc2610f80af04575348898bb540a4e096",
+      "after": "100644 blob 1cff8476532bacd180984940c973acb2817d75f7"
+    },
+    {
+      "path": "src/windows_shell.rs",
+      "before": "100644 blob 761cd847efd1146fbb8adccde088670d8f0c903c",
+      "after": "100644 blob c7118d1582e3aaf81a2157d60f14e24c5959def9"
+    },
+    {
+      "path": "tests/acceptance_cli_matrix.rs",
+      "before": "100644 blob 8b872066f6f3126076ccba3b0602d70a26896c92",
+      "after": "100644 blob 1e25464927160d48d99125d2c172e1e6bafd6292"
+    },
+    {
+      "path": "tests/attach/read_only_hardening.rs",
+      "before": null,
+      "after": "100644 blob 038774a0dca2fceb3c6938d44e5e8cbf70c72ae6"
+    },
+    {
+      "path": "tests/attach_read_only_hardening.rs",
+      "before": "100644 blob f5e77c9e64b7a85b53d355935685ecb68ffcc40f",
+      "after": null
+    },
+    {
+      "path": "tests/attach_sigkill_restore.rs",
+      "before": "100644 blob 94f62b712cbbda9873c8b4c743258ec1bfde40c4",
+      "after": null
+    },
+    {
+      "path": "tests/automation_cli.rs",
+      "before": "100644 blob 3a2ea31a372fb372ddf6ce3e65ffbb982d552a10",
+      "after": "100644 blob 743aa70b0257b60221958b232f672b93a70425b2"
+    },
+    {
+      "path": "tests/cleanup_ownership.rs",
+      "before": "100644 blob b99175005b1a2c57c02aec2f7b83ccb2e1c20519",
+      "after": null
+    },
+    {
+      "path": "tests/cli_attach_flow.rs",
+      "before": "100644 blob 1b965050fd5dbc6ffdbff5346bd7569e0cf048e0",
+      "after": "100644 blob 37580e98ffc2075f004fcd0469cc63ed62e8967a"
+    },
+    {
+      "path": "tests/cli_schema_full_tiny_equivalence/scratch.rs",
+      "before": "100644 blob 26e9ac951e0d38938e0be4f73160977bcf860551",
+      "after": "100644 blob 868e484cc01b5db315a7ae6a58f4db39a3da9e5f"
+    },
+    {
+      "path": "tests/cli_surface.rs",
+      "before": "100644 blob ceed86302312aad5da36fefb14f865d928f4356a",
+      "after": "100644 blob 752bd2ee16f53250429db7b57fc8ecb026e3d743"
+    },
+    {
+      "path": "tests/cli_surface/source_file_lifetime.rs",
+      "before": null,
+      "after": "100644 blob 951d3bf3580ea41dc5c594dc701ac0b28f66b745"
+    },
+    {
+      "path": "tests/common/owned_daemon.rs",
+      "before": "100644 blob 0380d6540ac2c5ec236483e333280c4f3cc31e55",
+      "after": "100644 blob ddbeb629770f3f7d77a97d74fa6237dc2f15108a"
+    },
+    {
+      "path": "tests/common_cross/mod.rs",
+      "before": "100644 blob a8f118f9eb4f8794198e4f222edb3aaea4079277",
+      "after": "100644 blob a69f7c494ea51b61e4e3e93377dc74f680b458e0"
+    },
+    {
+      "path": "tests/daemon/attach_sigkill_restore.rs",
+      "before": null,
+      "after": "100644 blob 3dbe040d14b28706449838856548b32223eaa970"
+    },
+    {
+      "path": "tests/daemon/cleanup_ownership.rs",
+      "before": null,
+      "after": "100644 blob c1a0e49adedbb4f083ec29995cdb0a1f7877003f"
+    },
+    {
+      "path": "tests/daemon/pane_memory_release.rs",
+      "before": null,
+      "after": "100644 blob b9eed487aa40546920e84037f05242553931b742"
+    },
+    {
+      "path": "tests/diagnose_acceptance.rs",
+      "before": "100644 blob f75745b9c50711a37533b621562382d4b649d91c",
+      "after": "100644 blob d4f28e47999a24bc20f5f430dd3fe48cb8f9e508"
+    },
+    {
+      "path": "tests/diagnostic_endpoint_isolation.rs",
+      "before": "100644 blob cf1cea2727a6cf6bb469e4d653e669e522009962",
+      "after": "100644 blob 5a7eb8e0313d1a5cd83e3151f4f306c878351c84"
+    },
+    {
+      "path": "tests/empty_daemon_control_lifecycle.rs",
+      "before": "100644 blob c8b8765d4fdaebe278e858dd8b6bfd04c44510e9",
+      "after": "100644 blob e71cb6aa4fe0b317e50254fc6f9be46eca71407a"
+    },
+    {
+      "path": "tests/executable_fixture_spec.rs",
+      "before": "100644 blob 5de7f5ed7833ea3e848948d1b0d2ba91fecc39af",
+      "after": "100644 blob 2f8ce5d5ed4781cf2c57699787495c317701d54e"
+    },
+    {
+      "path": "tests/harness_endpoint_isolation.rs",
+      "before": "100644 blob 783636b3f7a65b543f2668fd3fdb87945bc362dc",
+      "after": null
+    },
+    {
+      "path": "tests/pane_memory_release.rs",
+      "before": "100644 blob 55b3fc48b738f1af623fad9f4975f45b77402b0b",
+      "after": null
+    },
+    {
+      "path": "tests/queued_server_startup.rs",
+      "before": "100644 blob c265d52ee50a72d895676d9fc94d6bb6598d7213",
+      "after": "100644 blob 27c4beb53b03041098ba57a79277010d1d4978ab"
+    },
+    {
+      "path": "tests/release_automation_spec.rs",
+      "before": "100644 blob 1ae22c368cefb937bef6537df8290ad66843dec7",
+      "after": "100644 blob fa8f6307d2b38215f02af1c57605074bf819f7ea"
+    },
+    {
+      "path": "tests/release_candidate_spec.rs",
+      "before": "100644 blob bcfa942ece4a473f314759b668e1fa4f1803c7a0",
+      "after": "100644 blob 4c6cb54dc8c6849e72690723788765d2ed54eaed"
+    },
+    {
+      "path": "tests/release_channel_kind_spec.rs",
+      "before": "100644 blob fbb149820afc32b4e75e08b66b48b0672b2d57a0",
+      "after": "100644 blob fc8a41400233e44894cb0c4e4a46a5bab61d7fda"
+    },
+    {
+      "path": "tests/release_controller_ci_spec.rs",
+      "before": null,
+      "after": "100644 blob edb0b315a9303e61be86e81dd87ccc68217a9574"
+    },
+    {
+      "path": "tests/release_downstream_workflows_spec.rs",
+      "before": "100644 blob 6bacc87920a715c83ff8ceccf97146795c7f9a2f",
+      "after": "100644 blob 3162cad0a7afec7a2b024c9d042fcb4ad6b247fe"
+    },
+    {
+      "path": "tests/release_downstream_writer_spec.rs",
+      "before": "100644 blob 218aaf638a7e4241d623e90397d5e1b15330eb6d",
+      "after": "100644 blob b66bc3e3e42632e7da8bc141985ea6f340772be4"
+    },
+    {
+      "path": "tests/release_github_publisher_spec.rs",
+      "before": "100644 blob 95335c80f707b289f05f4f71895d84dd48d3d15a",
+      "after": "100644 blob 7bbd15c1f2e00179a9cd505fac8510468ac72c5c"
+    },
+    {
+      "path": "tests/release_linux_repository_recovery_spec.rs",
+      "before": "100644 blob b7e714e616925120526361c47e7336fd782bd2b5",
+      "after": "100644 blob b167b1fec30724384f23ec180846f904bf906d78"
+    },
+    {
+      "path": "tests/release_promotion_evidence_spec.rs",
+      "before": "100644 blob 9b62992d0367075cad0417ba8f8b3f7b8893e91f",
+      "after": "100644 blob 7bda54025cfe6e210479338eca4e86c5e4ae6856"
+    },
+    {
+      "path": "tests/release_receipt_attestation_spec.rs",
+      "before": "100644 blob 77f61fdfff8167acc1532e9373929b592fbecb39",
+      "after": "100644 blob d03cc43cd572418d3ea1baa8e718ddf9617f26e8"
+    },
+    {
+      "path": "tests/release_receipt_recovery_spec.rs",
+      "before": "100644 blob f695a07c5f13f3711ee72b31def10970a520e9a8",
+      "after": "100644 blob 188d0050ff7a94b0253ef4390b595647416c3e2b"
+    },
+    {
+      "path": "tests/release_tag_contract_spec.rs",
+      "before": "100644 blob 35fb5390c0390dd078c65c1383826fe3c641c181",
+      "after": "100644 blob a01019786aa35ea3ad52cc8e7cc932a1408f3491"
+    },
+    {
+      "path": "tests/sessions.rs",
+      "before": "100644 blob 022a220d39cefdba9a42e3d6383a8f1ff1ee5da6",
+      "after": "100644 blob d028d8d980c02126b7f3553d6252b934d2f706da"
+    },
+    {
+      "path": "tests/socket_dropin.rs",
+      "before": "100644 blob 1916041fd54ed2739a5445642a3ec4947b4665f3",
+      "after": "100644 blob d33318ea46b67311b8c5d84efbf1239ffedd745a"
+    },
+    {
+      "path": "tests/support/harness_endpoint_isolation.rs",
+      "before": null,
+      "after": "100644 blob b910be7c71db0052009722c0848db93ac7b92140"
+    },
+    {
+      "path": "tests/support/private_endpoint.rs",
+      "before": "100644 blob 52e793159ff6a26761cae58ced6831f3334e0241",
+      "after": "100644 blob 19c8f623ebfdfd4f1beb9b649b9790687e7e0ec3"
+    },
+    {
+      "path": "tests/support/public_api_compile_fail.rs",
+      "before": "100644 blob 36e133781e2953aede167476d1f34472e39acd16",
+      "after": "100644 blob 8dbf6e412fcc73c1003cbd09c626e7bc20356fba"
+    },
+    {
+      "path": "tests/support/windows_cleanup.rs",
+      "before": null,
+      "after": "100644 blob 3ab41b3d25bc17a870f65dfa763041609e9d69d9"
+    },
+    {
+      "path": "tests/support/windows_cli_serial.rs",
+      "before": "100644 blob b3c920d6c1c5f160fde2637c08b0668bb41567c8",
+      "after": "100644 blob 0ba675d8f5ff89b5ef0a594a707a4c79c133588e"
+    },
+    {
+      "path": "tests/support/windows_key.rs",
+      "before": null,
+      "after": "100644 blob 6f7cf3654138e2aff0e08aaddfed3f8093dabcfd"
+    },
+    {
+      "path": "tests/tmux_compat_surface_matrix/choose_client_rows.rs",
+      "before": null,
+      "after": "100644 blob e1eb51ff9699521df45c0cc898d0e329b11d41ea"
+    },
+    {
+      "path": "tests/tmux_compat_surface_matrix/client_control.rs",
+      "before": "100644 blob caa96c185c9cda92da10797e8cf0e252911b45aa",
+      "after": "100644 blob dd41d287aa6f01f3a710640cd9b8e3bd0344feb7"
+    },
+    {
+      "path": "tests/tmux_compat_surface_matrix/copy_viewport.rs",
+      "before": "100644 blob 624625e1bce37a85545f8e425acee140ac256733",
+      "after": "100644 blob eb7cfb876405ec0e672584b1dd43c23f42ac7778"
+    },
+    {
+      "path": "tests/tmux_compat_surface_matrix/copy_viewport/oracle.rs",
+      "before": "100644 blob 24987ff95575500cfe0d28e94a7e23017949eb24",
+      "after": "100644 blob 43c6da7d06ebb7d3ec25720830e1edf8bf686656"
+    },
+    {
+      "path": "tests/tmux_compat_surface_matrix/copy_viewport/oracle/boundary.rs",
+      "before": "100644 blob 7b7135cbc7676fda97021aa3f49ce44d738af05f",
+      "after": "100644 blob 9e0b0c737e5acc0a2f5ab4855f6df8d83bf2ddef"
+    },
+    {
+      "path": "tests/tmux_compat_surface_matrix/copy_viewport/tests.rs",
+      "before": "100644 blob 1ba079cd8ae91286fd12352f85bb55585b9a77a0",
+      "after": "100644 blob 7106df5023652cad8e82283cad68d7b776e0cbc7"
+    },
+    {
+      "path": "tests/tmux_compat_surface_matrix/support.rs",
+      "before": "100644 blob b02f476e95cfa4503e29ca9e4e66722f8da97115",
+      "after": "100644 blob 517470541be71ad976b34af2bdb5f71392d2372b"
+    },
+    {
+      "path": "tests/unix_daemon_resource_acceptance.rs",
+      "before": "100644 blob 4567f2d11f7022470c5f82dfd7eb1af7dc77b768",
+      "after": "100644 blob 982a15a8fb078fa0575eec1d20d79e04a2f3ed5a"
+    },
+    {
+      "path": "tests/unix_default_config_identity.rs",
+      "before": "100644 blob b947d3cc395e457c107c490d37a67bc2d5bd7998",
+      "after": "100644 blob 19efacd8dd87b3bb69336e15633d0ae744945789"
+    },
+    {
+      "path": "tests/unix_startup_config_acceptance.rs",
+      "before": "100644 blob 5e478b689cf4266d4013874a57b6596706196920",
+      "after": "100644 blob 709006b8b04c34b4adb7d1366313470704c59fa4"
+    },
+    {
+      "path": "tests/windows_attach_exit.rs",
+      "before": "100644 blob 90e360c78eef206e64c20a206b43ac1bc4e8401d",
+      "after": "100644 blob 7da9ab7f1ec5c6eef97af541ef552c22a6ad281a"
+    },
+    {
+      "path": "tests/windows_buffer_editor.rs",
+      "before": null,
+      "after": "100644 blob 11762919c84b78eaa17e4bfb1d82ab9d65302353"
+    },
+    {
+      "path": "tests/windows_cli_serial_spec.rs",
+      "before": null,
+      "after": "100644 blob f35d456df4be7ee6ea2e1a40ce2f30aa33dcaa31"
+    },
+    {
+      "path": "tests/windows_package_nextest_spec.rs",
+      "before": "100644 blob 23b02fd9c1771dd8c2dc81fe41de07f09194c8fe",
+      "after": "100644 blob 715c55ab486b6d2e6c416db1abcc87616e95bbe8"
+    },
+    {
+      "path": "xtask/src/msrv/context_tests.rs",
+      "before": "100644 blob 20685ff27d811d59fcd910d746bbdab14d019053",
+      "after": "100644 blob ac49e82e9553187b1ecee061ae23220c9010156e"
+    }
+  ],
+  "previous": {
+    "origin_source_sha256": "d9785cf97b6c6ad9c976978b2b4885b7b347ceb304087291e14e9fc7a88d3682",
+    "source_sha256": "292ba9e736c6675e1c9389af105e185a57fecab65c7477ef5dc53dbb73a595ec",
+    "policy_sha256": "2417461c650f8cf24abe8b65a14c095b58fed2ca69a5bb002f0fd21ef5b10729",
+    "changes": [
+      {
+        "path": "tests/release_automation_spec.rs",
+        "before": "100644 blob aa0c746d859196c4ed27dc7bb92810274b8e3b3a",
+        "after": "100644 blob 1ae22c368cefb937bef6537df8290ad66843dec7"
+      },
+      {
+        "path": "src/tiny_main/pane_transport.rs",
+        "before": "100644 blob 11b50ed268e9480b207e626d2546b60df4c278f4",
+        "after": "100644 blob ad104ce9e3d32cc8af886de41bdaa70ddedd4cd3"
+      },
+      {
+        "path": "src/tiny_main/tests.rs",
+        "before": "100644 blob bdc4f8efa2137f4f0f7172a5ba77534e051eaab8",
+        "after": "100644 blob ad013385964ffed783562794360c1128d95fd640"
+      },
+      {
+        "path": "src/tiny_main/tests/source_file_input.rs",
+        "before": null,
+        "after": "100644 blob 57c417ac61d74b8c2e179c27cb213b1d6be7b5ac"
+      }
+    ],
+    "schema": "rmux-public-source-admission/2"
+  }
+}

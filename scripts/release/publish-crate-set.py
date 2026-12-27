@@ -204,21 +204,6 @@ def wait_for_exact(name: str, version: str, expected: Path) -> None:
     raise ValueError(f"published crate did not become visible: {name}")
 
 
-def verify_first_publication(packages: list[dict], version: str) -> None:
-    # The OIDC writer cannot create this new name. Check before publishing any
-    # dependencies, rather than discovering it halfway through an immutable set.
-    if version != "0.11.0":
-        return
-    bootstrap = next((p for p in packages if p["name"] == "rmux-bootstrap"), None)
-    if bootstrap is None:
-        raise ValueError("canonical crate set is missing rmux-bootstrap")
-    existing = registry_bytes("rmux-bootstrap", version)
-    if existing is None:
-        raise ValueError("first publication of rmux-bootstrap requires approved onboarding; no crates uploaded")
-    if hashlib.sha256(existing).hexdigest() != bootstrap["sha256"]:
-        raise ValueError("existing crates.io bytes differ: rmux-bootstrap")
-
-
 def execute(args: argparse.Namespace) -> None:
     if (
         SOURCE_SHA.fullmatch(args.source_sha) is None
@@ -237,7 +222,6 @@ def execute(args: argparse.Namespace) -> None:
     packages = validate(
         manifest, extracted, source_sha=args.source_sha, version=version
     )
-    verify_first_publication(packages, version)
     cargo_target = args.target_dir / "cargo"
     mutated = False
     for package in packages:

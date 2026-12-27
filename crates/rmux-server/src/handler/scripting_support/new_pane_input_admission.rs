@@ -1,10 +1,11 @@
 //! `new-pane -I` admission: one command, its finished payload, one execution.
-use rmux_core::command_parser::CommandArgument;
+use rmux_core::command_parser::{CommandArgument, SOURCE_FILE_MAX_COMMAND_BYTES};
 use rmux_proto::{
     NewPaneInputV1Request, NewPaneInputV1Response, Response, RmuxError,
     NEW_PANE_INPUT_V1_REQUIRED_CAPABILITIES,
 };
 
+use super::parser_context::command_parser_from_state;
 use super::queue::{QueueCommandAction, QueueExecutionContext, QueueMode};
 use super::{RequestHandler, QUEUED_COMMAND_CONTEXT};
 
@@ -26,12 +27,33 @@ impl RequestHandler {
         requester_pid: u32,
         offer: NewPaneInputV1Request,
     ) -> Result<NewPaneInputV1Response, RmuxError> {
-        super::parser_context::validate_input_offer(
-            &offer.handshake,
-            NEW_PANE_INPUT_V1_REQUIRED_CAPABILITIES,
-            "new-pane",
-        )?;
-        let parsed = self.parse_input_offer(&offer.arguments).await?;
+        offer
+            .handshake
+            .validate_against(&super::super::dispatch_support::supported_capabilities())?;
+        // The offer uses all three and none implies another, so the peer has to
+        // have asked for all three: the input capability itself, the runtime
+        // execution this admission performs, and the explicit floating pane it
+        // creates. A missing one is refused here, before anything is parsed.
+        for required in NEW_PANE_INPUT_V1_REQUIRED_CAPABILITIES {
+            if !offer
+                .handshake
+                .required_capabilities
+                .iter()
+                .any(|capability| capability == required)
+            {
+                return Err(RmuxError::Server(format!(
+                    "new-pane input offer does not require {required}"
+                )));
+            }
+        }
+        let parsed = {
+            let state = self.state.lock().await;
+            command_parser_from_state(&state)
+                .with_exact_commands(rmux_core::command_inventory::RMUX_EXTENSION_COMMANDS)
+                .with_max_command_bytes(SOURCE_FILE_MAX_COMMAND_BYTES)
+                .parse_arguments_with_assignments(&offer.arguments)
+                .map_err(super::command_parse_error_to_rmux)?
+        };
         let [command] = parsed.commands() else {
             return Err(RmuxError::Server(
                 "new-pane input offer requires exactly one command".to_owned(),

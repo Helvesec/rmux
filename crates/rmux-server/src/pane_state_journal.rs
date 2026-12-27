@@ -1458,6 +1458,80 @@ mod tests {
     }
 
     #[test]
+    fn terminal_exit_details_follow_connection_negotiation_for_live_and_late_subscribers() {
+        for late in [false, true] {
+            for negotiated in [false, true] {
+                for reason in [
+                    PaneStateClosedReason::Exited,
+                    PaneStateClosedReason::DiedKept,
+                    PaneStateClosedReason::Killed,
+                ] {
+                    for (exit_status, exit_signal) in [
+                        (Some(0), None),
+                        (Some(37), None),
+                        (None, Some(15)),
+                        (None, None),
+                        (Some(-1073741510), None),
+                    ] {
+                        let mut journal = PaneStateJournal::new(8);
+                        journal.set_connection_exit_events(7, negotiated);
+                        let include = PaneStateInclude {
+                            title: false,
+                            options: false,
+                            foreground: false,
+                        };
+                        let live = if late {
+                            None
+                        } else {
+                            Some(journal.subscribe(7, pane_id(1), include).unwrap())
+                        };
+                        let revision = journal.push(
+                            pane_id(1),
+                            Some(1),
+                            PaneStateChange::Closed {
+                                reason,
+                                exit_status,
+                                exit_signal,
+                            },
+                        );
+                        assert!(journal.mark_pane_closed(pane_id(1)));
+                        journal.remember_pane_closed_event(
+                            pane_id(1),
+                            reason,
+                            revision,
+                            exit_status,
+                            exit_signal,
+                        );
+                        let subscription = live
+                            .unwrap_or_else(|| journal.subscribe(7, pane_id(1), include).unwrap());
+                        let mut events = Vec::new();
+                        assert!(matches!(
+                            journal.read_after(7, subscription, 0, 16, &mut events),
+                            Ok(PaneStateRead::Ready { event_count: 1, .. })
+                        ));
+                        let expected = if negotiated && reason != PaneStateClosedReason::Killed {
+                            PaneStateEventDto::Exited {
+                                revision,
+                                pane_id: pane_id(1),
+                                reason,
+                                exit_status,
+                                exit_signal,
+                            }
+                        } else {
+                            PaneStateEventDto::Closed {
+                                revision,
+                                pane_id: pane_id(1),
+                                reason,
+                            }
+                        };
+                        assert_eq!(events, vec![expected]);
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
     fn late_subscription_without_the_exit_capability_receives_the_legacy_closed() {
         // The same starvation scenario over a connection that never
         // negotiated the exit capability: the retained close is still

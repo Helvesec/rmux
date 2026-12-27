@@ -95,6 +95,7 @@ fn option_registry_matches_frozen_tmux_option_names() {
     };
     let registry_names = registry::registry()
         .iter()
+        .filter(|entry| entry.name() != "application-clipboard")
         .map(|entry| entry.name().to_owned())
         .collect();
 
@@ -416,4 +417,24 @@ fn array_separator_is_a_character_set_and_preserves_other_bytes() {
         let actual = super::super::mutation::split_array_assignment(input, query.separator());
         assert_eq!(actual, expected, "{name}");
     }
+}
+
+#[test]
+fn application_clipboard_is_a_named_rmux_extension_with_no_wire_tag() {
+    let option = resolve_option_name("application-clipboard").unwrap();
+    assert_eq!(option.known_option(), None);
+    assert_eq!(option.canonical_name(), "application-clipboard");
+    let metadata = registry::registry()
+        .iter()
+        .find(|entry| entry.name() == "application-clipboard")
+        .unwrap();
+    assert_eq!(metadata.scope_mask(), registry::SCOPE_SERVER);
+    assert_eq!(
+        metadata.value_type(),
+        registry::OptionValueType::Choice(&["auto", "off"])
+    );
+    assert_eq!(
+        metadata.default_value(),
+        registry::DefaultValue::Scalar("auto")
+    );
 }

@@ -21,6 +21,8 @@ pub use argument_check::{
 };
 mod control_size;
 pub use control_size::ControlClientSize;
+mod isolated_pane;
+pub use isolated_pane::IsolatedPane;
 mod pan_adjustment;
 pub use pan_adjustment::parse_pan_adjustment;
 mod error;
@@ -504,6 +506,11 @@ fn ensure_command_length(
         return Err(CommandParseError::new(line, "command too long"));
     }
     Ok(())
+}
+
+/// Checks a parsed command against the CLI byte budget, including argument separators.
+pub fn check_argv_length(command: &ParsedCommand) -> Result<(), CommandParseError> {
+    ensure_parsed_command_length(command, DEFAULT_MAX_COMMAND_BYTES)
 }
 
 fn ensure_parsed_command_lengths(

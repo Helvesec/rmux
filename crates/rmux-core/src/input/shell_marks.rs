@@ -6,13 +6,25 @@ use super::{InputParser, ScreenWriter};
 pub(crate) enum ShellMark {
     Prompt,
     Output,
+    Finished,
 }
 
 impl ShellMark {
     pub(crate) fn parse(data: &str) -> Option<Self> {
-        match data.split(';').next()? {
+        let mut fields = data.split(';');
+        match fields.next()? {
             "A" => Some(Self::Prompt),
             "C" => Some(Self::Output),
+            // D may omit the exit status. Do not close an epoch on a
+            // malformed status, even when the command token is exact.
+            "D" => {
+                if let Some(code) = fields.next() {
+                    if !code.bytes().all(|c| c.is_ascii_digit()) || code.parse::<u8>().is_err() {
+                        return None;
+                    }
+                }
+                Some(Self::Finished)
+            }
             _ => None,
         }
     }
@@ -26,8 +38,7 @@ impl InputParser {
     ) {
         match self.ch {
             0x07 => writer.osc_shell_integration(data),
-            // The common OSC parser exits on ESC; only OSC 133 defers its
-            // effect until the next byte proves this is an ST terminator.
+            // Like OSC 7501, defer the effect until the next byte confirms ST.
             0x1b => self.pending_shell_integration = Some(data.to_owned()),
             _ => {} // CAN/SUB cancel the mark, as do malformed terminators.
         }

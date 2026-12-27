@@ -214,7 +214,8 @@ impl RequestHandler {
                                             window_id: Some(window_id.as_u32()),
                                             window_name: Some(window_name.clone()),
                                         },
-                                    );
+                                    )
+                                    .with_pane_exit_metadata(metadata);
                                     (batch, event)
                                 },
                             );

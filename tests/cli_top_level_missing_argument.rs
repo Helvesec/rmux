@@ -1,3 +1,6 @@
+#[path = "support/private_endpoint.rs"]
+mod private_endpoint;
+
 use std::process::{Command, Output, Stdio};
 
 // Measured with tmux 3.7b: only branding differs for this diagnostic.
@@ -8,12 +11,18 @@ fn run(args: &[&str], tmux: bool) -> Output {
         "CARGO_BIN_EXE_rmux"
     )));
     command
+        .arg("-S")
+        .arg(private_endpoint::socket_path(&format!(
+            "rmux-cli-missing-argument-{}",
+            std::process::id()
+        )))
         .args(["-N", "-L"])
         .arg(format!("rmux-cli-missing-argument-{}", std::process::id()))
         .args(args)
         .env_remove("TMUX")
         .env_remove("TMUX_PANE")
         .env_remove("RMUX")
+        .env_remove("RMUX_PANE")
         .env_remove("RMUX_INTERNAL_INVOKED_AS_TMUX")
         .stdin(Stdio::null());
     if tmux {

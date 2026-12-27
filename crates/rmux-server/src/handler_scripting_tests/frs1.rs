@@ -57,6 +57,17 @@ pub(super) async fn setup_quiet_window(name: &str) -> (RequestHandler, SessionNa
     (handler, name)
 }
 
+/// Holds reader-alert application so a full `Window` comparison observes only
+/// the command under test. A live PTY can still publish a startup, resize or
+/// focus tail after its startup finished, and that flush may cross a second
+/// boundary and move `activity_at`. Pending alerts are delayed, never dropped:
+/// they apply as soon as the guard is released.
+pub(super) async fn hold_reader_alert_dispatch(
+    handler: &RequestHandler,
+) -> tokio::sync::MutexGuard<'_, ()> {
+    handler.pane_alert_dispatch.lock().await
+}
+
 pub(super) async fn wait_for_quiet_window_terminals(handler: &RequestHandler, name: &SessionName) {
     let current = window(handler, name).await;
     for pane in current.panes() {

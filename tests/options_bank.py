@@ -194,6 +194,29 @@ def bound_commands(receipt, command_ids, option_name, operations, contract):
     return {x['role']: x for x in commands}
 
 
+RMUX_EXTENSIONS = {'application-clipboard': {'id': 'named:application-clipboard', 'wire_symbol': None}}
+
+
+def option_domains(registry):
+    """Exact tmux parity plus a closed, named RMUX extension allowlist."""
+    identities = canonical_registry_identities()
+    require(all(identities.get(name) == identity for name, identity in RMUX_EXTENSIONS.items()),
+            'canonical extension identity')
+    parity = set(identities) - set(RMUX_EXTENSIONS)
+    ordinary = registry['oracle']['ordinary_names']
+    require(len(ordinary) == len(set(ordinary)), 'duplicate oracle name')
+    require(len(ordinary) == 153 and set(ordinary) == parity,
+            'independent oracle name set mismatch')
+    return {'tmux153': sorted(parity), 'rmux': sorted(RMUX_EXTENSIONS)}
+
+
+def native_inventory_gate(names, registry, phase):
+    require(phase in ('oracle', 'candidate'), 'native inventory phase')
+    domains = option_domains(registry)
+    expected = set(domains['tmux153']) | (set(domains['rmux']) if phase == 'candidate' else set())
+    require(names == expected, 'independent native option inventory')
+
+
 def inventory_gate(registry, contract):
     structure_gate(registry, contract)
     oracle = registry['oracle']
@@ -206,7 +229,7 @@ def inventory_gate(registry, contract):
     names = [entry['name'] for entry in options]
     require(len(ids) == len(set(ids)) == registry['registry_count'], 'registry cardinality/IDs')
     require(len(names) == len(set(names)), 'duplicate name')
-    require(set(names) == set(oracle['ordinary_names']), 'independent oracle name set mismatch')
+    option_domains(registry)
     identities = canonical_registry_identities()
     require(set(names)==set(identities), 'canonical registry population')
     require(all(entry['id']==identities[entry['name']]['id'] and entry['wire_symbol']==identities[entry['name']]['wire_symbol'] for entry in options), 'canonical stable ID association')
@@ -1615,7 +1638,7 @@ def self_test():
     identities = canonical_registry_identities()
     registry = {'schema': 1, 'registry_count': len(identities), 'target_os': 'linux',
                 'registry_symbol': 'registry::table::OPTIONS',
-                'oracle': {**contract['oracle_identity'], 'ordinary_names': list(identities)},
+                'oracle': {**contract['oracle_identity'], 'ordinary_names': sorted(set(identities) - set(RMUX_EXTENSIONS))},
                 'options': [{'name': name, **identity,
                              'scopes': ['server' if name == 'message-limit' else 'session'],
                              'default': 'fixture', 'value_type': 'Number',

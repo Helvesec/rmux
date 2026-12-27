@@ -559,4 +559,6 @@ async fn program_status_expires_when_handler_records_pane_exit() {
     assert_eq!(transcript.lock().program_status().records().len(), 1);
 }
 
+#[cfg(unix)]
+mod program_status_delayed_batch_tests;
 mod program_status_presentation_tests;

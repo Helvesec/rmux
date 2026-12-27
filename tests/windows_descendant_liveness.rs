@@ -3,6 +3,9 @@
 #[path = "support/windows_cli_serial.rs"]
 mod windows_cli_serial;
 
+#[path = "support/private_endpoint.rs"]
+mod private_endpoint;
+
 use std::error::Error;
 use std::ffi::{c_void, OsStr, OsString};
 use std::fs;
@@ -411,6 +414,8 @@ where
         .map(|arg| arg.as_ref().to_os_string())
         .collect::<Vec<OsString>>();
     Command::new(binary)
+        .arg("-S")
+        .arg(private_endpoint::socket_path(label))
         .arg("-L")
         .arg(label)
         .args(args)
@@ -583,6 +588,8 @@ impl RmuxServerGuard {
 impl Drop for RmuxServerGuard {
     fn drop(&mut self) {
         let _ = Command::new(&self.binary)
+            .arg("-S")
+            .arg(private_endpoint::socket_path(&self.label))
             .arg("-L")
             .arg(&self.label)
             .arg("kill-server")

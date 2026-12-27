@@ -13,6 +13,13 @@
     "scripts/source-inventory/Cargo.toml": "tooling",
     "xtask/Cargo.toml": "tooling"
   },
+  "cargo_manifest_fixtures": {
+    "tests/fixtures/release-history-0.11.0/Cargo.toml": {
+      "sha256": "5f699f255f2e06aae766523f829482778b6ff19990b9a302302ea74968514e66",
+      "consumer": "scripts/test_local_release_history.py",
+      "evidence": "Frozen 0.11.0 manifest consumed as data, not compiled; source.json binds its exact bytes."
+    }
+  },
   "document_groups": [
     {
       "members": {
@@ -20,7 +27,7 @@
           "b3ce0af6b8d1038da9a0b265546d560feb2453d7"
         ],
         "benches/perf/qualification/README.md": [
-          "3fb27904858d1427d8c79c5ad0a1fb85ed3e33b1"
+          "e50ef02d0f040860a395b535d4f7b04885b230b8"
         ]
       },
       "responsibility": {
@@ -158,7 +165,7 @@
           "95daba3e27392e6471022f9c18a18bf6657471b8",
           "0bb8ec4706c487d8ae7e265cac618830fe7d3bdc",
           "5e8ac84cbdc5a064454bb5fb009bafe24de6e6ee",
-          "9604fbf65542bde3eb0882740819d046e7e59f2f"
+          "4fea3b75728903fb364a793c853b3c25fb06080c"
         ]
       },
       "responsibility": {
@@ -217,8 +224,18 @@
         "82d53912f6e13a75959fa570fd84e2d0a302e515",
         "4ca0c36307fcaf56276dbbdc56c49a2380cdac14",
         "f82e9d2a82c4dccdcc6bfaf1058612cfff3c8943",
-        "768d7a12df58cabb36ca3f5ff62774a375ebf13c",
-        "fef2c68700c4036d6207e72862bf8bbab0f2d96c"
+        "3e13fcb7e1e9e325048591efc01b2ba77b7aaeb8",
+        "886c69165862d3fe161e7afab05edec88f21c7c7",
+        "acc1be2826240843c66854c61a786e8af187a368",
+        "9422870f59d4ac0a0faa98a7076f2e45a4b880c5",
+        "e40ecffda98a9b0be7893dbab0c252a4f94f2d43",
+        "cb2b683a698a35006039aeb9b53a3a949ee61b85",
+        "56f24071425006890deebee95399aa0202bf8695",
+        "8514891db8f39bab36408db471d687dc1803ea70",
+        "b224027f33866a6aa3a39aa818770cb4de041e61",
+        "c0014752b137666d8342ce52e482f6ba69ea5e59",
+        "67ce367df71edc09bf0d43ea0ea426ca8281552e",
+        "0e20636450ffaf9ab02d101b9eaa7f8a9a929425"
       ]
     },
     "CODE_OF_CONDUCT.md": {
@@ -366,7 +383,8 @@
         "ea6268be32cfc137fe9f39c17958887539da1460",
         "65f3272bfb6ac14e2ead8fe998aa18e2c362601c",
         "de3103550094956b68b036ad7c44f93d3f849bfa",
-        "3859294411f56156553f30a1376a9cd52b73c855"
+        "3859294411f56156553f30a1376a9cd52b73c855",
+        "257641b5a9f54df780d947bbdaf36f6ab919d429"
       ]
     },
     "SECURITY.md": {
@@ -442,14 +460,15 @@
         "scripts/pin_revisions.py",
         "Manual independent R2 review of archived evidence"
       ],
-      "freshness": "D161 publication generation; source R2 proof remains byte-exact under its original digest. This locator is not a new R2 verdict.",
+      "freshness": "D161 publication generation; the locator binds the source R2 proof by size and SHA-256. This locator is not a new R2 verdict.",
       "owner": "RMUX maintainers; S1 publication, independent R2 original attribution",
-      "role": "Portable publication locator for the independently sealed R2 D147/D152 evidence; original bytes are bound by publications.json and retained in Git history.",
+      "role": "Portable publication locator for the independently sealed R2 D147/D152 evidence; original bytes are bound by publications.json and its size/SHA-256 locator, and are absent from the squashed public history.",
       "source": [
         "benches/perf/qualification/pin-revision-proofs/R2-D155-PIN-SCOPE-INDEPENDENT-PROOF-223/PREUVE.md"
       ],
       "source_blobs": [
-        "d48bdb1b8d5e8f985edf11cae6aea813173b881a"
+        "d48bdb1b8d5e8f985edf11cae6aea813173b881a",
+        "dcb42eab70e83a73da7931d5688954d98359bffe"
       ]
     },
     "benches/perf/qualification/pin-revision-proofs/R2-D155-PIN-SCOPE-INDEPENDENT-PROOF-223/REVUE.md": {
@@ -484,7 +503,8 @@
       "source_blobs": [
         "88adc33d7f214a3fd6f22f1b6e4dfdf4e19ba6b8",
         "534cfcd1fd926c7c720cf5f5ad729ba54c290ea1",
-        "8d9f52be8e206af32eaa72784a19f9975a71fd76"
+        "8d9f52be8e206af32eaa72784a19f9975a71fd76",
+        "4fc6eee58b6195751371b4a37f7289f0b9aa3258"
       ]
     },
     "crates/ratatui-rmux/LICENSE-APACHE": {
@@ -531,9 +551,8 @@
       "source_blobs": [
         "de14a4c9d39231cfc490f8df052e58ebbbb48481",
         "ded7c46e92189b4a3df6624385fc3676059ff816",
-        "d9d6e86c1a47a3bbe892e634b4443b8e14455af8",
-        "d33d9306dd022300ed38ef28cd723fd7cb7ebf22",
-        "e27c6b6f5adc0af4d3afdab1073a7977b34692a4"
+        "c5fc6eff347eb587900c41e19212df9da8d9eebd",
+        "dfd149345df2e238f98d4a0d86a4f02d29a07f66"
       ]
     },
     "crates/rmux-client/README.md": {
@@ -702,8 +721,7 @@
         "271e115bf96cbead7623b44bf5004c98c68b7ada",
         "2b12255c274ab65244c3250fd211ed2954f4f770",
         "0ef1bb81cba42ec64c90aedf4a4e162ca191ea26",
-        "da7708183c78056af08b3e13fc5a8773be29ccde",
-        "3b9bdf1dc2098c3b015c957363af7ae717d5c519"
+        "9f7ad2197fc5db160d4d81b7e5b83af6a2a5fefb"
       ]
     },
     "crates/rmux-proto/REGISTRY.md": {
@@ -720,8 +738,7 @@
       ],
       "source_blobs": [
         "99a8a0d0d6d82cc78f0ed410139777204378835f",
-        "336b07d113ebacc214966c65564affb0715fad65",
-        "07848a68c25d21f66d834c1ea7bd036273280f09",
+        "d7c0032c9b767bbcbfc5c389f7073474d45e820d",
         "5227fb831137bd7d908b0baa135671b3e2ac1b7f"
       ]
     },
@@ -783,12 +800,9 @@
       ],
       "source_blobs": [
         "a5a267fce968ec185d38bdf27888d1a43abb1f60",
-        "641ca83839a2e6c9689c7ac6d651108d2d019c58",
-        "b2ed32c5d011e8dada855ff7bfe55165bfcdab34",
-        "a0a4e1ed96e488365f79aba203d974c6d461b47e",
-        "f4aae6e37822e49484e7031913e9b6e76af71a4d",
-        "6d347859afcac5efadd9ac24bb06d87408fa119a",
-        "8c254eb1dcc4d95e2e92a0ac78f664d050930dfa"
+        "f8bbd2db3f93dd182cd83b45a393c4e9d2ed5459",
+        "80a465ab2b0de9bfeb8d2896cfa8c21a424c9413",
+        "7c0cdf214eb103a8aa07c90b4b4615b5dde588e2"
       ]
     },
     "crates/rmux-sdk/tests/fixtures/size-boundary/removed-conversions.md": {
@@ -926,7 +940,7 @@
         "docs/ARCHITECTURE.md"
       ],
       "source_blobs": [
-        "bf628be719926cddd4a9542039a69ee2883a8dca"
+        "2f4dba43c2d054ec50e0f9be984627acfc9f6c07"
       ]
     },
     "docs/README.md": {
@@ -1025,7 +1039,12 @@
       ],
       "source_blobs": [
         "65bf16523bd3de716f86b01d9f2f410fecd01fff",
-        "f52eca569ba8bfb3902ef701c713ad13996c9a4b"
+        "f52eca569ba8bfb3902ef701c713ad13996c9a4b",
+        "9b59611c81989b53452cca74fd58742ae9dcd508",
+        "214b2df9da98d1ec551ea36db045d88bd6f98e35",
+        "5758913fa0e77d79a9daffc7319ad8a99971294a",
+        "5d3d96bfccd60dea73c2f08e0e5427f1df675cc6",
+        "47590b69c96ba303425a3a8f10dc4cd609928743"
       ]
     },
     "docs/i18n/README.fr.md": {
@@ -1051,7 +1070,7 @@
         "b2cdc58e23a3181412ed434d6070012ddc66c51f",
         "2ddea08f243cd5015229195dcfa9d7099b8ade8d",
         "fb02e22970f03a949799702227acebd66cc2c480",
-        "4a2e8a0e7195db67905bdef88a90bca8501eb0fe"
+        "3157497c7bd6ca724cd076242d5c0f2676b154d0"
       ]
     },
     "docs/i18n/README.ja.md": {
@@ -1077,7 +1096,7 @@
         "828d70d77439adcc336583f8bd42270e7906bc35",
         "8a44606e5543b1d672927b2870b85fcee93ca203",
         "d23d1f0b96de86088683a70476f31c908e4e5799",
-        "deda518877d41afbe5378ba513f4e5b42f636165"
+        "3eec7f3efbbe8f592baa287fc10c64312f795c6e"
       ]
     },
     "docs/i18n/README.zh-CN.md": {
@@ -1103,7 +1122,7 @@
         "99a65294f961ab3dace40fc3698bd0c36b855cd1",
         "5dac881c1b6c73d924a784e820bbf1ec23f4eb98",
         "20edc25dd5d2d3ca7202c08b26bc308b54d96f1b",
-        "c9bd853a893a75c2b18b2d69fbd7523d1d02e45c"
+        "c27d06ff665b9642f5292ffc9991eb016020bfc2"
       ]
     },
     "docs/integrations/claude-code.md": {
@@ -1149,7 +1168,11 @@
         "39b67b190d9bc5fda643749c216038b7d56ca4f1",
         "55e421e12f24160ac1238cd7e9aba1e64c391529",
         "bcaba599140a98b1a3105b7779818d57b838daf1",
-        "42bcde2c2e49e765bc280d3864bb847c4bab1c6b"
+        "42bcde2c2e49e765bc280d3864bb847c4bab1c6b",
+        "2810687773b4b6edaae79d32f8e804ba92dd7796",
+        "b1af0437dc4e0c322725b559c37553d4748431a3",
+        "9a8fac2b231a93176cec2a1769e52c247a9d04bb",
+        "53eb2e80c5e38d8365514746cc0b2d7832bcd9d4"
       ]
     },
     "docs/platform-neutrality-budget.md": {
@@ -1182,8 +1205,10 @@
         "docs/program-status.md"
       ],
       "source_blobs": [
-        "30e69364a1177265a0b25693734b39509aa1a452",
-        "a12c449674496d243895d9d3c38c51351e8d13f3"
+        "906afa47ee514a51b49944941f7b18d239543c7e",
+        "7cfd6633a79d0d9056ccaf06248ad3926e5aaf78",
+        "5a3561d7389b0fa1a654bf1bdb2d484daf8512cb",
+        "af145a8c7686356551f9ae95ca15f61007e0376e"
       ]
     },
     "docs/release/0.11.0.md": {
@@ -1221,7 +1246,35 @@
         "c3f923e23ba60479165aef20d3a75f2d8f130fb4",
         "63ea4a326cb7795ede6c64c907a146ce7cc1d668",
         "1db0a4c7af05c4a1b2136fc944ecfa8eef523e72",
-        "edf1df9a91328de91ae21bc03834f86943f8a5da"
+        "edf1df9a91328de91ae21bc03834f86943f8a5da",
+        "df275f486925cb39f8e3fac21621f188bb0d1f94"
+      ]
+    },
+    "docs/release/0.11.1.md": {
+      "basis": "maintained declaration",
+      "consumers": [
+        "scripts/test_release_migration_docs.py"
+      ],
+      "freshness": "Handwritten 0.11.1 candidate notes compared with published 0.11.0 sources. inventory.py checks this exact source blob. Release and migration documentation maintainers review scope, compatibility warnings and qualification limits manually; no final qualification or publication is certified.",
+      "owner": "RMUX release and migration documentation maintainers",
+      "role": "Maintained draft 0.11.1 release notes: upgrade break, proposed scope, qualification limits, channels, signatures, known Windows issues and deferred work; no final release or qualification claim.",
+      "source": [
+        "docs/release/0.11.1.md"
+      ],
+      "source_blobs": [
+        "405cb6ccf681f8376fbe477f238392f182b86398",
+        "9e08541e923f5ed67e344efb8fe7c41bf61cb5d8",
+        "97787f440acf38da18e5cfd06cf76b48e3f23f0c",
+        "b6f0265039c64862df6f2f69e9836137fd81622b",
+        "bfd41cbf316eeec19ad2d14301e57670ddbb3448",
+        "6492879e5bcbaa4bc45944f0c232033dcf4c7b9f",
+        "f1473bc25fecc36529be88b6ded68dc591dbe6b8",
+        "8afb605f2bab0a37bafc12da4f9deec817b73467",
+        "9f305f24581ba0194116b3e285e43d26e5e10138",
+        "990d091d97c1d7a476a9000a9b92bd3a67f65421",
+        "1661e7e5ab432eda3298b6ae43285b939381589f",
+        "7ecd4e7b847c06b63346f6be8e34c6ecadd33e02",
+        "42112c42471ad889845d291e72156a4e4c4b8bc1"
       ]
     },
     "docs/scripting-sdk.md": {
@@ -1229,7 +1282,7 @@
       "consumers": [
         "RMUX maintainers: declared responsibility to review this reference when changing its subject"
       ],
-      "freshness": "python3 scripts/source-inventory/inventory.py --repo REPO --revision EXACT_SHA --parser PARSER --output REPORT (checks declared source blobs; semantic review remains manual)",
+      "freshness": "python3 scripts/source-inventory/inventory.py --repo REPO --revision EXACT_SHA --parser PARSER --output REPORT (checks declared source blobs; semantic review remains manual); pane-exited control extension checked against connection flags, fixed-field emitter and capability discovery",
       "owner": "RMUX maintainers",
       "role": "maintained reference for docs/scripting-sdk.md",
       "source": [
@@ -1243,7 +1296,10 @@
         "5e098834d12a6a63d922b196c40220117b26da16",
         "d42d717abf0b71514ca1bbd278ecacea0312aee5",
         "88eb35b6e10b6019894d6e449515e7eafd6d3937",
-        "1a71b8383f2c44e2a699594caabcef4c86751400"
+        "1a71b8383f2c44e2a699594caabcef4c86751400",
+        "052717a25747366333b4ad41f81bdf33c8d59cc5",
+        "bb076b59342a5e9ee13bfa24bf2c626c137a1d02",
+        "29c2069c2c1d9173992585c210fdd3fa0411f2ad"
       ]
     },
     "docs/specs/web-share-e2ee-protocol-v1.md": {
@@ -1276,7 +1332,12 @@
         "434937d28ffac2e7425a89c402d33ff3841bf977",
         "7190fd0e32827281ae7d85301d7a503e07d2d6c6",
         "a28e8942c98f9a9827cd029152997420708d4d44",
-        "77ff925881b3dc9f94d8a3e84e7b267980ca7aa7"
+        "77ff925881b3dc9f94d8a3e84e7b267980ca7aa7",
+        "7ccca3f4bf1e9925030eea6723abbe08c4114209",
+        "2ca48e2d98c5df378abbf231cd1815123480ed78",
+        "9db2170e93e6c2784fd5cefb109bcac6fa953f80",
+        "3605ad9a6fd7a7f1a891cbe411ac385ca6602925",
+        "fb2c6ba3b74c40cce59bd9114efb3540b2d1fa29"
       ]
     },
     "docs/validation/reference-applicability.json": {
@@ -1473,12 +1534,9 @@
       ],
       "source_blobs": [
         "f37fd2044062eaf4ff9c164c2b2c25c89badf4ca",
-        "90a042fc282ac9e3ac5030c5419791e16397b376",
         "d1b2200876dde67e5aaa06f4a016d7ae4959cbd3",
         "31b3a857dc6c15e1c59d264b21efb88859135f90",
-        "a4eea169dee56643e79b6a3e1762955f22c2a655",
-        "e3f85e80fd0198f1e91063516edbe5222460a90c",
-        "e7540f7a52e418ccba29127ac6be00f1ea71580d"
+        "a4eea169dee56643e79b6a3e1762955f22c2a655"
       ]
     },
     "scripts/validation/reference_applicability.py": {
@@ -1557,7 +1615,9 @@
         "a23da03666e03360a685f7273695759110c74408",
         "6554f1fda98de100257c718ddcc7d28730513d3e",
         "a95db982313140984f1366fa71ab1118ea0897d6",
-        "6dc14fbfba47bb3e7c7754b7381492ef612ffad0"
+        "6dc14fbfba47bb3e7c7754b7381492ef612ffad0",
+        "4895debfaacd9468141abc424d22fa8545ee4bcd",
+        "785e2a3db3e60ed433124a839c7812583953f474"
       ]
     },
     "tests/reference/config-corpus/gpakosz-oh-my-tmux/LICENSE.MIT": {
@@ -1903,9 +1963,9 @@
         "scripts/pin_revisions.py",
         "Manual independent R2 review of archived evidence"
       ],
-      "freshness": "D161 publication generation; source R2 proof remains byte-exact under its original digest. This locator is not a new R2 verdict.",
+      "freshness": "D161 publication generation; the locator binds the source R2 proof by size and SHA-256. This locator is not a new R2 verdict.",
       "owner": "RMUX maintainers; S1 publication, independent R2 original attribution",
-      "role": "Portable publication locator for the independently sealed R2 D147/D152 evidence; original bytes are bound by publications.json and retained in Git history.",
+      "role": "Portable publication locator for the independently sealed R2 D147/D152 evidence; original bytes are bound by publications.json and its size/SHA-256 locator, and are absent from the squashed public history.",
       "source": [
         "benches/perf/qualification/pin-revision-proofs/R2-D155-PIN-SCOPE-INDEPENDENT-PROOF-223/PROOF.json"
       ],
@@ -1934,14 +1994,15 @@
       "consumers": [
         "python3 -B benches/perf/qualification/test_population_epoch.py"
       ],
-      "freshness": "Exact Git blob; maintained source introduced/last changed at d95ca97c991bd62f38215343234bd66070df6452; semantic responsibility remains manual",
+      "freshness": "Exact Git blobs for the public epoch and the typed population checks. Semantic responsibility remains manual.",
       "owner": "RMUX benchmark qualification maintainers",
       "role": "Regression of explicit historical/current population epochs and scoped reader restoration",
       "source": [
         "benches/perf/qualification/test_population_epoch.py"
       ],
       "source_blobs": [
-        "3c96c458b9b98a8e0e7f1fca07f49f1186130942"
+        "3c96c458b9b98a8e0e7f1fca07f49f1186130942",
+        "c4943240ecc43c644ee4866354fac4fb73ea6c86"
       ]
     },
     "scripts/bench/frozen_ast.py": {
@@ -1976,6 +2037,32 @@
         "786ce61aed56c80020711447cdb6946e88b27e99"
       ]
     },
+    "scripts/regression_registry.json": {
+      "basis": "maintained declaration",
+      "consumers": [
+        "scripts/regression_registry.py",
+        "scripts/test_regression_registry.py",
+        "scripts/test_regression_registry_options.py"
+      ],
+      "freshness": "Exact Git blob; git hash-object scripts/regression_registry.json; reviewed_sources separately pins documentary inputs. Semantic responsibility remains manual; no native qualification.",
+      "owner": "RMUX regression registry maintainers",
+      "role": "Closed-line regression catalogue and documentary fallback. Windows test helpers use rmux-ipc directly. Production dependencies and Kitty Keyboard defaults are unchanged.",
+      "source": [
+        "scripts/regression_registry.json"
+      ],
+      "source_blobs": [
+        "0722a7d31fda7b38742d21713bd56ecf72328f3e",
+        "1a0c89e3f555f40ce22aaf0e608df0a5605b7e51",
+        "4b75870d84ae22e467b7dfa6384726c51d1c6c4a",
+        "d10283a9872add4b1b6916b45ec2abb7c8629a59",
+        "9d7d2c222d7911b36c62731c3e41b851345d1c63",
+        "979ea9b30ec6cd3bcada351ab8fa104e37b0a20e",
+        "601212f40661d0de3eeedb99aa15c400bfdf07b2",
+        "f8d00e7067a287b6809f54672ba18796cf932643",
+        "cb02a69b6f6e29af3d59d1ff6878a085fe4681ef",
+        "23d0e42006e0628fe8b93356202b6d362dec2b6f"
+      ]
+    },
     "scripts/regression_registry_options.py": {
       "basis": "maintained declaration",
       "consumers": [
@@ -1989,7 +2076,7 @@
         "scripts/regression_registry_options.py"
       ],
       "source_blobs": [
-        "6272d9c14c5d6418fc3fdfe472b7b2e664b8fade"
+        "e6a99f52d291ce1bd27843602844eb524f21ad95"
       ]
     },
     "scripts/regression_registry_options_flags.json": {
@@ -2016,14 +2103,16 @@
         "tests/pin_revisions_spec.py",
         "tests/pin_revision_sources.py"
       ],
-      "freshness": "Exact current Git blob at trunk 014f422e7e745f81fc72301054eb0f770419c682; semantic responsibility remains manual; independent review required before admission.",
+      "freshness": "Exact Git blobs for the public epoch, inactive pin diagnostics and strict Git exit status checks. Semantic responsibility remains manual. Independent review required before admission.",
       "owner": "RMUX benchmark provenance maintainers",
       "role": "Validate sealed D155 revision evidence, append-only history and exact-commit D157/D158 activation epochs using repository-relative POSIX Git paths",
       "source": [
         "scripts/pin_revisions.py"
       ],
       "source_blobs": [
-        "a57cc270f1829fdda1de83dbf9bc271579f113f1"
+        "a57cc270f1829fdda1de83dbf9bc271579f113f1",
+        "8037b785a3c8b666256cec44dbac2eb0669db75a",
+        "d39c85efeb4ea25e83cb4bf2c4378b9e91bc9e3e"
       ]
     },
     "scripts/test_regression_registry_options.py": {
@@ -2038,7 +2127,7 @@
         "scripts/test_regression_registry_options.py"
       ],
       "source_blobs": [
-        "d279810e59244dc39ec932551a5778b81ea578f4"
+        "cf1208beaa9ce59f6358bf54b780dd6f1a4a77b4"
       ]
     },
     "tests/bench_screen_environment_spec.py": {
@@ -2121,14 +2210,17 @@
       "consumers": [
         "python3 -B tests/pin_revisions_spec.py -v"
       ],
-      "freshness": "Exact current Git blob at trunk 014f422e7e745f81fc72301054eb0f770419c682; semantic responsibility remains manual; independent review required before admission.",
+      "freshness": "Exact Git blobs for the public epoch, fixture update, typed population checks and strict Git exit status regression. Semantic responsibility remains manual. Independent review required before admission.",
       "owner": "RMUX benchmark provenance test maintainers",
       "role": "Synthetic D155/D157 pin-chain regression, real-chain ancestry checks, Windows Git path and append-only controls, and 105 historical AST controls",
       "source": [
         "tests/pin_revisions_spec.py"
       ],
       "source_blobs": [
-        "5dec817831fc9aa7636a9573d26ccebb3d91740b"
+        "c2905020001cbb0c3276f972e0a7c631c9112d44",
+        "308dd2508b9f84a7459806a8af202f22f080caef",
+        "1988279a9bf92d5d6993f811ed95e3ab36c72bce",
+        "39c18aac6dc4d93a8935405a2f0733853cc64135"
       ]
     },
     "tests/release_policy_reachability_spec.py": {
@@ -2154,12 +2246,15 @@
         "scripts/pin_revisions.py",
         "tests/pin_proof_publication_spec.py"
       ],
-      "freshness": "Exact current source blob from 48b4563a7647c9d7243397536d94adbf2e4da5c0; python3 -B tests/pin_proof_publication_spec.py checks publication history and objects with Windows paths. Independent R2 review required before admission. Publication by S1 does not issue or replace the original R2 verdict.",
+      "freshness": "D161 hashes bind the historical locators. scripts/test_public_clone.py checks the public notices and rejects mixed or altered locators. tests/pin_proof_publication_spec.py checks publication history and objects with Windows paths. Independent R2 review required before admission. Publication by S1 does not issue or replace the original R2 verdict.",
       "source": [
         "scripts/pin_proof_publication.py"
       ],
       "source_blobs": [
-        "4035dda2e5f8eff87a10327fb3a40caa4aa95d6a"
+        "2ac7bba6732f6884639191cd9fb4f6d3d35f4ac2",
+        "4035dda2e5f8eff87a10327fb3a40caa4aa95d6a",
+        "11eeb0b1bb0ef7994ed8b008ac96027e4f659eb4",
+        "c672d155d36282a87735b06f3f08e08731081074"
       ],
       "basis": "maintained declaration"
     },
@@ -2184,17 +2279,19 @@
       "consumers": [
         "python3 -B tests/pin_proof_publication_spec.py"
       ],
-      "freshness": "Exact current source blob from 3d1001a792144c82b7a4d63ff5e6a69d1577aafc; python3 -B tests/pin_proof_publication_spec.py runs the original controls and four Windows path regressions. Independent R2 review required before admission. Publication by S1 does not issue or replace the original R2 verdict.",
+      "freshness": "Exact Git blobs for the public epoch, fixture update and typed locator checks. python3 -B tests/pin_proof_publication_spec.py runs the original controls and four Windows path regressions. Independent R2 review required before admission. Publication by S1 does not issue or replace the original R2 verdict.",
       "source": [
         "tests/pin_proof_publication_spec.py"
       ],
       "source_blobs": [
-        "8f4490bb2a7d4c3d6b2f15cb36ad2149db59973f"
+        "e6837c248c5aeac8b96af97a664fcc23bfe56bb9",
+        "d25b068ef20ab16d71048fefd7a8b6845698325f",
+        "f5cd37b67196abdc01992d5076f5b493a673da5c"
       ],
       "basis": "maintained declaration"
     },
     "benches/perf/qualification/pin-revision-proofs/R2-D155-PIN-SCOPE-INDEPENDENT-PROOF-223/publications.json": {
-      "role": "D161 publication record binding each original R2 artifact to its immutable Git blob, size, SHA-256 and current locator hash.",
+      "role": "D161 publication record binding each original R2 artifact to its immutable Git blob, size, SHA-256 and historical locator hash.",
       "owner": "RMUX maintainers",
       "consumers": [
         "scripts/pin_proof_publication.py",
@@ -2237,7 +2334,7 @@
         "scripts/release/test_publication_alias_reopen.py"
       ],
       "source_blobs": [
-        "585fa42155f74a87f4511d1b61ee86d6c3609d47"
+        "922c42207c1bfb8e3b8d018bc7844a2fd40f4947"
       ]
     },
     "scripts/release/test_publication_inert_alias.py": {
@@ -2252,7 +2349,7 @@
         "scripts/release/test_publication_inert_alias.py"
       ],
       "source_blobs": [
-        "033bdb37f535b97683324133cd295486b9c75d79"
+        "f4fd89dedd38a844e68e24cac19f0519ae0ffc20"
       ]
     },
     "xtask/spec/test_registry_docs_entrypoint.py": {
@@ -2511,7 +2608,8 @@
         "scripts/test_surface_manifest_rejections.py"
       ],
       "source_blobs": [
-        "874a8ab75100e8355c7a4b387959bbde4992fe6a"
+        "2312c607e317917e9d05f2220054520222acd70c",
+        "46d8b72bbdef4b6c4ba51a52af0f52d70991eb7f"
       ]
     },
     "tests/startup_stderr_order_spec.py": {
@@ -2556,7 +2654,8 @@
         ".github/actions/premerge-rehearsal/action.yml"
       ],
       "source_blobs": [
-        "92c41db590b20ad0a094a25db25d7f24cbb885ef"
+        "92c41db590b20ad0a094a25db25d7f24cbb885ef",
+        "87d891b3d029a3302ce7625078eb7ea4be72d4c9"
       ]
     },
     ".github/release/premerge-rehearsal-contract.json": {
@@ -2571,7 +2670,8 @@
         ".github/release/premerge-rehearsal-contract.json"
       ],
       "source_blobs": [
-        "36fb93d051bca21780b1b7ddc0a24146d9381833"
+        "36fb93d051bca21780b1b7ddc0a24146d9381833",
+        "372db496ed3c6d7d9e2455ba909aded53f45a775"
       ]
     },
     ".github/workflows/premerge-rehearsal.yml": {
@@ -2586,7 +2686,8 @@
         ".github/workflows/premerge-rehearsal.yml"
       ],
       "source_blobs": [
-        "def60846d0e10bd04cb7271be625a72b129a64fc"
+        "def60846d0e10bd04cb7271be625a72b129a64fc",
+        "c3851f1839adbb43d1eff8e6e87e0f44c6718c18"
       ]
     },
     "scripts/release/candidate_route.py": {
@@ -2601,7 +2702,8 @@
         "scripts/release/candidate_route.py"
       ],
       "source_blobs": [
-        "b9beee6608a8afa437a020c3c3a3202fe4caed74"
+        "b9beee6608a8afa437a020c3c3a3202fe4caed74",
+        "2fa6ec48f8e39e7362667f42c32c670ca5a92bba"
       ]
     },
     "scripts/release/premerge-simulation.py": {
@@ -2616,8 +2718,8 @@
         "scripts/release/premerge-simulation.py"
       ],
       "source_blobs": [
-        "df09dfb08574133f21587fddd2320011e658a2f4",
-        "17e8646bb79dbbc49c7829e509f6aff4634bc663"
+        "17e8646bb79dbbc49c7829e509f6aff4634bc663",
+        "df09dfb08574133f21587fddd2320011e658a2f4"
       ]
     },
     "scripts/release/prepare-candidate-route.py": {
@@ -2647,7 +2749,8 @@
         "scripts/release/test_canonical_route_wiring.py"
       ],
       "source_blobs": [
-        "9c01db78adfa2b740c8938a93315dd0cbf364ddf"
+        "9c01db78adfa2b740c8938a93315dd0cbf364ddf",
+        "8dbb02297faa8796aba4a172621210dab5d67586"
       ]
     },
     "scripts/release/test_canonical_structure.py": {
@@ -2678,8 +2781,10 @@
       ],
       "source_blobs": [
         "32fd8953b04904f9975766588ab07b3b67c4af10",
+        "598fd9569eb69c12819607ff2f13e71313c29542",
         "757948cf8feb307d3beb70e8d997baf603f3ff7b",
-        "dd027c2cace75eba20545b48605f049dbff8a110"
+        "dd027c2cace75eba20545b48605f049dbff8a110",
+        "ff102b4772bb3be1031363e03aa307562f104633"
       ]
     },
     "scripts/release/test_premerge_manifest.py": {
@@ -2709,7 +2814,9 @@
         "scripts/release/test_premerge_rehearsal.py"
       ],
       "source_blobs": [
-        "e26e64d8e3a92e8852a0760097e31a963f1ae51a"
+        "e26e64d8e3a92e8852a0760097e31a963f1ae51a",
+        "f4eacb4f82f05e759fe424126eec27222fcfb4bc",
+        "d21b93d36111bfb9e98493e464c9054fef41bd52"
       ]
     },
     "tests/package_stage_layout_spec.ps1": {
@@ -2835,6 +2942,54 @@
         "303c4db897f3043fd8f9c170d8f3ff436ba6b3a9"
       ]
     },
+    "tests/options_bank_linux_clipboard.py": {
+      "basis": "maintained declaration",
+      "owner": "RMUX regression registry maintainers",
+      "role": "RMUX-only application-clipboard recipe and private Wayland consumer guards",
+      "consumers": [
+        "scripts/regression_registry_options.py",
+        "tests/options_bank_clipboard_spec.py"
+      ],
+      "freshness": "Exact Git blob; targeted tests and isolated native receipt required; independent review pending",
+      "source": [
+        "tests/options_bank_linux_clipboard.py"
+      ],
+      "source_blobs": [
+        "d9d4fb47fd152876eb115842bc2772572c51c162"
+      ]
+    },
+    "tests/options_bank_linux_clipboard_seat.py": {
+      "basis": "maintained declaration",
+      "owner": "RMUX regression registry maintainers",
+      "role": "RMUX-only application-clipboard recipe and private Wayland consumer guards",
+      "consumers": [
+        "scripts/regression_registry_options.py",
+        "tests/options_bank_clipboard_spec.py"
+      ],
+      "freshness": "Exact Git blob; targeted tests and isolated native receipt required; independent review pending",
+      "source": [
+        "tests/options_bank_linux_clipboard_seat.py"
+      ],
+      "source_blobs": [
+        "16b2a8886602b6cfe6303199e7e753a4ae96561b"
+      ]
+    },
+    "tests/options_bank_clipboard_spec.py": {
+      "basis": "maintained declaration",
+      "owner": "RMUX regression registry maintainers",
+      "role": "RMUX-only application-clipboard recipe and private Wayland consumer guards",
+      "consumers": [
+        "scripts/regression_registry_options.py",
+        "tests/options_bank_clipboard_spec.py"
+      ],
+      "freshness": "Exact Git blob; targeted tests and isolated native receipt required; independent review pending",
+      "source": [
+        "tests/options_bank_clipboard_spec.py"
+      ],
+      "source_blobs": [
+        "1db29849e1dc321abccc26c608f5d011a1f52ab3"
+      ]
+    },
     "docs/windows.md": {
       "basis": "maintained declaration",
       "consumers": [
@@ -2863,12 +3018,14 @@
         "docs/terminal-graphics.md"
       ],
       "source_blobs": [
-        "63b0ad5574f4ebe5b554eea84484216e74f1f188"
+        "65fa79f61510c844ca64ee56297043f1f4ed17ea"
       ]
     }
   },
   "files": {
     "assets": [
+      "crates/rmux-core/src/terminal_screen/fixtures/conpty-da.bin",
+      "crates/rmux-core/src/terminal_screen/fixtures/conpty-esc-k.bin",
       "docs/install/apple-light.svg",
       "docs/install/apple.svg",
       "docs/install/linux-light.svg",
@@ -3328,6 +3485,11 @@
       "docs/sidebar/zh-rx-34.svg",
       "docs/teammate.jpg",
       "scripts/release/package-repository-index.html",
+      "public-archive/manifest.json",
+      "public-archive/payloads/install-unix-archive.sh.txt",
+      "public-archive/payloads/install-windows.ps1.txt",
+      "public-archive/payloads/human-friendly-config.md.txt",
+      "public-archive/payloads/population.json",
       "docs/benchmarks/campaign.json"
     ],
     "documentation": [
@@ -3388,28 +3550,33 @@
       "docs/platform-neutrality-budget.md",
       "docs/program-status.md",
       "docs/release/0.11.0.md",
-      "docs/release/publication-runbook.md",
+      "docs/release/0.11.1.md",
       "docs/scripting-sdk.md",
-      "docs/terminal-graphics.md",
       "docs/tmux-compat-decisions.md",
       "docs/validation/reference-contracts.md",
       "docs/web-share.md",
-      "docs/windows.md",
       "resources/claude/skills/rmux/SKILL.md",
       "scripts/bench/INSTRUMENTATION-MIGRATION.md",
       "scripts/public-api-gate.md",
       "scripts/source-inventory/README.md",
       "tests/OPTIONS-BANK.md",
-      "tests/input_paste_escape_darwin.md"
+      "tests/input_paste_escape_darwin.md",
+      "docs/release/publication-runbook.md",
+      "docs/terminal-graphics.md",
+      "docs/windows.md"
     ],
     "generated": [
-      ".github/release/publication/v0.11.0.json",
       ".github/release/web-compatibility-matrix.json",
       "Cargo.lock",
       "crates/rmux-sdk/tests/fixtures/command-boundary/Cargo.lock",
       "crates/rmux-sdk/tests/fixtures/sdk-migration/Cargo.lock",
       "crates/rmux-sdk/tests/fixtures/spec-value-boundary/Cargo.lock",
       "crates/rmux-sdk/tests/fixtures/web-scope-boundary/Cargo.lock",
+      "docs/benchmarks/hero-v0.9.0-rmux-dark.svg",
+      "docs/benchmarks/hero-v0.9.0-rmux-light.svg",
+      "docs/benchmarks/linux.csv",
+      "docs/benchmarks/macos.csv",
+      "docs/benchmarks/windows.csv",
       "docs/rmux-logo-dark.svg",
       "docs/rmux-logo-light.svg",
       "flake.lock",
@@ -3418,9 +3585,7 @@
       "tests/xterm-oracle/package-lock.json",
       "scripts/tmux-shims/catalogue.json",
       "scripts/tmux-shims/manifest.json",
-      "docs/benchmarks/linux.csv",
-      "docs/benchmarks/macos.csv",
-      "docs/benchmarks/windows.csv",
+      ".github/release/publication/v0.11.0.json",
       "docs/benchmarks/hero-v0.11.0-rmux-dark.svg",
       "docs/benchmarks/hero-v0.11.0-rmux-light.svg"
     ],
@@ -3935,6 +4100,7 @@
       "crates/rmux-server/tests/test_persistence_transition.py",
       "crates/rmux-server/tests/test_persistence_transition_acceptance.py",
       "crates/rmux-server/tests/test_persistence_transition_neighbors.py",
+      "crates/rmux-server/tests/test_source_file_cancellation.py",
       "scripts/check_candidate_cleanup.py",
       "scripts/check_candidate_direct.py",
       "scripts/check_candidate_override.py",
@@ -3987,9 +4153,11 @@
       "scripts/test_candidate_tracked_source.py",
       "scripts/test_candidate_transitive.py",
       "scripts/test_candidate_windows_doctest.py",
+      "scripts/test_candidate_windows_final_sink.py",
       "scripts/test_candidate_windows_path_boundaries.py",
       "scripts/test_candidate_windows_path_budget.py",
       "scripts/test_candidate_windows_retention.py",
+      "scripts/test_cleanup_identity.py",
       "scripts/test_cli_test_helpers.py",
       "scripts/test_int278_hardlink_evidence.py",
       "scripts/test_native_input_alias_neighbors.py",
@@ -4023,6 +4191,7 @@
       "tests/options_bank_publication_errors_spec.py",
       "tests/options_bank_publication_spec.py",
       "scripts/source-inventory/test_production_policy.py",
+      "scripts/source-inventory/test_production_budget.py",
       "scripts/source-inventory/test_production_modes.py",
       "scripts/source-inventory/test_lot_envelopes.py",
       "scripts/source-inventory/test_composition_coverage.py",
@@ -4052,7 +4221,6 @@
       "scripts/test_local_package_sbom_zstd.py",
       "scripts/test_local_release_history.py",
       "scripts/test_local_release_sbom.py",
-      "scripts/test_release_cargo_proxy.py",
       "scripts/test_windows_escape_trace.py",
       "tests/options_bank_linux_alerts.py",
       "tests/options_bank_linux_applications.py",
@@ -4080,6 +4248,7 @@
       "benches/perf/qualification/test_population_epoch.py",
       "tests/bench_screen_environment_spec.py",
       "tests/bench_screen_startup_spec.py",
+      "tests/bench_session_v2_spec.py",
       "tests/fixtures/pin_revision_definitions.py",
       "tests/pin_activation_controls.py",
       "tests/pin_revision_sources.py",
@@ -4114,6 +4283,7 @@
       "tests/startup_stderr_order_spec.py",
       "scripts/source-inventory/test_relocation_transport.py",
       "scripts/source-inventory/test_descendant_transport.py",
+      "scripts/source-inventory/test_public_source_view.py",
       "scripts/source-inventory/population-additions.jsonl",
       "scripts/source-inventory/test_consumer_declarations.py",
       "scripts/source-inventory/test_d570_epochs.py",
@@ -4132,12 +4302,18 @@
       "scripts/test_public_cut.py",
       "scripts/test-windows-candidate-context.ps1",
       "scripts/test_package_signing.py",
-      "scripts/source-inventory/test_production_budget.py",
+      "tests/fixtures/release-history-0.11.0/Cargo.toml",
+      "tests/fixtures/release-history-0.11.0/CHANGELOG",
+      "tests/fixtures/release-history-0.11.0/source.json",
+      "scripts/test_public_clone.py",
+      "scripts/test_public_clone_population.py",
+      "tests/options_bank_linux_clipboard.py",
+      "tests/options_bank_linux_clipboard_seat.py",
+      "tests/options_bank_clipboard_spec.py",
       "crates/rmux-server/tests/test_program_status_first_report.py",
       "crates/rmux-server/tests/test_snapshot_fifo_cancel.py",
       "crates/rmux-server/tests/test_snapshot_file_reads.py",
       "crates/rmux-server/tests/test_snapshot_large_reads.py",
-      "crates/rmux-server/tests/test_source_file_cancellation.py",
       "scripts/bench/test_publication.py"
     ],
     "tooling": [
@@ -4263,6 +4439,7 @@
       "scripts/bench/render.py",
       "scripts/bench/run-unix.sh",
       "scripts/bench/run-windows.ps1",
+      "scripts/bench/session_v2.py",
       "scripts/bench/tool_identity.py",
       "scripts/bench/windows_cutoff_consumer.py",
       "scripts/build-web-crypto-wasm.sh",
@@ -4417,7 +4594,6 @@
       "scripts/release/publish-linux-repository.py",
       "scripts/release/publish-owned-repository.py",
       "scripts/release/receipt-recovery.py",
-      "scripts/release/receipt_recovery_artifacts.py",
       "scripts/release/receipt_recovery_topology.py",
       "scripts/release/release-tag-message.py",
       "scripts/release/release_authority.py",
@@ -4465,6 +4641,7 @@
       "scripts/smoke-unix-deep.sh",
       "scripts/smoke-unix.sh",
       "scripts/source-inventory/Cargo.toml",
+      "scripts/source-inventory/budgets.json",
       "scripts/source-inventory/compare.py",
       "scripts/source-inventory/markdown-decisions.json",
       "scripts/source-inventory/d562-s1174-active-declarations.json",
@@ -4537,6 +4714,7 @@
       "scripts/source-inventory/blacklist-policy.json",
       "scripts/source-inventory/production-ledger.json",
       "scripts/source-inventory/production-reference.json",
+      "scripts/source-inventory/production_budget.py",
       "scripts/source-inventory/production_gate.py",
       "scripts/source-inventory/production_policy.py",
       "scripts/release/publication-dry-run.py",
@@ -4572,6 +4750,7 @@
       "scripts/rust-regex-validator/Cargo.toml",
       "scripts/rust-regex-validator/Cargo.lock",
       "scripts/rust-regex-validator/src/main.rs",
+      "scripts/source-inventory/release-ratchets.json",
       "scripts/source-inventory/relocation-proofs/pass263.json",
       "scripts/source-inventory/relocation-proofs/pass264.json",
       "scripts/source-inventory/relocation-proofs/review263.txt",
@@ -4579,6 +4758,10 @@
       "scripts/source-inventory/relocation-revisions.json",
       "scripts/source-inventory/relocation_chain.py",
       "scripts/source-inventory/consumer_declarations.py",
+      "scripts/source-inventory/public_epoch.py",
+      "scripts/source-inventory/public-epoch-declarations.json",
+      "scripts/source-inventory/public-source-view.json",
+      "scripts/source-inventory/public-source-admission.json",
       "scripts/source-inventory/consumer-additions.jsonl",
       "scripts/source-inventory/proof-epochs-d570.json",
       ".github/actions/premerge-rehearsal/action.yml",
@@ -4592,9 +4775,7 @@
       "scripts/public_cut.py",
       "scripts/public_cut_inventory.py",
       "scripts/public_cut_registry.py",
-      "scripts/source-inventory/budgets.json",
-      "scripts/source-inventory/release-ratchets.json",
-      "scripts/source-inventory/production_budget.py",
+      "scripts/release/receipt_recovery_artifacts.py",
       "scripts/bench/publication.py"
     ],
     "vendored": [
@@ -4621,11 +4802,6 @@
     }
   },
   "provenance": {
-    ".github/release/publication/v0.11.0.json": {
-      "generator": ".github/workflows/release-receipt.yml; scripts/release/publication-receipt.py",
-      "source": "GitHub Actions run 46738777863 attempt 1; immutable release 464688028; source d9f8563c07478319ed595c56cbe4cbeba1d483a7",
-      "evidence": "Archived predicate from artifact 15536079144, SHA256 6181875527fb3ab0fbf07b6e5c6cd2ff88e92a32a1dbc7d9f6f1da88cf5a3db6; Sigstore receipt verified before archival. Documentation identity binding only; no new runtime or native qualification credit."
-    },
     "Cargo.lock": {
       "evidence": "tracked dependency lock; regenerate only with its package manager, no reduction credit",
       "generator": "Cargo",
@@ -4759,8 +4935,15 @@
     },
     ".github/release/web-compatibility-matrix.json": {
       "generator": "python3 scripts/web_compatibility_matrix.py generate",
-      "source": "scripts/web_compatibility_matrix.py; scripts/web_compatibility_model.py; scripts/web-compatibility.json",
-      "evidence": "scripts/test_web_compatibility_matrix.py; scripts/test_web_compatibility_preset_contract.py; scripts/test_web_compatibility_presets.py; scripts/test_web_compatibility_regex.py; scripts/test_web_compatibility_regex_contract.py; scripts/test_web_compatibility_validation.py"
+      "source": "scripts/web_compatibility_matrix.py; scripts/web_compatibility_model.py; scripts/web-compatibility.json; implementation paths emitted by generate(), including Cargo manifests, Cargo.lock and catalogue support files",
+      "evidence": "scripts/test_web_compatibility_matrix.py; scripts/test_web_compatibility_preset_contract.py; scripts/test_web_compatibility_presets.py; scripts/test_web_compatibility_regex.py; scripts/test_web_compatibility_regex_contract.py; scripts/test_web_compatibility_validation.py; python3 scripts/web_compatibility_matrix.py check; tests/additional_sdk_disposition_spec.rs (additional_sdk_distribution_policy)",
+      "sha256": "1cc5134a546b3d40a3e69cdef43c6ec349dd1e65d4c642ef62f0ae3e931290ff",
+      "source_revision": "e321c9e3fb12281321e559b7c7146b5028db967b"
+    },
+    ".github/release/publication/v0.11.0.json": {
+      "generator": ".github/workflows/release-receipt.yml; scripts/release/publication-receipt.py",
+      "source": "GitHub Actions run 46738777863 attempt 1; immutable release 464688028; source d9f8563c07478319ed595c56cbe4cbeba1d483a7",
+      "evidence": "Archived predicate from artifact 15536079144, SHA256 6181875527fb3ab0fbf07b6e5c6cd2ff88e92a32a1dbc7d9f6f1da88cf5a3db6; Sigstore receipt verified before archival. Documentation identity binding only; no new runtime or native qualification credit."
     },
     "docs/benchmarks/hero-v0.11.0-rmux-dark.svg": {
       "generator": "scripts/bench/render.py --native-only --publish-docs",
@@ -4774,10 +4957,6 @@
     }
   },
   "rust_roots": {
-    "tests/windows_buffer_editor.rs": {
-      "role": "tests",
-      "evidence": "Cargo integration test auto-discovered from the root package tests directory; Windows-only native buffer editor regression coverage for literal percent variables and neighboring paths. No native execution is asserted by this declaration."
-    },
     "crates/rmux-server/src/handler_scripting_tests/native_resize.rs": {
       "role": "tests",
       "evidence": "Darwin native resize probe consumed only by the existing fpc1 server tests."

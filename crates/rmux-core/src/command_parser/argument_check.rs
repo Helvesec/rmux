@@ -155,6 +155,28 @@ fn split_tmux_arguments<'a>(
     let scan = scan_options(name, template, command.arguments())?;
 
     let positionals = &command.arguments()[scan.positional_start..];
+    if name == "respawn-pane" {
+        let isolated = scan
+            .flags
+            .iter()
+            .filter(|f| matches!(f, TmuxFlag::Isolated(_)))
+            .count();
+        if isolated > 0 {
+            if isolated > 1
+                || scan
+                    .flags
+                    .iter()
+                    .any(|f| matches!(f, TmuxFlag::Boolean('k') | TmuxFlag::Value('t', _)))
+            {
+                return Err(error(
+                    "--isolated conflicts with -k, -t or another --isolated".into(),
+                ));
+            }
+            if positionals.is_empty() {
+                return Err(error("--isolated requires a command".into()));
+            }
+        }
+    }
     if positionals.len() < template.lower {
         return Err(error(format!(
             "too few arguments (need at least {})",
@@ -202,6 +224,7 @@ pub fn without_trailing_option_terminator(command: ParsedCommand) -> ParsedComma
 enum TmuxFlag<'a> {
     Boolean(char),
     Value(char, &'a str),
+    Isolated(&'a str),
 }
 
 /// Where tmux's option scan stopped in one command's arguments.
@@ -239,6 +262,22 @@ fn scan_options<'a>(
                 positional_start: index,
                 terminator: Some(index - 1),
             });
+        }
+        if name == "respawn-pane" && (token == "--isolated" || token.starts_with("--isolated=")) {
+            let target = if let Some(value) = token.strip_prefix("--isolated=") {
+                value
+            } else {
+                let Some(CommandArgument::String(value)) = arguments.get(index) else {
+                    return Err(error("--isolated expects SESSION:%ID".into()));
+                };
+                index += 1;
+                value
+            };
+            target
+                .parse::<super::IsolatedPane>()
+                .map_err(|e| error(e.into()))?;
+            flags.push(TmuxFlag::Isolated(target));
+            continue;
         }
         for (offset, flag) in cluster.char_indices() {
             if flag == '?' {
@@ -322,6 +361,10 @@ fn push_tmux_arguments(words: &mut Vec<String>, arguments: &TmuxArguments<'_>) {
     let mut values = BTreeMap::<char, Vec<&str>>::new();
     for flag in &arguments.flags {
         match *flag {
+            TmuxFlag::Isolated(target) => {
+                words.push("--isolated".to_owned());
+                words.push(escape_argument_for_reparse(target));
+            }
             TmuxFlag::Boolean(flag) => *booleans.entry(flag).or_default() += 1,
             TmuxFlag::Value(flag, value) => values.entry(flag).or_default().push(value),
         }

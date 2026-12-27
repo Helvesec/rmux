@@ -603,7 +603,10 @@
         "tests/options_bank_contract.json",
         "tests/options_bank_linux.py",
         "tests/options_geometry_linux.py",
-        "crates/rmux-core/src/options/tests/registry_metadata.rs"
+        "crates/rmux-core/src/options/tests/registry_metadata.rs",
+        "tests/options_bank_linux_clipboard.py",
+        "tests/options_bank_linux_clipboard_seat.py",
+        "tests/options_bank_clipboard_spec.py"
       ],
       "coverage": [
         {
@@ -630,7 +633,12 @@
           "default-shell",
           "status-interval"
         ],
-        "flag_operations_per_phase": 58
+        "flag_operations_per_phase": 58,
+        "parity_domain": "tmux153",
+        "extensions": [
+          "named:application-clipboard"
+        ],
+        "extension_phases": 1
       },
       "recipe": {
         "driver": [
@@ -643,7 +651,19 @@
           "OUTPUT"
         ],
         "timeout_seconds": 420,
-        "source": "current HEAD only; fresh registry and contracts; oracle first"
+        "source": "current HEAD only; fresh registry and contracts; oracle first",
+        "extension": {
+          "driver": "tests/options_bank_linux_clipboard.py:execute",
+          "domain": "rmux",
+          "isolation": "run-owned Weston seat; no DISPLAY in consumers",
+          "scenarios": [
+            "auto",
+            "off",
+            "external",
+            "disabled",
+            "reset"
+          ]
+        }
       }
     }
   ],
@@ -745,6 +765,7 @@
         "crates/rmux-core/src/screen/writer.rs",
         "crates/rmux-core/src/input/writer.rs",
         "README.md",
+        "docs/terminal-graphics.md",
         "docs/man/rmux.1",
         "crates/rmux-core/tests/kitty_fallback.rs",
         "xtask/src/msrv/tests.rs",
@@ -768,15 +789,16 @@
         "scripts/gate-unix-fast.sh",
         "scripts/gate-windows-fast.ps1"
       ],
-      "review_scope": "Review default features for full/tiny CLI, daemon and libraries and the README/man fallback together. Existing workspace tests protect the fallback and independent feature matrix; no L11.4 native qualification.",
+      "review_scope": "Review default features for full/tiny CLI, daemon and libraries and the fallback in the README, terminal graphics guide and man page together. Existing workspace tests protect the fallback and independent feature matrix; no L11.4 native qualification.",
       "reviewed_sources": {
-        "Cargo.toml": "ee5e4e7c5dbff1bc8a07c0ea9a24d07c67d9840afdf817050588d4b2fd14aa7c",
-        "crates/rmux-core/Cargo.toml": "da3a0fff0adff0734246817ee24908174e4b4b26335542464bfc25bb5f1e4fed",
-        "crates/rmux-server/Cargo.toml": "ec90e6df3338e386d0052121fdd6403d09ab294a786ec0550530ec61fa089fbd",
-        "crates/rmux-core/src/screen/writer.rs": "7971f17375ae2a6179667225eb306e6c005e99da86b89d56e74c8aec67596e20",
-        "crates/rmux-core/src/input/writer.rs": "509ede976658407c917b05ca177824d218d9c06a49ff0b56b30ff6313b4e4c65",
-        "README.md": "ce6b196dece5d81679e789850d285c03f63a1c3117ffd5e8ca22adf3c380e11b",
-        "docs/man/rmux.1": "c23fc28f989f7176fa4949a30dc989f3c0d7ff5b30d488dfeb4db9124d13c1ce"
+        "Cargo.toml": "ff98dfbede70c492965e42057b9c2cef33c395f5a8148f5757148f9a9085a76c",
+        "crates/rmux-core/Cargo.toml": "c53d71c6d2c53199f1e4b3ce29959a514f44133c2a8aecbc79c923d490360c2b",
+        "crates/rmux-server/Cargo.toml": "b886b164ff1e5cf710ff0088888922924eb25193dc54f79e63f7d75416d78345",
+        "crates/rmux-core/src/screen/writer.rs": "2830bf558571224772c94fe34cb3508c54b64a6e9f8fe7b9b8559fd3e7b118ac",
+        "crates/rmux-core/src/input/writer.rs": "a3b9e709d33b755102e7a75719a15bc90cae8711541564a49f9206e031c056ca",
+        "README.md": "6baa5838823940791b09e34e911e8598c9a8562ba93817f245da11fe5873b9bf",
+        "docs/terminal-graphics.md": "b957f3a56e25f40c195edafb99c5bcf1387967ef24d862ef46e8e030ec817ce4",
+        "docs/man/rmux.1": "84ce908177ba1a53d1740ac8312ba2c0ea3233d0bc507e155246fade64aa9e62"
       }
     }
   ]

@@ -134,6 +134,7 @@ async fn assert_menu(handler: &RequestHandler, expected: &[(&str, &str, bool)]) 
     let actual: Vec<_> = prompt
         .completion_menu
         .iter()
+        .flat_map(|menu| &menu.items)
         .map(|item| {
             (
                 item.label.as_str(),
@@ -265,4 +266,94 @@ async fn prompt_completion_at_first_word_start_keeps_suffix() {
     input(&handler, b"\x02:list-comm\x01\t").await;
     assert_input(&handler, "list-commands ", 14).await;
     input(&handler, b"\x03").await;
+}
+
+// tmux 3.7b keeps the shortcuts from Tab when another client changes status.
+// At 100x5, opening the same menu *after* status 2 gives only lscm (0).
+#[tokio::test]
+async fn prompt_completion_status_change_preserves_shortcuts_and_selection() {
+    let handler = RequestHandler::new();
+    let pid = std::process::id();
+    let mut controls = create_attached_session(&handler, pid, "complete-status").await;
+    let other_pid = pid + 1;
+    let (tx, _other_controls) = mpsc::unbounded_channel();
+    handler
+        .register_attach(other_pid, session_name("complete-status"), tx)
+        .await;
+    handler
+        .handle_attached_resize(pid, TerminalSize { cols: 100, rows: 5 })
+        .await
+        .unwrap();
+    for (mode, position) in [("emacs", "bottom"), ("vi", "top")] {
+        for (keys, expected) in [
+            (&b"0"[..], "lsc"),
+            (&b"1"[..], "lscm"),
+            (&b"\r"[..], "lsc"),
+            (&b"\t\r"[..], "lscm"),
+        ] {
+            handler
+                .execute_parsed_commands_for_test(
+                    pid,
+                    parse_command(&format!(
+                        "set -g status on; set -g status-position {position}; set -g status-keys {mode}"
+                    )),
+                )
+                .await
+                .unwrap();
+            input(&handler, b"\x02:lsc\t").await;
+            assert_menu(&handler, &[("lsc", "(0)", true), ("lscm", "(1)", false)]).await;
+            while controls.try_recv().is_ok() {}
+            handler
+                .execute_parsed_commands_for_test(other_pid, parse_command("set -g status 2"))
+                .await
+                .unwrap();
+            let frame = recv_switch_frame_containing(&mut controls, "(0)").await;
+            input(&handler, keys).await;
+            assert_input(&handler, expected, expected.len()).await;
+            assert_menu(&handler, &[]).await;
+            assert!(frame.contains("lscm") && frame.contains("(1)"), "{frame:?}");
+            input(&handler, b"\x03").await;
+        }
+    }
+}
+
+#[tokio::test]
+async fn prompt_completion_status_change_does_not_expand_an_open_menu() {
+    use rmux_proto::{OptionName, ScopeSelector, SetOptionMode, SetOptionRequest};
+
+    let handler = RequestHandler::new();
+    let pid = std::process::id();
+    let mut controls = create_attached_session(&handler, pid, "complete-local").await;
+    handler
+        .handle_attached_resize(pid, TerminalSize { cols: 100, rows: 5 })
+        .await
+        .unwrap();
+    handler
+        .execute_parsed_commands_for_test(pid, parse_command("set -g status 2"))
+        .await
+        .unwrap();
+    input(&handler, b"\x02:lsc\t").await;
+    assert_menu(&handler, &[("lscm", "(0)", true)]).await;
+    let opened = recv_switch_frame_containing(&mut controls, "lscm").await;
+    while controls.try_recv().is_ok() {}
+    let response = handler
+        .handle(Request::SetOption(SetOptionRequest {
+            scope: ScopeSelector::Session(session_name("complete-local")),
+            option: OptionName::Status,
+            value: "on".to_owned(),
+            mode: SetOptionMode::Replace,
+        }))
+        .await;
+    assert!(matches!(response, Response::SetOption(_)), "{response:?}");
+    let frame = recv_switch_frame_containing(&mut controls, "lscm").await;
+    assert!(frame.contains("(0)") && !frame.contains("(1)"));
+    // tmux 3.7b keeps the bottom menu on rows 2–4 across status 2 -> on.
+    for draw in [&frame, &opened] {
+        assert!(draw.contains("\x1b[2;1H\x1b[0m┌"), "{draw:?}");
+    }
+    input(&handler, b"0").await;
+    assert_input(&handler, "lscm", 4).await;
+    input(&handler, b"\x15lsc\t").await;
+    assert_menu(&handler, &[("lsc", "(0)", true), ("lscm", "(1)", false)]).await;
+    input(&handler, b"\x03\x03").await;
 }

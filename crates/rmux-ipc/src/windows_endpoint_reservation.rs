@@ -2,6 +2,8 @@
 
 #![cfg(windows)]
 
+use std::io;
+
 use crate::endpoint::LocalEndpoint;
 use crate::windows_endpoint_record::{EndpointPhase, EndpointRecord, ProcessStamp};
 
@@ -98,36 +100,79 @@ pub(crate) enum ReservationDecision {
     Rotate,
 }
 
-pub(crate) fn decide(
-    record: &EndpointRecord,
-    requested_nonce: &str,
-    recorded_process_is_live: bool,
-) -> ReservationDecision {
-    if record.phase == EndpointPhase::Resolved {
-        return ReservationDecision::OwnResolved;
-    }
-    if record.nonce != requested_nonce {
-        return if record.phase != EndpointPhase::Stopped && recorded_process_is_live {
-            ReservationDecision::JoinCurrent
-        } else {
-            ReservationDecision::Rotate
-        };
-    }
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum ReservationIntent {
+    Launch,
+    BindExact,
+}
 
-    match record.phase {
-        EndpointPhase::Starting | EndpointPhase::Running if recorded_process_is_live => {
-            ReservationDecision::JoinCurrent
+impl ReservationIntent {
+    pub(crate) fn decide(
+        self,
+        record: &EndpointRecord,
+        requested_nonce: &str,
+        recorded_process_is_live: bool,
+    ) -> io::Result<ReservationDecision> {
+        if self == Self::BindExact && record.nonce != requested_nonce {
+            return Err(stale_generation());
         }
-        EndpointPhase::Starting | EndpointPhase::Running | EndpointPhase::Stopped => {
-            ReservationDecision::Rotate
+
+        match record.phase {
+            // A resolver (e.g. diagnose) can exit before handing off its path.
+            // Resolved has never owned a listener. Only an exact bind can
+            // claim it after exit; launchers still rotate abandoned candidates.
+            EndpointPhase::Resolved if recorded_process_is_live || self == Self::BindExact => {
+                Ok(ReservationDecision::OwnResolved)
+            }
+            EndpointPhase::Starting | EndpointPhase::Running if recorded_process_is_live => {
+                Ok(ReservationDecision::JoinCurrent)
+            }
+            _ if self == Self::BindExact => Err(stale_generation()),
+            _ => Ok(ReservationDecision::Rotate),
         }
-        EndpointPhase::Resolved => unreachable!("resolved records return above"),
     }
+}
+
+pub(crate) fn stale_generation() -> io::Error {
+    io::Error::new(
+        io::ErrorKind::PermissionDenied,
+        "managed endpoint generation is no longer current",
+    )
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn decide(record: &EndpointRecord, nonce: &str, live: bool) -> ReservationDecision {
+        ReservationIntent::Launch
+            .decide(record, nonce, live)
+            .expect("launch can select a replacement generation")
+    }
+
+    #[test]
+    fn exact_bind_cannot_revive_a_former_owner_or_change_generations() {
+        for phase in [
+            EndpointPhase::Resolved,
+            EndpointPhase::Starting,
+            EndpointPhase::Running,
+            EndpointPhase::Stopped,
+        ] {
+            let current = record(phase, "current", stamp(10));
+            for live in [false, true] {
+                let error = ReservationIntent::BindExact
+                    .decide(&current, "stale", live)
+                    .unwrap_err();
+                assert_eq!(error.kind(), io::ErrorKind::PermissionDenied);
+            }
+            if phase != EndpointPhase::Resolved {
+                let error = ReservationIntent::BindExact
+                    .decide(&current, "current", false)
+                    .unwrap_err();
+                assert_eq!(error.kind(), io::ErrorKind::PermissionDenied);
+            }
+        }
+    }
 
     fn stamp(pid: u32) -> ProcessStamp {
         ProcessStamp {
@@ -166,10 +211,24 @@ mod tests {
             decide(
                 &record(EndpointPhase::Resolved, "candidate", requester),
                 "candidate",
-                false,
+                true,
             ),
             ReservationDecision::OwnResolved
         );
+    }
+
+    #[test]
+    fn dead_resolved_generation_rotates_for_passive_and_stale_candidates() {
+        for candidate in ["exposed", "unpublished"] {
+            assert_eq!(
+                decide(
+                    &record(EndpointPhase::Resolved, "exposed", stamp(10)),
+                    candidate,
+                    false
+                ),
+                ReservationDecision::Rotate
+            );
+        }
     }
 
     #[test]

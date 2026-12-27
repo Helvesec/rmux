@@ -106,6 +106,7 @@ struct PaneProcess {
 }
 
 impl PaneTerminal {
+    #[cfg(feature = "web")]
     pub(crate) fn render_snapshot(&self) -> Self {
         Self {
             process: None,

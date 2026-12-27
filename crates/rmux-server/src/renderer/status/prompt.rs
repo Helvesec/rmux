@@ -30,7 +30,7 @@ pub(crate) fn render_prompt(
     let layout = prompt_status_layout(session, options, geometry.terminal_size.cols, prompt);
     frame.extend_from_slice(render_status_runs(line_y, &layout.runs).as_slice());
     frame.extend_from_slice(&completion::render_completion_menu(
-        session, options, prompt, geometry, line_y,
+        session, options, prompt, geometry,
     ));
     frame.extend_from_slice(cursor_position_bytes(line_y, layout.cursor_x).as_slice());
     frame

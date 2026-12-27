@@ -2,6 +2,12 @@
 
 mod common;
 
+mod daemon {
+    mod attach_sigkill_restore;
+    mod cleanup_ownership;
+    mod pane_memory_release;
+}
+
 use std::error::Error;
 use std::fs;
 use std::thread;

@@ -14,6 +14,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import pin_proof_publication as publication
+from provenance_archive import same_projection
 
 
 def borrow_objects(repository, objects):
@@ -52,7 +53,7 @@ class PinProofPublicationTests(unittest.TestCase):
         self.root = Path(temporary.name)
         self.git("init", "-q")
         self.git("config", "user.name", "Sidney Sissaoui")
-        self.git("config", "user.email", "shideneyu@gmail.com")
+        self.git("config", "user.email", "fixture@example.invalid")
         self.git("config", "commit.gpgsign", "false")
         self.objects = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse",
                                                 "--path-format=absolute", "--git-path", "objects"],
@@ -104,7 +105,7 @@ class PinProofPublicationTests(unittest.TestCase):
         # Isolate show from discovery: a broken log must not hide this defect.
         with self.windows_paths(), patch.object(publication, "_history", return_value=[commit]), \
                 patch.object(publication, "_git", wraps=publication._git) as git:
-            self.assertEqual(publication.validate(self.root), publication.document())
+            self.assertTrue(same_projection(publication.validate(self.root), publication.document()))
             self.assertIn(unittest.mock.call(self.root, "show", expected), git.call_args_list)
 
     def test_windows_publication_rev_parse_binds_all_original_blobs(self):
@@ -114,7 +115,7 @@ class PinProofPublicationTests(unittest.TestCase):
         # No chain commit: validate reaches rev-parse independently of log/show.
         with self.windows_paths(), patch.object(publication, "_history", return_value=[]), \
                 patch.object(publication, "_git", wraps=publication._git) as git:
-            self.assertEqual(publication.validate(self.root), publication.document())
+            self.assertTrue(same_projection(publication.validate(self.root), publication.document()))
             self.assertEqual([call.args[2] for call in git.call_args_list
                               if call.args[1] == "rev-parse"], expected)
 
@@ -151,10 +152,11 @@ class PinProofPublicationTests(unittest.TestCase):
         before = {p.name: p.read_bytes() for p in self.directory.iterdir()}
         publication.write(self.root)
         self.assertEqual({p.name: p.read_bytes() for p in self.directory.iterdir()}, before)
-        self.assertEqual(json.loads(chain.read_bytes()), publication.document())
+        self.assertTrue(same_projection(json.loads(chain.read_bytes()), publication.document()))
         private = self.root / publication.ORIGINALS / publication.ATTRIBUTION
         for name, source in publication.SOURCES.items():
             raw = (private / name).read_bytes()
+            self.assertIs(type(source["bytes"]), int)
             self.assertEqual(len(raw), source["bytes"])
             self.assertEqual(hashlib.sha256(raw).hexdigest(), source["sha256"])
             self.assertEqual(raw, publication.archived_bytes(publication.locator(name), ROOT))
@@ -232,7 +234,7 @@ class PinProofPublicationTests(unittest.TestCase):
         probe.unlink()
         self.publish()
         self.commit()
-        self.assertEqual(publication.validate(self.root), publication.document())
+        self.assertTrue(same_projection(publication.validate(self.root), publication.document()))
 
     def test_missing_historical_objects_fail_closed(self):
         self.publish()

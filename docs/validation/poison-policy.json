@@ -421,7 +421,7 @@
     },
     {
       "path": "tests/windows_attach_exit.rs",
-      "source_sha256": "f3acd75541f20a91809760d33cbff9d21cd64563e5926cf99e10c70b1958c3d4",
+      "source_sha256": "c02a3836561c515b19980fba4a640b29fc7973fad94865cc859e8d6da46a5e23",
       "line": 66,
       "kind": "recovery-candidate",
       "text_sha256": "7cd95cca9e49902d5e143625767b9fe839c0c1ecbc7b09c277c337b93f7f1245",

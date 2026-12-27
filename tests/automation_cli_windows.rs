@@ -1,5 +1,8 @@
 #![cfg(windows)]
 
+#[path = "support/private_endpoint.rs"]
+mod private_endpoint;
+
 use std::error::Error;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -662,7 +665,11 @@ fn pane_width(output: &str, pane_index: u32) -> Result<u16, Box<dyn Error>> {
 
 fn rmux_command(label: &str) -> Command {
     let mut command = Command::new(rmux_binary());
-    command.arg("-L").arg(label);
+    command
+        .arg("-S")
+        .arg(private_endpoint::socket_path(label))
+        .arg("-L")
+        .arg(label);
     command
 }
 
@@ -732,7 +739,15 @@ struct ForegroundServerGuard {
 impl ForegroundServerGuard {
     fn start(label: String) -> Result<Self, Box<dyn Error>> {
         let mut child = Command::new(rmux_binary())
-            .args(["-L", &label, "-f", "NUL", "-D"])
+            .args([
+                "-L",
+                &label,
+                "-S",
+                &private_endpoint::socket_path(&label),
+                "-f",
+                "NUL",
+                "-D",
+            ])
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::null())

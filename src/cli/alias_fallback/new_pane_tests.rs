@@ -79,14 +79,13 @@ fn fnp1_transport_never_replays_complete_refusal_unknown_peer_or_ambiguous_eof()
             assert!(listener.accept().is_err(), "no fallback connection");
         });
         let mut connection = rmux_client::connect(&socket).unwrap();
-        let result = super::super::run_canonical_offer(
+        let result = discover(
             &mut connection,
-            &socket,
             "new-pane -t %1 -x30 -y8 -X3 -Y2",
             ["newp", "-t", "%1", "-x30", "-y8", "-X3", "-Y2"]
                 .into_iter()
                 .map(str::to_owned)
-                .collect::<Vec<_>>(),
+                .collect(),
         );
         assert_eq!(result.is_ok(), index == 0);
         drop(connection);
@@ -143,12 +142,7 @@ fn fstdin1_an_alias_reaches_its_offer_and_the_server_sees_the_original_argv() {
         Some(arguments)
     });
     let mut connection = rmux_client::connect(&socket).unwrap();
-    let result = super::super::run_canonical_offer(
-        &mut connection,
-        &socket,
-        "new-pane -d",
-        vec!["nf".to_owned()],
-    );
+    let result = discover(&mut connection, "new-pane -d", vec!["nf".to_owned()]);
     assert!(
         result.is_ok(),
         "the alias route reaches its offer instead of failing in the CLI: {result:?}"

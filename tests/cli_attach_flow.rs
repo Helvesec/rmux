@@ -2,6 +2,10 @@
 
 mod common;
 
+mod attach {
+    mod read_only_hardening;
+}
+
 use std::error::Error;
 use std::time::Duration;
 

@@ -2060,7 +2060,7 @@ fn prompt_status_render_positions_cursor_on_the_input_cell() {
         input: String::new(),
         cursor: 0,
         command_prompt: false,
-        completion_menu: Vec::new(),
+        completion_menu: None,
     };
 
     let frame = String::from_utf8(super::render_with_attached_count_and_prompt(
@@ -2484,7 +2484,7 @@ fn prompt_renders_over_content_with_status_disabled_in_both_edit_modes() {
             input: "abc".into(),
             cursor: 2,
             command_prompt,
-            completion_menu: Vec::new(),
+            completion_menu: None,
         };
         let frame =
             render_with_attached_count_and_prompt(session.view(), &options, 1, Some(&prompt));

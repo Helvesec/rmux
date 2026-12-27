@@ -1,7 +1,7 @@
 [package]
 rust-version.workspace = true
 name = "rmux-sdk"
-version = "0.11.0"
+version = "0.11.1"
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
@@ -11,15 +11,15 @@ categories = ["command-line-interface", "asynchronous"]
 publish = true
 
 [dependencies]
-rmux-bootstrap = { path = "../rmux-bootstrap", version = "0.11.0" }
-rmux-types = { path = "../rmux-types", version = "0.11.0", features = ["serde"] }
+rmux-bootstrap = { path = "../rmux-bootstrap", version = "0.11.1" }
+rmux-types = { path = "../rmux-types", version = "0.11.1", features = ["serde"] }
 crossterm = { version = "0.29.0", default-features = false, features = [
     "events",
     "windows",
 ], optional = true }
-rmux-ipc = { path = "../rmux-ipc", version = "0.11.0" }
-rmux-os = { path = "../rmux-os", version = "0.11.0" }
-rmux-proto = { path = "../rmux-proto", version = "0.11.0" }
+rmux-ipc = { path = "../rmux-ipc", version = "0.11.1" }
+rmux-os = { path = "../rmux-os", version = "0.11.1" }
+rmux-proto = { path = "../rmux-proto", version = "0.11.1" }
 regex = { version = "1", optional = true }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"

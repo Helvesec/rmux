@@ -258,7 +258,7 @@ impl StablePaneOutputIdentity {
         &self,
         state: &HandlerState,
         operation: &str,
-    ) -> Result<&PaneTarget, RmuxError> {
+    ) -> Result<(), RmuxError> {
         let current_id = state
             .sessions
             .session(self.target.session_name())
@@ -269,7 +269,7 @@ impl StablePaneOutputIdentity {
             && state.pane_output_generation_for_target(&self.target, self.pane_id)
                 == self.generation
         {
-            return Ok(&self.target);
+            return Ok(());
         }
         Err(RmuxError::Server(format!(
             "{operation} pane process was replaced before execution"

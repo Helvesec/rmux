@@ -18,10 +18,10 @@ mod linux;
 use linux::{inherited_fd_scan_limit, mark_inherited_fds_close_on_exec_except};
 #[cfg(unix)]
 mod inherited_fds;
-#[cfg(all(unix, not(target_os = "linux")))]
-use inherited_fds::inherited_fd_scan_limit;
 #[cfg(unix)]
 use inherited_fds::mark_inherited_fds_close_on_exec_fallback_except;
+#[cfg(all(unix, not(target_os = "linux")))]
+use inherited_fds::{child_fd_scan_limit, inherited_fd_scan_limit};
 #[cfg(target_os = "linux")]
 pub use linux::signal_startup_ready_fd;
 
@@ -58,7 +58,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 // Hosted Windows test runners own a non-breakaway job for the full test run.
 // This test-only override is not compiled into release builds.
-#[cfg(all(windows, debug_assertions))]
+#[cfg(all(windows, any(debug_assertions, test)))]
 const INTERNAL_CALLER_JOB_TEST_OPT_IN_ENV: &str = "RMUX_ALLOW_INTERNAL_DAEMON_IN_CALLER_JOB";
 
 #[cfg(windows)]
@@ -183,7 +183,7 @@ fn mark_inherited_fds_close_on_exec_except(
     preserved_fds: &[RawFd],
     scan_limit: Result<RawFd, i32>,
 ) -> io::Result<()> {
-    mark_inherited_fds_close_on_exec_fallback_except(preserved_fds, scan_limit)
+    mark_inherited_fds_close_on_exec_fallback_except(preserved_fds, child_fd_scan_limit(scan_limit))
 }
 
 #[cfg(windows)]

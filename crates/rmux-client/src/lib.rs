@@ -25,8 +25,9 @@ pub use attach::attach_terminal_with_initial_bytes_and_resize_geometry;
 #[cfg(windows)]
 pub use attach::attach_terminal_with_initial_bytes_and_windows_console_key;
 pub use attach::{
-    attach_terminal, attach_terminal_with_initial_bytes, attach_with_terminal, drive_attach_stream,
-    AttachError, RawTerminal,
+    attach_terminal, attach_terminal_with_initial_bytes, attach_terminal_with_options,
+    attach_with_terminal, drive_attach_stream, AttachError, AttachTerminalOptions,
+    AttachTerminalPolicy, RawTerminal,
 };
 pub use auto_start::{
     ensure_server_running, ensure_server_running_with_config,
@@ -38,7 +39,7 @@ pub use commands::server::connect_for_server_shutdown;
 pub use commands::server::StartServerError;
 pub use commands::window::SplitWindowOptions;
 pub use connection::{
-    connect, connect_or_absent, default_socket_path, resolve_socket_path,
+    connect, connect_or_absent, default_socket_path, is_default_socket_path, resolve_socket_path,
     resolve_tmux_compatible_socket_path, socket_path_for_label, AttachSessionUpgrade,
     AttachTransition, ConnectResult, Connection, ControlModeUpgrade, ControlTransition,
 };

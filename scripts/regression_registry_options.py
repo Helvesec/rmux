@@ -37,12 +37,11 @@ def accepted_plan():
 
 def option_names(document, template, bank):
     bank.inventory_gate(document, template)
-    if document["registry_count"] != 153:
-        raise RuntimeError("accepted 153-option population")
+    parity = bank.option_domains(document)["tmux153"]
     names = ["default-shell", "status-interval"]
-    names += sorted(set(entry["name"] for entry in document["options"]) - set(names))
+    names += sorted(set(parity) - set(names))
     if len(names) != 153:
-        raise RuntimeError("accepted option names")
+        raise RuntimeError("accepted parity option names")
     return names
 
 
@@ -86,6 +85,19 @@ def per_option_pair(contract, directory, adapter, run, proof):
                          dict(receipt=adapter.pin(directory / phase / "RESULT.json")))
         else:
             adapter.require(observations == oracle_observations, "per-option oracle/candidate mismatch")
+
+
+def extension_phase(contract, directory, proof):
+    import options_bank_linux_clipboard as clipboard
+    source, head, target = identity.context()
+    candidate = Path(contract['native_binaries']['candidate']['path'])
+    if identity.verify_built(candidate, source, head, target) != proof:
+        raise RuntimeError('extension candidate identity differs')
+    identity.record_launch([proof])
+    result = clipboard.execute(contract, directory)
+    if identity.verify_built(candidate, source, head, target) != proof:
+        raise RuntimeError('extension candidate identity changed')
+    return result
 
 
 def flags_phase(contract, phase, directory, plan, adapter, proof):
@@ -162,7 +174,7 @@ def replay(target):
     audit.mkdir(exist_ok=True)
     directory = Path(tempfile.mkdtemp(prefix="op-", dir=audit))
     # Native Unix sockets need a short path; durable receipts stay in the worktree.
-    adapter.require(len(os.fsencode(directory / "000/candidate/socket")) < 104,
+    adapter.require(len(os.fsencode(directory / "extension/native/socket")) < 104,
                     "option bank source path is too long for native sockets")
     export = directory / "registry.json"
     command = next(item for item in registry.load_registry()
@@ -198,6 +210,9 @@ def replay(target):
         rows.append(dict(name=name, contract=adapter.pin(row / "contract.json"),
                          oracle=adapter.pin(row / "oracle/RESULT.json"),
                          candidate=adapter.pin(row / "candidate/RESULT.json")))
+    extension_contract = contract_for(template, "application-clipboard", export, source, head,
+                                      candidate, oracle, bank, adapter, dependencies)
+    extension = extension_phase(extension_contract, directory / "extension", proof)
     supplement = directory / "flags"
     supplement.mkdir()
     oracle_checks = flags_phase(contracts["copy-command"], "oracle", supplement / "oracle",
@@ -212,7 +227,9 @@ def replay(target):
     adapter.require(identity.verify_built(candidate, source, head, target) == proof,
                     "option candidate identity changed")
     adapter.save(directory / "RESULT.json", dict(head=head, os="linux", options=153,
-                 phases=306, flags_per_phase=58, status="PASS", candidate_identity=proof,
+                 phases=306, domains=bank.option_domains(document), extension=extension,
+                 extension_receipt=adapter.pin(directory / "extension/RESULT.json"),
+                 flags_per_phase=58, status="PASS", candidate_identity=proof,
                  rows=rows, flags={phase: adapter.pin(supplement / phase / "RESULT.json")
                                    for phase in ("oracle", "candidate")}))
-    print(f"[regression] options: 153/153, 306 phases, H/U 58/58; {directory}", flush=True)
+    print(f"[regression] options: tmux153 153/153, 306 phases; RMUX application-clipboard 5/5; H/U 58/58; {directory}", flush=True)

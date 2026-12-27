@@ -352,6 +352,7 @@ impl HandlerState {
                 self.synchronize_session_group_from(&target_session_name)?;
             }
         }
+        removed_target_outputs.retire_memory();
         removed_target_outputs.abort_output_readers();
         self.remove_pane_lifecycles(&removed_target_pane_ids);
         if source_session_name != target_session_name {

@@ -1,0 +1,8 @@
+{
+  "source_commit": "8277c3ef80718dd73b2037fec99401950e4d206b",
+  "release": "0.11.0",
+  "files": {
+    "Cargo.toml": "5f699f255f2e06aae766523f829482778b6ff19990b9a302302ea74968514e66",
+    "CHANGELOG": "ff04d9ed6546c7214291c45459d29e39423aeb70ae54b4e945805b91a76b7e97"
+  }
+}

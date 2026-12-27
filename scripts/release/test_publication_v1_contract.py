@@ -2,7 +2,6 @@
 
 import argparse
 from dataclasses import replace
-import hashlib
 import importlib.util
 import json
 import os
@@ -43,28 +42,6 @@ def load(name):
 
 
 class PublicationV1ContractTest(unittest.TestCase):
-    def test_first_crate_is_checked_before_any_upload(self):
-        publisher = load("publish-crate-set")
-        content = b"canonical bytes"
-        packages = [{"name": name, "sha256": hashlib.sha256(content).hexdigest()}
-                    for name in ("rmux-ipc", "rmux-bootstrap", "rmux")]
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            args = argparse.Namespace(source_sha="a" * 40, release_ref="v0.11.0",
-                                      payload_dir=root, source_dir=root, target_dir=root)
-            for existing, error in ((None, "onboarding"), (b"wrong", "bytes differ")):
-                with self.subTest(error=error), patch.dict(os.environ, CARGO_REGISTRY_TOKEN="fixture"), \
-                     patch.object(publisher, "package_set_file"), patch.object(publisher, "unpack"), \
-                     patch.object(publisher, "validate_source_checkout"), patch.object(publisher, "prepare_target_dir"), \
-                     patch.object(publisher, "validate", return_value=packages), \
-                     patch.object(publisher, "registry_bytes", return_value=existing) as lookup, \
-                     patch.object(publisher, "run_cargo", side_effect=AssertionError("unexpected upload")), \
-                     self.assertRaisesRegex(ValueError, error):
-                    publisher.execute(args)
-                lookup.assert_called_once_with("rmux-bootstrap", "0.11.0")
-        with patch.object(publisher, "registry_bytes", return_value=content):
-            publisher.verify_first_publication(packages, "0.11.0")
-
     def test_signed_message_stable_rc_and_invalid_versions(self):
         with patch("subprocess.run", side_effect=AssertionError("external execution")):
             for stable in VALID:
@@ -113,7 +90,6 @@ class PublicationV1ContractTest(unittest.TestCase):
                     if command[1] == "metadata":
                         data = {"workspace_members": [p["id"] for p in packages], "packages": packages}
                         return subprocess.CompletedProcess(command, 0, json.dumps(data), "")
-                    self.assertEqual(command[1:-1], ["publish", "--dry-run", "--locked", "--package"])
                     return subprocess.CompletedProcess(command, 0, "inert fixture", "")
 
                 with self.subTest(ref=ref), \
@@ -124,7 +100,12 @@ class PublicationV1ContractTest(unittest.TestCase):
                     report = module.execute(args)
                     self.assertEqual(report["status"], "success")
                     self.assertEqual(report["publish_order"], ["rmux-types", "rmux-core", "rmux"])
-                    self.assertEqual([c[-1] for c in calls[1:]], report["publish_order"])
+                    selection = ["--workspace", "--exclude", "private", "--locked"]
+                    self.assertEqual([c[1:] for c in calls[1:]], [
+                        ["package", *selection], ["publish", "--dry-run", *selection],
+                    ])
+                    self.assertEqual([p["name"] for p in report["results"]], report["publish_order"])
+                    self.assertEqual([p["exit_code"] for p in report["results"]], [0, 0, 0])
             for index, ref in enumerate(INVALID):
                 args.release_ref = ref
                 args.version = ref.removeprefix("v").split("-rc.")[0]

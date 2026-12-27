@@ -1,5 +1,6 @@
 use super::*;
 use crate::cli_args::schema::{self, CommandSpec};
+use crate::runtime_command_expansion::RuntimeCommandExpansionError;
 
 impl TinyCommand {
     pub(super) const fn name(&self) -> &'static str {
@@ -90,7 +91,7 @@ impl TinyCommand {
             Self::NewSession {
                 socket_path,
                 request,
-            } => run_new_session(original_args, &socket_path, request),
+            } => run_new_session(original_args, &socket_path, request, command_connection),
             Self::KillSession {
                 socket_path,
                 request,
@@ -168,7 +169,24 @@ impl TinyCommand {
             return Err("tiny command invocation did not contain a command name".to_owned());
         }
         let socket_path = self.socket_path();
-        let mut connection = match connect_or_absent(socket_path) {
+        let connection_result =
+            if cfg!(target_os = "linux") && matches!(self, Self::NewSession { .. }) {
+                // Keep cold startup and its config aliases with the full helper.
+                // Existence only selects the route: the startup boundary below
+                // still validates the endpoint identity, readiness and freshness.
+                if !socket_path
+                    .try_exists()
+                    .map_err(|error| format!("{}: {error}", socket_path.display()))?
+                {
+                    return Ok(RuntimeAliasDispatch::FullHelper);
+                }
+                Ok(ConnectResult::Connected(connect_with_validated_startup(
+                    socket_path,
+                )?))
+            } else {
+                connect_or_absent(socket_path)
+            };
+        let mut connection = match connection_result {
             Ok(ConnectResult::Connected(connection)) => connection,
             Ok(ConnectResult::Absent) if self.starts_server() => {
                 return Ok(RuntimeAliasDispatch::FullHelper);
@@ -351,8 +369,11 @@ impl TinyCommand {
         connection: Connection,
         command_connection: &mut TinyCommandConnection,
     ) -> RuntimeAliasDispatch {
-        *command_connection = if self.starts_server() {
-            // Startup paths must keep their stronger socket and server-freshness validation.
+        *command_connection = if self.starts_server()
+            && !(cfg!(target_os = "linux") && matches!(self, Self::NewSession { .. }))
+        {
+            // Linux new-session already passed startup validation before aliases.
+            // Other startup paths retain their validation at execution time.
             TinyCommandConnection::disconnected(self.socket_path())
         } else {
             TinyCommandConnection::reusable(self.socket_path(), connection)

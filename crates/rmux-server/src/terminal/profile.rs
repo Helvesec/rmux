@@ -32,7 +32,7 @@ impl SessionBaseEnvironment {
         environment_from_os_pairs(self.raw_environment.iter().cloned())
     }
 
-    fn raw_environment(&self) -> &[(OsString, OsString)] {
+    pub(crate) fn raw_environment(&self) -> &[(OsString, OsString)] {
         &self.raw_environment
     }
 }

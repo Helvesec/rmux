@@ -38,7 +38,7 @@ class CollectorTests(unittest.TestCase):
         self.target.mkdir(parents=True)
         (self.source / 'Cargo.toml').write_text('# qualification only; never sent to Cargo\n')
         for args in (['init', '-q'], ['add', 'Cargo.toml'],
-                     ['-c', 'user.name=Sidney Sissaoui', '-c', 'user.email=shideneyu@gmail.com',
+                     ['-c', 'user.name=Sidney Sissaoui', '-c', 'user.email=fixture@example.invalid',
                       'commit', '-qm', 'Declared synthetic D144 fixture']):
             subprocess.run([c.GIT, *args], cwd=self.source, check=True, capture_output=True)
         # Git marks loose objects read-only on Windows. This synthetic fixture
@@ -166,7 +166,7 @@ class CollectorTests(unittest.TestCase):
         self.event('helper', False)
         digest = self.completed('helper')
         subprocess.run([self.collector.GIT, '-c', 'user.name=Sidney Sissaoui', '-c',
-                        'user.email=shideneyu@gmail.com', 'commit', '--allow-empty', '-qm', 'Changed HEAD'],
+                        'user.email=fixture@example.invalid', 'commit', '--allow-empty', '-qm', 'Changed HEAD'],
                        cwd=self.source, check=True, capture_output=True)
         self.event('cli', False)
         self.assertTrue((self.collector.AUDIT / 'images' / digest).is_file())

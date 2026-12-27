@@ -294,14 +294,14 @@ fn generator_keeps_central_manual_version_and_experimental_kitty_warning() {
     let artifacts = render::artifacts(&snapshot, &ledger).unwrap();
     let manual = &artifacts[2].content;
     let checked_in = include_str!("../../../docs/man/rmux.1");
-    let header = ".TH RMUX 1 \"\" \"RMUX 0.11.0\" \"RMUX Registry Reference\"";
+    let header = ".TH RMUX 1 \"\" \"RMUX 0.11.1\" \"RMUX Registry Reference\"";
     let warning = ".SH EXPERIMENTAL KITTY KEYBOARD\n\
 Kitty Keyboard is disabled by default and full protocol support is not qualified.\n\
 The default build ignores its negotiation and retains legacy and xterm extended keys.\n\
 Kitty graphics is independent. To opt in, build with\n\
 .B cargo build --release --features kitty-keyboard\n\
 and restart the daemon using that binary. Applications may then negotiate enhancement flags.\n";
-    assert_eq!(snapshot.version, "0.11.0");
+    assert_eq!(snapshot.version, "0.11.1");
     assert_eq!(checked_in.lines().nth(1), Some(header));
     assert_eq!(manual.lines().nth(1), Some(header));
     assert!(checked_in.ends_with(warning));

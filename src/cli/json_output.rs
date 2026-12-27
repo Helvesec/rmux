@@ -1,5 +1,6 @@
 use std::io::{self, ErrorKind, Write};
 
+use rmux_core::formats::is_truthy;
 use rmux_proto::{CommandOutput, ListClientsResponse};
 use serde_json::{Map, Value};
 
@@ -9,12 +10,6 @@ const FIELD_SEPARATOR: char = '\x1f';
 const FIELD_SEPARATOR_STR: &str = "\x1f";
 const ROW_SEPARATOR: char = '\x1e';
 const ROW_SEPARATOR_STR: &str = "\x1e";
-
-// In pane/window rows every literal US is escaped before the two delimiters
-// are inserted. Each format variable is therefore read exactly once.
-const ESCAPED_US: &str = "\x1fe";
-const FIELD_END: &str = "\x1ff";
-const ROW_TERMINATOR: &str = "\x1f\n";
 
 const LIST_CLIENTS_FIELDS: &[JsonField] = &[
     JsonField::string("client_name"),
@@ -69,7 +64,7 @@ pub(super) fn list_clients_json_format() -> String {
 }
 
 pub(super) fn list_panes_json_format() -> String {
-    escaped_row_format(LIST_PANES_FIELDS)
+    length_prefixed_format(LIST_PANES_FIELDS)
 }
 
 pub(super) fn list_sessions_json_format() -> String {
@@ -77,17 +72,44 @@ pub(super) fn list_sessions_json_format() -> String {
 }
 
 pub(super) fn list_windows_json_format() -> String {
-    escaped_row_format(LIST_WINDOWS_JSON_FIELDS)
+    length_prefixed_format(LIST_WINDOWS_JSON_FIELDS)
 }
 
-fn escaped_row_format(fields: &[JsonField]) -> String {
-    let fields = fields
+fn length_prefixed_format(fields: &[JsonField]) -> String {
+    fields
         .iter()
-        .map(|field| format!("#{{s/{FIELD_SEPARATOR}/{ESCAPED_US}/:{}}}", field.name))
+        .map(|field| format!("#{{n:{0}}}:#{{{0}}}", field.name))
         .collect::<Vec<_>>()
-        .join(FIELD_END);
-    // The list renderer supplies the newline after each row.
-    format!("{fields}{FIELD_SEPARATOR}")
+        .join("")
+}
+
+pub(super) fn length_prefixed_filter_format(filter: &str, fields: &str) -> String {
+    // Nest the template without turning literal closing braces into syntax.
+    // A trailing hash has no output when the filter is expanded on its own.
+    let mut nested = String::with_capacity(filter.len());
+    let mut depth = 0usize;
+    let mut chars = filter.chars();
+    while let Some(ch) = chars.next() {
+        match ch {
+            '#' => {
+                let Some(next) = chars.next() else { break };
+                if next == '{' {
+                    depth += 1;
+                }
+                nested.push('#');
+                nested.push(next);
+            }
+            '}' if depth == 0 => nested.push_str("#}"),
+            '}' => {
+                depth -= 1;
+                nested.push(ch);
+            }
+            _ => nested.push(ch),
+        }
+    }
+    // The empty literal forces template expansion even for a constant filter;
+    // otherwise n:1 would look up a variable named "1" instead of measuring it.
+    format!("#{{n:#{{l:}}{nested}}}:{nested}{fields}")
 }
 
 fn json_format(fields: &[JsonField]) -> String {
@@ -144,8 +166,16 @@ pub(super) fn write_list_clients_json(response: &ListClientsResponse) -> Result<
     )
 }
 
-pub(super) fn write_list_panes_json(output: &CommandOutput) -> Result<i32, ExitFailure> {
-    let rows = parse_escaped_rows(output.stdout(), LIST_PANES_FIELDS, "list-panes")?;
+pub(super) fn write_list_panes_json(
+    output: &CommandOutput,
+    filtered: bool,
+) -> Result<i32, ExitFailure> {
+    let rows = parse_length_prefixed_rows_with_filter(
+        output.stdout(),
+        LIST_PANES_FIELDS,
+        "list-panes",
+        filtered,
+    )?;
     write_json_value(&Value::Array(rows), "list-panes")
 }
 
@@ -153,8 +183,11 @@ pub(super) fn write_list_sessions_json(output: &CommandOutput) -> Result<i32, Ex
     write_delimited_output_as_json(output, LIST_SESSIONS_FIELDS, "list-sessions")
 }
 
-pub(super) fn write_list_windows_json(output: &CommandOutput) -> Result<i32, ExitFailure> {
-    let rows = parse_escaped_rows(output.stdout(), LIST_WINDOWS_JSON_FIELDS, "list-windows")?;
+pub(super) fn write_length_prefixed_list_windows_json(
+    output: &CommandOutput,
+) -> Result<i32, ExitFailure> {
+    let rows =
+        parse_length_prefixed_rows(output.stdout(), LIST_WINDOWS_JSON_FIELDS, "list-windows")?;
     write_json_value(&Value::Array(rows), "list-windows")
 }
 
@@ -227,50 +260,93 @@ fn parse_delimited_row(
     Ok(Value::Object(object))
 }
 
-fn parse_escaped_rows(
+fn parse_length_prefixed_rows(
     bytes: &[u8],
     fields: &[JsonField],
     command_name: &'static str,
 ) -> Result<Vec<Value>, ExitFailure> {
-    let text = std::str::from_utf8(bytes).map_err(|error| {
-        ExitFailure::new(
-            1,
-            format!("{command_name} --json received non-UTF-8 output: {error}"),
-        )
-    })?;
-    if text.is_empty() {
-        return Ok(Vec::new());
+    parse_length_prefixed_rows_with_filter(bytes, fields, command_name, false)
+}
+
+fn parse_length_prefixed_rows_with_filter(
+    bytes: &[u8],
+    fields: &[JsonField],
+    command_name: &'static str,
+    filtered: bool,
+) -> Result<Vec<Value>, ExitFailure> {
+    let mut rows = Vec::new();
+    let mut cursor = 0;
+    while cursor < bytes.len() {
+        let keep = !filtered
+            || is_truthy(read_length_prefixed_value(
+                bytes,
+                &mut cursor,
+                command_name,
+                "filter",
+            )?);
+        let mut object = Map::with_capacity(fields.len());
+        for field in fields {
+            let value = read_length_prefixed_value(bytes, &mut cursor, command_name, field.name)?;
+            object.insert(
+                field.name.to_owned(),
+                typed_field_value(field, value, command_name)?,
+            );
+        }
+        if bytes.get(cursor) != Some(&b'\n') {
+            return Err(ExitFailure::new(
+                1,
+                format!("{command_name} --json row is missing its terminator"),
+            ));
+        }
+        cursor += 1;
+        if keep {
+            rows.push(Value::Object(object));
+        }
     }
-    let rows = text.strip_suffix(ROW_TERMINATOR).ok_or_else(|| {
+    Ok(rows)
+}
+
+fn read_length_prefixed_value<'a>(
+    bytes: &'a [u8],
+    cursor: &mut usize,
+    command_name: &'static str,
+    field_name: &'static str,
+) -> Result<&'a str, ExitFailure> {
+    let relative_colon = bytes[*cursor..]
+        .iter()
+        .position(|byte| *byte == b':')
+        .ok_or_else(|| length_prefix_error(command_name, field_name))?;
+    let colon = *cursor + relative_colon;
+    let length = std::str::from_utf8(&bytes[*cursor..colon])
+        .ok()
+        .filter(|value| !value.is_empty())
+        .and_then(|value| value.parse::<usize>().ok())
+        .ok_or_else(|| length_prefix_error(command_name, field_name))?;
+    let value_start = colon + 1;
+    let value_end = value_start.checked_add(length).ok_or_else(|| {
+        ExitFailure::new(1, format!("{command_name} --json field length overflow"))
+    })?;
+    let value = bytes.get(value_start..value_end).ok_or_else(|| {
         ExitFailure::new(
             1,
-            format!("{command_name} --json row is missing its terminator"),
+            format!("{command_name} --json field '{field_name}' exceeds the captured row"),
         )
     })?;
-    rows.split(ROW_TERMINATOR)
-        .map(|row| {
-            let mut values = row.split(FIELD_END);
-            let mut object = Map::with_capacity(fields.len());
-            let wrong_field_count = || {
-                ExitFailure::new(
-                    1,
-                    format!("{command_name} --json expected {} fields", fields.len()),
-                )
-            };
-            for field in fields {
-                let raw = values.next().ok_or_else(wrong_field_count)?;
-                let value = raw.replace(ESCAPED_US, FIELD_SEPARATOR_STR);
-                object.insert(
-                    field.name.to_owned(),
-                    typed_field_value(field, &value, command_name)?,
-                );
-            }
-            if values.next().is_some() {
-                return Err(wrong_field_count());
-            }
-            Ok(Value::Object(object))
-        })
-        .collect()
+    let value = std::str::from_utf8(value).map_err(|error| {
+        ExitFailure::new(
+            1,
+            format!("{command_name} --json field '{field_name}' is not UTF-8: {error}"),
+        )
+    })?;
+    *cursor = value_end;
+    Ok(value)
+}
+
+fn length_prefix_error(command_name: &'static str, field_name: &'static str) -> ExitFailure {
+    ExitFailure::new(
+        1,
+        format!("{command_name} --json field '{field_name}' has an invalid length prefix"),
+    )
 }
 
 fn field_value(
@@ -380,7 +456,9 @@ fn write_json_value(value: &Value, command_name: &'static str) -> Result<i32, Ex
 #[path = "json_output/tests"]
 mod tests {
     use super::{
-        list_sessions_json_format, parse_delimited_rows, LIST_PANES_FIELDS, LIST_SESSIONS_FIELDS,
+        list_sessions_json_format, list_windows_json_format, parse_delimited_rows,
+        parse_length_prefixed_rows, LIST_PANES_FIELDS, LIST_SESSIONS_FIELDS,
+        LIST_WINDOWS_JSON_FIELDS,
     };
 
     #[test]
@@ -424,6 +502,36 @@ mod tests {
             .expect_err("field count mismatch should fail");
 
         assert!(error.message().contains("expected 10 fields"));
+    }
+
+    #[test]
+    fn list_windows_length_prefix_preserves_all_user_control_characters() {
+        assert!(list_windows_json_format()
+            .starts_with("#{n:session_name}:#{session_name}#{n:window_index}:#{window_index}"));
+        let values = [
+            "alpha",
+            "0",
+            "@1",
+            "unit\x1frow\x1e\n雪",
+            "1",
+            "80",
+            "24",
+            "tiled",
+            "1",
+            "0",
+        ];
+        let mut payload = Vec::new();
+        for value in values {
+            payload.extend_from_slice(format!("{}:", value.len()).as_bytes());
+            payload.extend_from_slice(value.as_bytes());
+        }
+        payload.push(b'\n');
+
+        let rows = parse_length_prefixed_rows(&payload, LIST_WINDOWS_JSON_FIELDS, "list-windows")
+            .expect("length-prefixed row parses");
+        assert_eq!(rows[0]["window_name"], "unit\x1frow\x1e\n雪");
+        assert_eq!(rows[0]["window_index"], 0);
+        assert_eq!(rows[0]["window_active"], true);
     }
 
     mod framing;

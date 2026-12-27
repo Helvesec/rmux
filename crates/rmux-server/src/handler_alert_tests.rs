@@ -33,6 +33,8 @@ use std::sync::Arc;
 use tokio::sync::{broadcast, mpsc};
 use tokio::time::{timeout, Duration};
 
+#[path = "handler_alert_tests/application_clipboard.rs"]
+mod application_clipboard;
 #[path = "handler_alert_tests/terminal_capabilities.rs"]
 mod terminal_capabilities;
 
@@ -1561,6 +1563,7 @@ async fn pane_set_clipboard_output_emits_hook_without_activity() {
 async fn pane_set_clipboard_hook_requires_set_clipboard_on() {
     let handler = RequestHandler::new();
     let session = create_quiet_session(&handler, "pane-clipboard-external").await;
+    set_server_option_by_name(&handler, "set-clipboard", "external").await;
     set_global_hook(
         &handler,
         HookName::PaneSetClipboard,
@@ -1807,7 +1810,7 @@ async fn inbound_osc52_before_last_pane_eof_keeps_buffer_and_hook() {
 
 #[tokio::test]
 async fn inbound_osc52_write_creates_no_buffer_without_set_clipboard_on() {
-    // Under the `external` default tmux ignores an application's inbound OSC 52
+    // Under explicit `external` tmux ignores an application's inbound OSC 52
     // entirely (input_osc_52 requires set-clipboard == 2), so no buffer appears.
     let handler = RequestHandler::new();
     let session = create_quiet_session(&handler, "osc52-buffer-external").await;

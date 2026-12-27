@@ -15,6 +15,55 @@ from bench.test_publication import Publication as Publication
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def copy_public_guide_witnesses(repo):
+    """Carry existing public authority into sparse fixtures, never private Git objects."""
+    receipt = repo / docs.PUBLIC_RECEIPT_PATH
+    receipt.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(ROOT / docs.PUBLIC_RECEIPT_PATH, receipt)
+    paths = ("manifest.json", "payloads/install-unix-archive.sh.txt",
+             "payloads/install-windows.ps1.txt", "payloads/human-friendly-config.md.txt")
+    for path in paths:
+        target = repo / "public-archive" / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ROOT / "public-archive" / path, target)
+
+
+def assert_historical_guide_gate(test, result, repo, source, *, present):
+    """Only full success or the measured missing-object refusal is admissible."""
+    test.assertIs(type(result.returncode), int)
+    if present:
+        test.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        test.assertEqual(result.stdout, "release-docs-allowlist=ok\n")
+        test.assertEqual(result.stderr, "")
+    else:
+        command = ["git", "-C", str(repo), "cat-file", "-t", source]
+        diagnostic = ("fatal: git cat-file: could not get object info\n"
+                      f"release-docs: {subprocess.CalledProcessError(128, command)}\n")
+        test.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        test.assertEqual(result.stdout, "")
+        test.assertEqual(result.stderr, diagnostic)
+
+
+class HistoricalGuideRefusalCanaries(unittest.TestCase):
+    def test_success_and_other_refusals_cannot_satisfy_absent_object_branch(self):
+        source, repo = docs.PUBLIC_SOURCE, Path("fixture")
+        command = ["git", "-C", str(repo), "cat-file", "-t", source]
+        diagnostic = ("fatal: git cat-file: could not get object info\n"
+                      f"release-docs: {subprocess.CalledProcessError(128, command)}\n")
+        exact = subprocess.CompletedProcess([], 1, "", diagnostic)
+        assert_historical_guide_gate(self, exact, repo, source, present=False)
+        success = subprocess.CompletedProcess([], 0, "release-docs-allowlist=ok\n", "")
+        assert_historical_guide_gate(self, success, repo, source, present=True)
+        for result in (success, subprocess.CompletedProcess([], 2, "", diagnostic),
+                       subprocess.CompletedProcess([], 1, "unexpected\n", diagnostic),
+                       subprocess.CompletedProcess([], 1, "", diagnostic + "extra\n"),
+                       subprocess.CompletedProcess([], 1, "", diagnostic.replace(source, "f" * 40))):
+            with self.subTest(result=result), self.assertRaises(AssertionError):
+                assert_historical_guide_gate(self, result, repo, source, present=False)
+        with self.assertRaises(AssertionError):
+            assert_historical_guide_gate(self, exact, repo, source, present=True)
+
+
 class DocumentNeighbors(unittest.TestCase):
     def test_negation_does_not_hide_a_separate_positive_claim(self):
         for text in ("Windows 10 is not qualified. Windows 10 is fully qualified.",
@@ -40,6 +89,7 @@ class DocumentNeighbors(unittest.TestCase):
                 target = repo / path
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(ROOT / path, target)
+            copy_public_guide_witnesses(repo)
             subprocess.run(["git", "-C", str(repo), "add", "."], check=True)
 
             def gate():
@@ -87,6 +137,7 @@ class GuideSourceAssertions(unittest.TestCase):
             target = self.repo / path
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / path, target)
+        copy_public_guide_witnesses(self.repo)
         self.git("add", ".")
 
     def git(self, *args):
@@ -105,6 +156,41 @@ class GuideSourceAssertions(unittest.TestCase):
         for guide in self.policy["external_guides"].values():
             guide["source_sha256"] = hashlib.sha256(
                 (self.repo / guide["source_path"]).read_bytes()).hexdigest()
+
+    def test_public_witnesses_without_private_history_keep_canaries(self):
+        (self.repo / ".git/objects/info/alternates").unlink(missing_ok=True)
+        self.assert_gate(0)
+        manifest = self.repo / "public-archive/manifest.json"
+        original = manifest.read_bytes()
+        value = json.loads(original)
+        del value["guide_source_objects"]
+        manifest.write_text(json.dumps(value), encoding="utf-8")
+        result = subprocess.run([sys.executable, "scripts/release_docs_allowlist.py"],
+                                cwd=self.repo, capture_output=True, text=True)
+        source = self.policy["external_guides"]["unix_installation"]["source_ref"]
+        assert_historical_guide_gate(self, result, self.repo, source, present=False)
+        manifest.write_bytes(original)
+        receipt = self.repo / docs.PUBLIC_RECEIPT_PATH
+        original_receipt = receipt.read_bytes()
+        receipt.write_bytes(original_receipt + b" ")
+        self.assert_gate(1, "publication receipt binding differs")
+        receipt.write_bytes(original_receipt)
+        for oid in (docs.PUBLIC_SOURCE, docs.PUBLIC_RECEIPT, docs.PUBLIC_TAG):
+            with self.subTest(object_id=oid):
+                altered = json.loads(original)
+                altered["guide_source_objects"][oid]["hex"] += "00"
+                manifest.write_text(json.dumps(altered), encoding="utf-8")
+                self.assert_gate(1, "public guide witness object differs")
+        manifest.write_bytes(original)
+        payload = self.repo / "public-archive/payloads/install-unix-archive.sh.txt"
+        payload_bytes = payload.read_bytes()
+        payload.write_bytes(payload_bytes + b"# changed\n")
+        self.assert_gate(1, "public guide payload size or path differs")
+        payload.write_bytes(payload_bytes)
+        self.assert_gate(0)
+        (self.repo / "README.md").write_text(
+            (self.repo / "README.md").read_text() + "\nWindows 10 is fully qualified.\n")
+        self.assert_gate(1, "README.md: unqualified release claim")
 
     def test_explicit_digest_is_checked_for_every_guide(self):
         self.assert_gate(0)
@@ -214,6 +300,7 @@ class PublicationPhase(unittest.TestCase):
             target = self.repo / path
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / path, target)
+        copy_public_guide_witnesses(self.repo)
         self.git("add", ".")
         self.source = self.git("rev-parse", "HEAD")
         self.url = "https://github.com/Helvesec/rmux/releases/tag/v0.11.0"
@@ -302,6 +389,7 @@ class PublicationPhase(unittest.TestCase):
 
     def assert_gate(self, expected, diagnostic=None):
         result = self.gate()
+        self.assertIs(type(result.returncode), int)
         self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
         if expected:
             self.assertNotIn("Traceback", result.stderr)
@@ -396,6 +484,7 @@ class PublicationPhase(unittest.TestCase):
                  (("release",), "immutable", False), (("release",), "ref", "v0.11.0-rc.1"),
                  (("release",), "kind", "rc"), (("release",), "tag_object_sha", self.source),
                  (("release",), "tag_object_sha", "f" * 40),
+                 (("receipt",), "workflow_id", 316435347.0),
                  (("receipt",), "workflow_path", ".github/workflows/release-promotion-simulation.yml"),
                  ((), "assets", []), ((), "asset_count", 0)]
         for parents, field, value in cases:
@@ -523,6 +612,7 @@ class DeliveredDocumentAllowlist(unittest.TestCase):
                 target = repo / path
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(ROOT / path, target)
+            copy_public_guide_witnesses(repo)
             result = self.gate(repo)
             self.assertEqual(result.returncode, 0, result.stderr)
             refused = (("docs/program-status-unlisted.md", "document absent from"),

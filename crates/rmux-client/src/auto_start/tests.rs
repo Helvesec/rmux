@@ -438,7 +438,9 @@ fn probe_connected_server_reports_incompatible_wire_version() {
     assert!(matches!(error, AutoStartError::IncompatibleDaemon { .. }));
     let message = error.to_string();
     assert!(message.contains("running daemon from an older release uses incompatible protocol 1"));
-    assert!(message.contains("rmux -S /tmp/rmux-probe-wire-v1.sock kill-server"));
+    assert!(message.ends_with(
+        "\nrmux: stopping this daemon ends its sessions and running processes. Save your work with the matching client first.\nrmux: run `rmux -S /tmp/rmux-probe-wire-v1.sock kill-server` to stop it, then retry."
+    ));
     server_thread
         .join()
         .expect("probe server thread should exit");

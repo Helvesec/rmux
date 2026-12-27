@@ -216,7 +216,8 @@ def main():
     audit = Path(os.environ['NATIVE_INPUT_AUDIT']).resolve(strict=True)
     head = os.environ['NATIVE_INPUT_HEAD']
     toolchain = Path(os.environ['NATIVE_INPUT_TOOLCHAIN']).resolve(strict=True)
-    home = Path(os.environ.get('NATIVE_INPUT_HOME', '/home/example'))
+    home = (Path(os.environ['NATIVE_INPUT_HOME']) if 'NATIVE_INPUT_HOME' in os.environ
+            else Path.home())
     profile = Path(os.environ.get('NATIVE_INPUT_OBSERVED_OPEN_PROFILE', str(
         Path(__file__).with_name('fixtures') / 'native_input_observed_opens.json')))
     def floor():
@@ -257,6 +258,9 @@ def main():
         for dep in re.findall(r'(/[^\s()]+)', libs):
             if Path(dep).is_file():
                 snapshot.retain(dep)
+    # Explicit bindings keep both orchestration inputs mandatory without a private layout.
+    for name in ('NATIVE_INPUT_BUILD_SLOT', 'NATIVE_INPUT_POOLS'):
+        snapshot.retain(os.environ[name])
     packages = locked_packages(source / 'Cargo.lock')
     registry, archives = home / '.cargo/registry', []
     for pkg in packages:

@@ -75,6 +75,7 @@ fn redirected_source_counts_only_real_files() -> Result<(), Box<dyn Error>> {
                     harness.base_command().get_program(),
                 )
                 .env_remove("RMUX")
+                .env_remove("RMUX_PANE")
                 .env_remove("TMUX")
                 .env_remove("TMUX_PANE");
             client
@@ -102,6 +103,21 @@ fn redirected_source_counts_only_real_files() -> Result<(), Box<dyn Error>> {
             );
         }
     }
+    // A legacy offer can have neither a payload nor queue status. It still
+    // wraps the same real file and must leave all 50 levels available.
+    let offer = rmux_proto::SourceFileInputV1Request::new(
+        vec!["source-file".into(), "2.conf".into()],
+        Some(harness.tmpdir().to_owned()),
+        None,
+    );
+    let response = connect(harness.socket_path())?.source_file_input_v1(offer)?;
+    assert!(
+        matches!(&response, Response::SourceFile(result)
+            if result.exit_status().unwrap_or(0) == 0
+                && result.stderr().is_empty()
+                && result.command_output().is_some_and(|out| out.stdout() == b"DEPTH_OK\n")),
+        "{response:?}"
+    );
     Ok(())
 }
 

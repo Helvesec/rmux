@@ -1,6 +1,7 @@
 //! Terminal-controlled metadata of [`Screen`]: titles, window name, path and program status.
 
-use super::{Screen, TITLE_STACK_MAX};
+use super::{ProgramStatusPolicy, Screen, ShellEpoch, TITLE_STACK_MAX};
+use crate::input::ShellMark;
 
 impl Screen {
     /// Returns the current screen title.
@@ -61,9 +62,50 @@ impl Screen {
         &self.program_status
     }
 
-    /// Expire active/idle reports when the attached process exits or a prompt starts.
+    /// Opt into OSC 133 command boundaries in addition to prompt expiry.
+    pub fn enable_program_status_epochs(&mut self) {
+        self.shell_epoch = ShellEpoch::AwaitPrompt;
+    }
+
+    /// A always starts a prompt. Only a matching C and then D can close
+    /// the next two epochs. These boundaries order bytes without identifying writers.
+    pub(super) fn advance_program_status_epoch(&mut self, mark: ShellMark) {
+        self.shell_epoch = match (self.shell_epoch, mark) {
+            (ShellEpoch::Disabled, ShellMark::Prompt) => ShellEpoch::Disabled,
+            (_, ShellMark::Prompt) => ShellEpoch::Prompt,
+            (ShellEpoch::Prompt, ShellMark::Output) => ShellEpoch::Command,
+            (ShellEpoch::Command, ShellMark::Finished) => ShellEpoch::AwaitPrompt,
+            _ => return,
+        };
+        self.expire_program_status();
+    }
+
+    /// Expire active/idle reports at a lifecycle boundary.
     pub fn expire_program_status(&mut self) {
         self.program_status.expire_active();
+    }
+
+    /// Ignore reports from an ambiguous foreground drain, while still answering
+    /// capability queries. This ingestion policy survives terminal resets.
+    pub fn set_program_status_reports_suppressed(&mut self, suppressed: bool) {
+        self.program_status_policy = if suppressed {
+            ProgramStatusPolicy::Suppress
+        } else {
+            ProgramStatusPolicy::Accept
+        };
+    }
+
+    /// During a foreground handoff, an ambiguous clear or result must not
+    /// erase saved state. A valid input request can be the only one sent.
+    pub fn begin_program_status_handoff(&mut self, after_probe_gap: bool) {
+        self.program_status.expire_on_handoff(after_probe_gap);
+        self.program_status_policy = ProgramStatusPolicy::RequestsOnly;
+    }
+
+    /// Whether the foreground drain is still filtering reports.
+    #[must_use]
+    pub fn program_status_handoff_pending(&self) -> bool {
+        self.program_status_policy == ProgramStatusPolicy::RequestsOnly
     }
 
     /// Returns the most recent OSC 7 path.

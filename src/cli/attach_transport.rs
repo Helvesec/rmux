@@ -1,14 +1,11 @@
 use std::path::Path;
 
 #[cfg(unix)]
-use rmux_client::attach_terminal_with_initial_bytes;
-#[cfg(unix)]
-use rmux_client::attach_terminal_with_initial_bytes_and_resize_geometry;
-#[cfg(windows)]
-use rmux_client::attach_terminal_with_initial_bytes_and_windows_console_key;
-#[cfg(unix)]
 use rmux_client::AttachError;
-use rmux_client::{connect, AttachSessionUpgrade, AttachTransition, ClientError, Connection};
+use rmux_client::{
+    attach_terminal_with_options, connect, AttachSessionUpgrade, AttachTerminalOptions,
+    AttachTerminalPolicy, AttachTransition, ClientError, Connection,
+};
 use rmux_proto::request::{AttachSessionExt2Request, AttachSessionExt3Request, ListClientsRequest};
 #[cfg(unix)]
 use rmux_proto::CAPABILITY_ATTACH_SERVER_EXITED;
@@ -18,6 +15,7 @@ use rmux_proto::{
     ErrorResponse, Response, CAPABILITY_ATTACH_RENDER, CAPABILITY_ATTACH_RESIZE_GEOMETRY,
 };
 
+use crate::attach_policy::attach_terminal_policy;
 use crate::client_terminal::ATTACH_TERMINAL_REQUIRED_MESSAGE;
 
 use super::{expect_command_success, unexpected_response, ExitFailure};
@@ -33,6 +31,7 @@ pub(super) enum QueuedAttachSessionResult {
 }
 
 struct AttachClientCapabilities {
+    policy: AttachTerminalPolicy,
     resize_geometry: bool,
     #[cfg(windows)]
     windows_console_key: bool,
@@ -123,6 +122,7 @@ fn begin_attach(
     mut connection: Connection,
     request: AttachSessionExt2Request,
 ) -> Result<(AttachTransition, AttachClientCapabilities), ExitFailure> {
+    let policy = attach_terminal_policy(&request);
     let resize_geometry = connection
         .supports_capability(CAPABILITY_ATTACH_RESIZE_GEOMETRY)
         .map_err(ExitFailure::from_client)?;
@@ -163,6 +163,7 @@ fn begin_attach(
     Ok((
         transition,
         AttachClientCapabilities {
+            policy,
             resize_geometry,
             #[cfg(windows)]
             windows_console_key,
@@ -175,27 +176,21 @@ fn run_attach_upgrade(
     capabilities: AttachClientCapabilities,
 ) -> Result<i32, ExitFailure> {
     let AttachClientCapabilities {
+        policy,
         resize_geometry,
         #[cfg(windows)]
         windows_console_key,
     } = capabilities;
     let (stream, initial_bytes) = upgrade.into_parts();
+    let options = AttachTerminalOptions::new().with_policy(policy);
     #[cfg(unix)]
-    let attached = if resize_geometry {
-        attach_terminal_with_initial_bytes_and_resize_geometry(stream, initial_bytes)
-    } else {
-        attach_terminal_with_initial_bytes(stream, initial_bytes)
-    };
+    let options = options.with_resize_geometry(resize_geometry);
     #[cfg(windows)]
-    let attached = {
+    let options = {
         let _ = resize_geometry;
-        attach_terminal_with_initial_bytes_and_windows_console_key(
-            stream,
-            initial_bytes,
-            windows_console_key,
-        )
+        options.with_windows_console_key(windows_console_key)
     };
-    attach_terminal_exit_code(attached)
+    attach_terminal_exit_code(attach_terminal_with_options(stream, initial_bytes, options))
 }
 
 /// tmux exits 1 after `[server exited]`; the banner is the whole report.

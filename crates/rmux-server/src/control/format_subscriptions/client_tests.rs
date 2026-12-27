@@ -162,7 +162,7 @@ async fn format_subscriptions_with_same_name_belong_to_each_registration() {
 }
 
 #[tokio::test(start_paused = true)]
-async fn format_subscriptions_by_id_track_each_window_link() {
+async fn format_subscriptions_track_linked_indexes_across_session_switches() {
     let handler = Arc::new(RequestHandler::new());
     let mut control = OpenControlTestClient::spawn(handler, 42_455).await;
     control.command("new-session -s links").await;
@@ -178,7 +178,11 @@ async fn format_subscriptions_by_id_track_each_window_link() {
         .command("link-window -d -s links:0 -t other:3")
         .await;
     control
-        .command("refresh-client -B 'win:@0:#{window_index}' -B 'pane:%0:constant'")
+        .command(concat!(
+            "refresh-client -B 'win:@0:#{window_index}' -B 'pane:%0:constant' ",
+            "-B 'panes:%*:same' -B 'windows:@*:same' ",
+            "-B 'pctx:%*:#{session_name}' -B 'wctx:@*:#{session_name}'"
+        ))
         .await;
     control.advance_and_drain(Duration::from_secs(1)).await;
     control.command("switch-client -t other").await;
@@ -204,6 +208,34 @@ async fn format_subscriptions_by_id_track_each_window_link() {
         ],
         "{rendered}"
     );
+    // tmux 3.7b shares @0:2 across sessions but keeps @0:0 and @0:3 independent.
+    for (stable, context, p0, p1, p2) in [
+        ("panes", "pctx", "%0", "%1", "%2"),
+        ("windows", "wctx", "-", "-", "-"),
+    ] {
+        assert_eq!(
+            subscription_lines_named(rendered.as_bytes(), stable),
+            [
+                format!("%subscription-changed {stable} $0 @0 0 {p0} : same"),
+                format!("%subscription-changed {stable} $0 @1 1 {p1} : same"),
+                format!("%subscription-changed {stable} $0 @0 2 {p0} : same"),
+                format!("%subscription-changed {stable} $1 @2 0 {p2} : same"),
+                format!("%subscription-changed {stable} $1 @0 3 {p0} : same"),
+            ]
+        );
+        assert_eq!(
+            subscription_lines_named(rendered.as_bytes(), context),
+            [
+                format!("%subscription-changed {context} $0 @0 0 {p0} : links"),
+                format!("%subscription-changed {context} $0 @1 1 {p1} : links"),
+                format!("%subscription-changed {context} $0 @0 2 {p0} : links"),
+                format!("%subscription-changed {context} $1 @2 0 {p2} : other"),
+                format!("%subscription-changed {context} $1 @0 2 {p0} : other"),
+                format!("%subscription-changed {context} $1 @0 3 {p0} : other"),
+                format!("%subscription-changed {context} $0 @0 2 {p0} : links"),
+            ]
+        );
+    }
 }
 
 #[tokio::test(start_paused = true)]

@@ -76,10 +76,12 @@ class EvidenceTest(unittest.TestCase):
     def test_permit_is_exact_typed_and_never_self_authorizing(self):
         value = json.loads(self.permit.read_text())
         mutations = {'schema_version': [True, 2], 'repository_id': [0, True],
-            'profile': ['canonical', 'other'], 'source_ref': ['refs/heads/main', 'refs/tags/v0.11.0'],
+            'profile': ['canonical', 'other'],
+            'source_ref': ['refs/heads/main', 'refs/tags/v0.11.1', 'refs/heads/release/0.11.0'],
             'source_git_sha': ['bad', 'A' * 40], 'publication_authority': [True, 0],
             'scrub_report_sha256': ['', None], 'independent_review_sha256': ['', False],
-            'allowed_release_refs': [['v0.11.0-rc.1'], ['v0.11.0-rc.1', 'v0.11.0-rc.3']]}
+            'allowed_release_refs': [['v0.11.1-rc.1'], ['v0.11.1-rc.1', 'v0.11.1-rc.3'],
+                                     ['v0.11.0-rc.1', 'v0.11.0-rc.2']]}
         for key, values in mutations.items():
             for replacement in values:
                 with self.subTest(key=key, value=replacement):
@@ -232,7 +234,7 @@ class EvidenceTest(unittest.TestCase):
             mutations = [
                 lambda f: f[2].update(head_branch='main'),
                 lambda f: f[2].update(head_branch='other'),
-                lambda f: f[2].update(head_branch='v0.11.0-rc.1'),
+                lambda f: f[2].update(head_branch='v0.11.1-rc.1'),
                 lambda f: f[2].update(event='pull_request'),
                 lambda f: f[2].update(head_repository={'id': 99, 'full_name': 'example/rmux'}),
                 lambda f: f[2].update(head_sha='f' * 40),
@@ -251,7 +253,7 @@ class EvidenceTest(unittest.TestCase):
                 with self.subTest(kind=kind, mutation=index), self.assertRaises(ValueError):
                     self.verify(fixture)
         main = self.run_fixture(route=CANONICAL)
-        main[2]['head_branch'] = 'release/0.11.0'
+        main[2]['head_branch'] = 'release/0.11.1'
         with self.assertRaises(ValueError):
             self.verify(main)
 
@@ -328,8 +330,8 @@ class EvidenceTest(unittest.TestCase):
             self.assertIn("if: inputs.candidate_profile == 'premerge-rehearsal-v1'", text)
         manifest = dict(self.route.fields, repository_id=1239918790,
             source_git_sha=SHA, candidate_run_id=5678, candidate_run_attempt=1,
-            release_intent_id=self.args.release_intent_id, planned_release_ref='v0.11.0-rc.1',
-            release_kind='rc', release_version='0.11.0-rc.1', package_version='0.11.0',
+            release_intent_id=self.args.release_intent_id, planned_release_ref='v0.11.1-rc.1',
+            release_kind='rc', release_version='0.11.1-rc.1', package_version='0.11.1',
             is_prerelease=True, release_policy={}, created_at='', expires_at='', artifacts=[])
         with self.assertRaisesRegex(ValueError, 'cannot enter production'):
             validate_candidate_manifest(manifest)

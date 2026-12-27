@@ -197,6 +197,33 @@ class SbomResolutionNeighbors(unittest.TestCase):
                 release_sbom.validate_resolution(json.loads(supplied.read_bytes()),
                                                  metadata, lock, lock_sha, source)
 
+    @unittest.skipUnless(sys.platform != "win32" and shutil.which("rustup"),
+                         "requires a Unix rustup proxy")
+    def test_rustup_symlink_and_concrete_cargo_resolve_the_same_locked_graph(self):
+        rustup = Path(shutil.which("rustup")).resolve(strict=True)
+        # Homebrew's bin/rustup script always invokes the binary as rustup.
+        bundled = rustup.parents[1] / "libexec/bin/rustup"
+        if bundled.is_file():
+            rustup = bundled.resolve(strict=True)
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory)
+            proxy = source / "cargo"
+            proxy.symlink_to(rustup)
+            concrete = subprocess.check_output(
+                [str(rustup), "which", "cargo"], cwd=source, text=True).strip()
+            (source / "src").mkdir()
+            (source / "src/main.rs").write_text("fn main() {}\n")
+            (source / "Cargo.toml").write_text(
+                '[package]\nname="cargo-proxy-fixture"\nversion="0.1.0"\nedition="2021"\n[workspace]\n')
+            subprocess.run([concrete, "generate-lockfile", "--offline"], cwd=source, check=True)
+            version = subprocess.check_output([concrete, "-vV"], cwd=source, text=True)
+            host = next(line.removeprefix("host: ") for line in version.splitlines()
+                        if line.startswith("host: "))
+            expected = release_sbom.cargo_resolution(source, host, Path(concrete))
+            actual = release_sbom.cargo_resolution(source, host, proxy)
+            self.assertEqual(actual, expected)
+            self.assertEqual(actual[0]["packages"][0]["name"], "cargo-proxy-fixture")
+
     def test_real_locked_metadata_is_complete_deterministic_and_unchanged(self):
         cargo = Path(shutil.which("cargo"))
         with tempfile.TemporaryDirectory() as directory:

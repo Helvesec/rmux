@@ -299,22 +299,16 @@ fn transition_lut_matches_linear_tables_for_every_state_byte() {
     }
 }
 
-#[path = "tests/state_control.rs"]
 mod state_control;
 
-#[path = "tests/csi_modes.rs"]
 mod csi_modes;
 
-#[path = "tests/sgr_utf8.rs"]
 mod sgr_utf8;
 
-#[path = "tests/osc_dcs_misc.rs"]
 mod osc_dcs_misc;
 
-#[path = "tests/extended_timers_utf8.rs"]
 mod extended_timers_utf8;
 
-#[path = "tests/winops_and_resets.rs"]
 mod winops_and_resets;
 
 mod rqm;

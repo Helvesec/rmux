@@ -6,8 +6,92 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
+
+
+class WindowsCargoLaunchBoundary(unittest.TestCase):
+    """Portable boundary proof; the real Windows load/wait remains native proof."""
+
+    def test_relative_and_absolute_run_and_exec_reach_the_verified_native_launch(self):
+        self.exercise_launches(refused=False)
+
+    def test_foreign_redirected_and_changed_images_never_reach_native_launch(self):
+        self.exercise_launches(refused=True)
+
+    def exercise_launches(self, refused):
+        script = Path(__file__).with_name('candidate_identity.py').resolve()
+        spec = importlib.util.spec_from_file_location('windows_cargo_boundary', script)
+        guard = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(guard)
+        retention = guard.support('candidate_identity_retention')
+        audit = script.parent.parent / 'target-audit/windows-cargo-boundary'
+        audit.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=audit) as directory:
+            source = Path(directory).resolve()
+            target = source / 'target-audit/command'
+            binary = target / 'nested/debug/xtask.exe'
+            binary.parent.mkdir(parents=True)
+            head, source_id = 'a' * 40, 'b' * 64
+            binary.write_bytes(f'RMUX_BUILD_IDENTITY_V1:{head}:{source_id}:windows:END'.encode())
+            outside = source / 'outside.exe'
+            outside.write_bytes(binary.read_bytes())
+            changed = binary.with_name('changed.exe')
+            changed.write_bytes(binary.read_bytes().replace(head.encode(), b'c' * 40))
+            selected = [binary, outside, changed] if refused else [binary]
+            if refused and os.name != 'nt':
+                redirected = binary.with_name('redirected.exe')
+                redirected.symlink_to(outside)
+                selected.append(redirected)
+            runtime = SimpleNamespace(launch=Mock(return_value=37))
+            events = []
+
+            def verify_built(path, *context):
+                events.append('verify')
+                # Exercise the real absolute-path, containment and marker predicate.
+                # Compiler provenance and ConPTY are separate native/integration proofs.
+                return guard.verify(path, *context)
+
+            g = SimpleNamespace(context=lambda: (source, head, target),
+                                verify_built=Mock(side_effect=verify_built),
+                                record_launch=Mock(side_effect=lambda _: events.append('record')),
+                                support=lambda name: runtime)
+            previous = Path.cwd()
+            try:
+                os.chdir(source)
+                with patch.object(retention, 'os', SimpleNamespace(name='nt')), \
+                        patch.object(guard, 'source_identity', return_value=(source, source_id)), \
+                        patch.object(guard, 'target_identity', return_value=target), \
+                        patch.object(guard, 'host_os', return_value='windows'):
+                    for image in selected:
+                        for spelling in (str(image), os.path.relpath(image, source)):
+                            for mode in ('run', 'exec'):
+                                with self.subTest(image=image.name, spelling=spelling, mode=mode):
+                                    g.verify_built.reset_mock()
+                                    g.record_launch.reset_mock()
+                                    runtime.launch.reset_mock()
+                                    events.clear()
+                                    args = [spelling, 'generate-completions', '--shell', 'bash']
+                                    invoke = lambda: (retention.launch(g, args) if mode == 'run'
+                                                      else retention.exec_action(g, args, mode))
+                                    if refused and image != binary:
+                                        with self.assertRaises(guard.IdentityError):
+                                            invoke()
+                                        g.record_launch.assert_not_called()
+                                        runtime.launch.assert_not_called()
+                                    else:
+                                        self.assertEqual(invoke(), 37, 'preserve native exit status')
+                                        g.verify_built.assert_called_once_with(image, source, head, target)
+                                        self.assertEqual(events, ['verify', 'record'])
+                                        record = g.record_launch.call_args.args[0][0]
+                                        runtime.launch.assert_called_once_with(g, record, args[1:])
+                    # Lower-level verification continues refusing relative inputs.
+                    for verify in (guard.verify, guard.verify_built):
+                        with self.assertRaisesRegex(guard.IdentityError, 'absolute executable path required'):
+                            verify(Path(os.path.relpath(binary, source)), source, head, target)
+            finally:
+                os.chdir(previous)
 
 
 @unittest.skipIf(os.name == 'nt', 'Unix Cargo runner path regression')
@@ -40,7 +124,7 @@ class CandidateCargoRunner(unittest.TestCase):
                        and row['executables'][0]['sha256'] == built['sha256']]
             self.assertEqual(len(matches), 1, 'actual exec requires its own verified producer/PID')
             self.assertTrue(matches[0]['consumer']['birth'])
-        outside = source / '.rmux-audit/outside'
+        outside = source / '.test-outside'
         outside.write_bytes(binary.read_bytes())
         outside.chmod(0o755)
         symlink = target / 'redirected'
@@ -71,10 +155,10 @@ class CandidateCargoRunner(unittest.TestCase):
         spec = importlib.util.spec_from_file_location('cargo_runner_identity', script)
         guard = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(guard)
-        audit = script.parent.parent / '.rmux-audit/cargo-runner-acceptance'
+        audit = script.parent.parent / 'target-audit/cargo-runner-acceptance'
         audit.mkdir(parents=True, exist_ok=True)
         source = Path(tempfile.mkdtemp(prefix='native-', dir=audit)).resolve()
-        (source / '.gitignore').write_text('.rmux-audit/\n')
+        (source / '.gitignore').write_text('.test-outside\n')
         (source / 'Cargo.toml').write_text(f'[package]\nname="{name}"\nversion="0.1.0"\nedition="2021"\n\n[workspace]\n')
         (source / 'Cargo.lock').write_text(f'version = 4\n\n[[package]]\nname = "{name}"\nversion = "0.1.0"\n')
         for relative, text in files.items():

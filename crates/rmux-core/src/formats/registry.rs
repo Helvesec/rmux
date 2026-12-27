@@ -485,6 +485,7 @@ format_registry! {
         PaneProgramStatusId => ("pane_program_status_id", contexts!(Pane), Runtime, None, false);
         PaneProgramStatusJson => ("pane_program_status_json", contexts!(Pane), Runtime, None, false);
         PaneProgramStatusKind => ("pane_program_status_kind", contexts!(Pane), Runtime, None, false);
+        PaneProgramStatusLabel => ("pane_program_status_label", contexts!(Pane), Runtime, None, false);
         PaneProgramStatusMessage => ("pane_program_status_message", contexts!(Pane), Runtime, None, false);
         PaneProgramStatusProgress => ("pane_program_status_progress", contexts!(Pane), Runtime, None, false);
         PaneProgramStatusTitle => ("pane_program_status_title", contexts!(Pane), Runtime, None, false);

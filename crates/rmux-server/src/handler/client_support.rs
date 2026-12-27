@@ -35,7 +35,7 @@ mod switch_target_selection;
 mod switching;
 
 pub(in crate::handler) use current_client::{
-    best_client, most_recent_client, most_recently_active, ClientActivityOrder, LiveClient,
+    most_recent_client, most_recently_active, ClientActivityOrder, LiveClient,
 };
 pub(in crate::handler) use switch_target_selection::SwitchTargetSelection;
 pub(in crate::handler) use switching::{
@@ -174,7 +174,7 @@ impl RequestHandler {
         if !active.can_write {
             flags = flags.with_read_only();
         }
-        active.flags = flags;
+        active.flags.replace(flags);
         Ok(())
     }
 

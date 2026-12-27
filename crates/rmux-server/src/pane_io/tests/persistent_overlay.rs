@@ -1,11 +1,11 @@
 use super::*;
 
 #[tokio::test(start_paused = true)]
-async fn popup_write_timeout_finishes_attach_without_a_second_stalled_write() {
+async fn popup_write_stalled_until_shutdown_finishes_attach_without_a_second_stalled_write() {
     let handler = Arc::new(RequestHandler::new());
     let session_name = SessionName::new("popup-write-timeout").expect("session name");
     let (server, mut peer) = tokio::io::duplex(1024);
-    let (_shutdown_tx, shutdown_rx) = watch::channel(());
+    let (shutdown_tx, shutdown_rx) = watch::channel(());
     let (control_tx, control_rx) = mpsc::unbounded_channel();
     let backlog = Arc::new(AtomicUsize::new(0));
     let closing = Arc::new(AtomicBool::new(false));
@@ -50,12 +50,21 @@ async fn popup_write_timeout_finishes_attach_without_a_second_stalled_write() {
     // Less than4096 bytes consumed and a1024-byte pipe cannot hold this frame.
     // The real forwarder is inside its nonempty transport write now.
     tokio::task::yield_now().await;
+    // tmux 3.7b keeps a client whose terminal stops reading: while the server
+    // runs, the write deadline never expires.
+    tokio::time::advance(Duration::from_secs(60)).await;
+    assert!(
+        !attach.is_finished(),
+        "a running server must keep a client whose terminal stopped reading"
+    );
+    assert_eq!(backlog.load(Ordering::Acquire), 1);
+    shutdown_tx.send(()).expect("request attach shutdown");
+    tokio::task::yield_now().await;
     tokio::time::advance(Duration::from_secs(4)).await;
     assert!(
         !attach.is_finished(),
         "the five-second timer must not fire early"
     );
-    assert_eq!(backlog.load(Ordering::Acquire), 1);
     tokio::time::advance(Duration::from_secs(1)).await;
     let completed = tokio::time::timeout(Duration::from_millis(10), &mut attach).await;
     assert!(

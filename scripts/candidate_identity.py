@@ -199,13 +199,7 @@ def generation(source, head, target, token=None):
 def jobserver():
     if os.name == 'nt':
         return {}
-    match = re.search(r'--jobserver-(?:auth|fds)=(\d+),(\d+)', os.environ.get('CARGO_MAKEFLAGS', ''))
-    if not match:
-        return {}
-    descriptors = tuple(int(value) for value in match.groups())
-    for descriptor in descriptors:
-        os.fstat(descriptor)
-    return {'pass_fds': descriptors}
+    return support('candidate_identity_unix').jobserver()
 
 
 def verify_built(binary, source, head, target):

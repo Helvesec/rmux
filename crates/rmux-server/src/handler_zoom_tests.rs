@@ -261,8 +261,9 @@ async fn layout_change_notification(
     let clients = [ControlClientSnapshot {
         pid: 73,
         session_name: Some(target.session_name().clone()),
+        pane_exited: false,
     }];
-    let notifications = collect_control_notifications(&state, &event, None, None, &clients);
+    let notifications = collect_control_notifications(&state, &event, None, None, None, &clients);
     assert_eq!(notifications.len(), 1);
     notifications.into_iter().next().expect("one notification")
 }

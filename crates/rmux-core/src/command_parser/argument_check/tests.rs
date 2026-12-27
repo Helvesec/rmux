@@ -371,3 +371,29 @@ fn commands_tmux_would_reject_or_does_not_know_keep_their_words() {
         assert_eq!(print(input), shown, "{input:?}");
     }
 }
+
+#[test]
+fn isolated_respawn_validates_only_the_option_prefix_and_round_trips() {
+    for line in [
+        "respawn-pane --isolated a:%5 -- 'program name' -k -t --isolated",
+        "respawnp -e A=B --isolated=a:%5 -- -k",
+        "respawn-pane -- --isolated",
+        "respawn-pane -c --isolated program",
+    ] {
+        assert_eq!(check(line), Ok(()), "{line}");
+        let shown = print(line);
+        assert_eq!(check(&shown), Ok(()), "{shown}");
+        assert_eq!(print(&shown), shown);
+    }
+    for line in [
+        "respawn-pane --isolated",
+        "respawn-pane --isolated a:%5 --",
+        "respawn-pane --isolated a:0.0 program",
+        "respawn-pane --isolated a:%5 --isolated a:%6 program",
+        "respawn-pane -k --isolated a:%5 program",
+        "respawn-pane --isolated a:%5 -t a:0.0 program",
+        "respawn-window --isolated a:%5 program",
+    ] {
+        assert!(check(line).is_err(), "{line}");
+    }
+}

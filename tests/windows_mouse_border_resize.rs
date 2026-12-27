@@ -1,5 +1,8 @@
 #![cfg(windows)]
 
+#[path = "support/private_endpoint.rs"]
+mod private_endpoint;
+
 use std::error::Error;
 use std::process::{Child, Command, Output, Stdio};
 use std::thread;
@@ -695,13 +698,25 @@ fn rmux_command(label: &str) -> Command {
 }
 
 fn rmux_endpoint_args(label: &str) -> Vec<String> {
-    vec!["-L".to_owned(), label.to_owned()]
+    vec![
+        "-L".to_owned(),
+        label.to_owned(),
+        "-S".to_owned(),
+        private_endpoint::socket_path(label),
+    ]
 }
 
 fn package_pipe_name(label: &str) -> Result<String, Box<dyn Error>> {
     let output = assert_success(
         Command::new(rmux_binary())
-            .args(["-L", label, "diagnose", "--json"])
+            .args([
+                "-L",
+                label,
+                "-S",
+                &private_endpoint::socket_path(label),
+                "diagnose",
+                "--json",
+            ])
             .stdin(Stdio::null())
             .output()?,
         "resolve packaged mouse smoke endpoint",

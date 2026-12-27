@@ -199,6 +199,13 @@ impl WindowsPty {
         ))
     }
 
+    pub(crate) fn uses_system_conpty(&self) -> bool {
+        self.state
+            .read()
+            .map(|state| !state.hpc.api.companion)
+            .unwrap_or(true)
+    }
+
     pub(crate) fn uses_passthrough(&self) -> bool {
         self.state
             .read()
@@ -567,6 +574,7 @@ mod tests {
             size: Mutex::new(TerminalSize::new(80, 24)),
             dsr_bootstrap: Mutex::new(None),
         };
+        assert!(pty.uses_system_conpty());
         apply_size(&pty, TerminalSize::new(90, 25)).unwrap();
         assert_eq!(query_size(&pty).unwrap(), TerminalSize::new(90, 25));
     }
@@ -670,6 +678,7 @@ mod tests {
             .expect("ConPTY recreate");
         recreate.join().expect("recreate thread");
         assert!(!pty.state.read().expect("state").hpc.api.companion);
+        assert!(pty.uses_system_conpty());
         assert!(!pty.uses_passthrough());
         drop(pty);
 

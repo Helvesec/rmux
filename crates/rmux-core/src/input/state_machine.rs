@@ -8,7 +8,14 @@ use states::Transition;
 
 impl InputParser {
     pub(super) fn find_transition(&self) -> Transition {
-        self.state.transition_for_byte(self.ch)
+        let mut transition = self.state.transition_for_byte(self.ch);
+        // System ConPTY can forward ESC k while consuming its ST. Treat only
+        // the introducer as unsupported, rather than swallowing visible output
+        // until an unrelated later escape. Other transports retain tmux rules.
+        if self.conpty_output && transition.next_state == Some(InputState::RenameString) {
+            transition.next_state = Some(InputState::Ground);
+        }
+        transition
     }
 
     pub(super) fn execute_transition<W: ScreenWriter + ?Sized>(
@@ -69,16 +76,17 @@ impl InputParser {
         match self.state {
             InputState::Ground => self.enter_ground(),
             InputState::EscEnter => {
+                self.ambiguous_program_status = false;
                 self.clear();
                 self.ground_timer_active = self.pending_shell_integration.is_some()
                     || self.pending_program_status.is_some();
             }
             InputState::CsiEnter => self.clear(),
-            InputState::DcsEnter => self.enter_dcs(),
-            InputState::OscString => self.enter_osc(),
-            InputState::ApcString => self.enter_apc(),
-            InputState::RenameString => self.enter_rename(),
-            InputState::ConsumeSt => self.enter_rename(), // same as rename in tmux
+            InputState::DcsEnter
+            | InputState::OscString
+            | InputState::ApcString
+            | InputState::RenameString
+            | InputState::ConsumeSt => self.enter_timed_string(),
             _ => {}
         }
         let _ = writer; // writer not needed for enter handlers currently
@@ -109,33 +117,17 @@ impl InputParser {
     pub(super) fn enter_ground(&mut self) {
         self.ground_timer_active = false;
         self.since_ground.clear();
+        self.ambiguous_program_status = false;
         // Shrink input buffer back to start size.
         if self.input_buf.capacity() > INPUT_BUF_START {
             self.input_buf = Vec::with_capacity(INPUT_BUF_START);
         }
     }
 
-    fn enter_dcs(&mut self) {
+    fn enter_timed_string(&mut self) {
         self.clear();
         self.ground_timer_active = true;
-        self.flags &= !INPUT_LAST;
-    }
-
-    fn enter_osc(&mut self) {
-        self.clear();
-        self.ground_timer_active = true;
-        self.flags &= !INPUT_LAST;
-    }
-
-    fn enter_apc(&mut self) {
-        self.clear();
-        self.ground_timer_active = true;
-        self.flags &= !INPUT_LAST;
-    }
-
-    fn enter_rename(&mut self) {
-        self.clear();
-        self.ground_timer_active = true;
+        self.ground_timer_started = true;
         self.flags &= !INPUT_LAST;
     }
 

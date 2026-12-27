@@ -26,6 +26,7 @@ pub(crate) struct AttachStreamOptIns {
 }
 
 /// Forwards an attach stream for a client without the server-exit notice.
+#[cfg(any(all(test, unix), feature = "web"))]
 #[allow(clippy::too_many_arguments)]
 pub(crate) async fn forward_attach(
     stream: impl Into<AttachTransport>,
@@ -73,7 +74,8 @@ pub(crate) async fn forward_attach_with_opt_ins(
     // Declare the guard before receiver/deferred-control locals so it runs
     // after their destructors on every normal, error, or cancellation exit.
     let _control_backlog_cleanup = AttachControlBacklogCleanup(Arc::clone(&control_backlog));
-    let stream = stream.into();
+    let mut stream: AttachTransport = stream.into();
+    stream.wait_for_slow_terminal_until(shutdown.clone());
     let mut decoder = AttachFrameDecoder::new();
     let attach_controls = Some(control_rx);
     let current_target = open_attach_target(target, opt_ins.render)?;
@@ -131,6 +133,17 @@ pub(crate) async fn forward_attach_with_opt_ins(
         if error.kind() != io::ErrorKind::TimedOut {
             let _ = emit_attach_stop(&forwarder.stream, &forwarder.current_target).await;
         }
+    }
+    if result.is_err() {
+        forwarder
+            .stream
+            .restore_abandoned_terminal(
+                &forwarder
+                    .current_target
+                    .outer_terminal
+                    .attach_stop_sequence(),
+            )
+            .await;
     }
     result
 }

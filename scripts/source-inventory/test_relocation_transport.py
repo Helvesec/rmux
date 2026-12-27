@@ -302,8 +302,8 @@ class ProvedEpochCanaries(unittest.TestCase):
             removed_tree = git(fixture, 'write-tree').decode().strip()
             original_tree = git(self.repo, 'rev-parse', head + '^{tree}').decode().strip()
             env = dict(os.environ, GIT_AUTHOR_NAME='Sidney Sissaoui',
-                       GIT_AUTHOR_EMAIL='shideneyu@gmail.com', GIT_COMMITTER_NAME='Sidney Sissaoui',
-                       GIT_COMMITTER_EMAIL='shideneyu@gmail.com')
+                       GIT_AUTHOR_EMAIL='fixture@example.invalid', GIT_COMMITTER_NAME='Sidney Sissaoui',
+                       GIT_COMMITTER_EMAIL='fixture@example.invalid')
             for tree in (removed_tree, original_tree):
                 head = subprocess.check_output(['git', '-C', str(fixture), 'commit-tree', tree,
                                                  '-p', head, '-m', 'chain history canary'],
@@ -421,8 +421,8 @@ class ProvedEpochCanaries(unittest.TestCase):
             forged_tree = git(fixture, 'write-tree').decode().strip()
             original_tree = git(self.repo, 'rev-parse', head + '^{tree}').decode().strip()
             env = dict(os.environ, GIT_AUTHOR_NAME='Sidney Sissaoui',
-                       GIT_AUTHOR_EMAIL='shideneyu@gmail.com', GIT_COMMITTER_NAME='Sidney Sissaoui',
-                       GIT_COMMITTER_EMAIL='shideneyu@gmail.com')
+                       GIT_AUTHOR_EMAIL='fixture@example.invalid', GIT_COMMITTER_NAME='Sidney Sissaoui',
+                       GIT_COMMITTER_EMAIL='fixture@example.invalid')
             for tree in (forged_tree, original_tree):
                 head = subprocess.check_output(['git', '-C', str(fixture), 'commit-tree', tree,
                                                  '-p', head, '-m', 'equivalent home canary'],

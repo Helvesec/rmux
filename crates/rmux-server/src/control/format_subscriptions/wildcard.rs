@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use rmux_proto::{PaneId, SessionId, WindowId};
+use rmux_proto::{PaneId, WindowId};
 
 use super::{
     control_escaped_len, render_subscription_value, ControlFormatLimitExceeded,
@@ -18,7 +18,6 @@ enum Target {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 struct Occurrence {
-    session: SessionId,
     window: WindowId,
     index: u32,
     pane: Option<PaneId>,
@@ -46,23 +45,20 @@ impl TargetValues {
         self.0.insert(target, value);
     }
 
-    // As in tmux, wildcard baselines follow live occurrences. Explicit IDs remember each index.
+    // Linked sessions share a wildcard baseline while any link at that index survives.
     pub(super) fn prune(&mut self, state: &HandlerState) {
         self.0.retain(|target, _| {
             let Target::Wildcard(target) = target else {
                 return true;
             };
-            state
-                .sessions
-                .session_by_id(target.session)
-                .is_some_and(|session| {
-                    session.window_at(target.index).is_some_and(|window| {
-                        window.id() == target.window
-                            && target
-                                .pane
-                                .is_none_or(|id| window.panes().iter().any(|pane| pane.id() == id))
-                    })
+            state.sessions.iter().any(|session| {
+                session.window_at(target.index).is_some_and(|window| {
+                    window.id() == target.window
+                        && target
+                            .pane
+                            .is_none_or(|id| window.panes().iter().any(|pane| pane.id() == id))
                 })
+            })
         });
     }
 }
@@ -142,7 +138,6 @@ impl ControlFormatSubscriptions {
                 Target::IdAtIndex(index)
             }
             _ => Target::Wildcard(Occurrence {
-                session: session.id(),
                 window: window.id(),
                 index,
                 pane: pane.map(Pane::id),

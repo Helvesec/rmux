@@ -31,6 +31,14 @@ impl TerminalScreen {
         }
     }
 
+    /// Selects parsing of system ConPTY output, which can contain orphan ESC k prefixes.
+    /// Call before feeding a Windows PTY stream using the system API. Rename strings are unavailable
+    /// on this transport; their following printable output must remain visible.
+    /// Pass false for a replacement PTY that uses a different transport.
+    pub fn set_system_conpty_output(&mut self, enabled: bool) {
+        self.parser.set_system_conpty_output(enabled);
+    }
+
     /// Returns a borrow of the structured screen grid.
     #[must_use]
     pub fn screen(&self) -> &Screen {
@@ -132,6 +140,12 @@ impl TerminalScreen {
         self.parser.feed_with_query_colours(bytes, colours);
     }
 
+    /// Accept OSC 7501 reports starting at this byte boundary. A report
+    /// already in progress keeps the handoff policy through its terminator.
+    pub fn resume_program_status_reports(&mut self) {
+        self.parser.resume_program_status_reports();
+    }
+
     /// Feeds raw PTY output bytes through the private parser into the screen.
     pub fn feed(&mut self, bytes: &[u8]) {
         self.parser.feed(bytes);
@@ -231,6 +245,12 @@ impl TerminalScreen {
     #[must_use]
     pub fn ground_timer_active(&self) -> bool {
         self.parser.ground_timer_active()
+    }
+
+    /// Returns and clears whether a timed string began since the last call.
+    /// Only arm a deadline if [`Self::ground_timer_active`] is still true.
+    pub fn take_ground_timer_started(&mut self) -> bool {
+        self.parser.take_ground_timer_started()
     }
 
     /// Notifies the parser that its ground timeout has expired.

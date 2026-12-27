@@ -59,6 +59,18 @@ rmux-sdk = "0.11.0"
 tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
 ```
 
+If you build the 0.11.1 daemon from source, replace the `rmux-sdk` entry
+with one that points to the same checkout. On Windows, use double quotes
+and forward slashes if the path contains an apostrophe.
+
+```toml
+[dependencies]
+rmux-sdk = { path = "C:/src/team's/rmux/crates/rmux-sdk", version = "0.11.1" }
+```
+
+Once the matching SDK is published on crates.io, remove `path` and keep
+`version` to switch back to the registry.
+
 ## Example
 
 ```rust
@@ -139,3 +151,35 @@ cargo run -p rmux-sdk --example collect_until_exit
 cargo run -p rmux-sdk --example pane_options
 cargo run -p rmux-sdk --example pane_state_events
 ```
+
+## Opt-in control-mode pane exits
+
+RMUX provides a `pane-exited` client flag for its text control-mode extension.
+It is disabled by default on every connection, including a new connection that
+reuses a previous client's process ID. Capability discovery advertises support;
+it does not subscribe the connection.
+
+Start a subscribed connection with `rmux -C attach-session -t build -f pane-exited`.
+On an existing control connection, use `attach-session -f pane-exited -t build`
+or `refresh-client -f pane-exited`. Use `!pane-exited` to revoke the subscription
+through either command; `refresh-client -F` accepts the same flag list.
+The flag is reported in `#{client_flags}` and is accepted only for control clients.
+Subscriptions are per connection and receive process exits globally, including
+panes in other sessions. Other control notifications retain their existing scope.
+
+Each record has exactly four space-separated fields:
+
+```text
+%pane-exited %<pane-id> <status|-> <signal|->
+%pane-exited %2 7 -
+%pane-exited %2 15 -
+%pane-exited %2 - 15
+%pane-exited %2 - -
+```
+
+The status and signal are signed decimal integers when observed; `-` marks an
+unknown value in its fixed position. If both are known, both fields are present.
+The pane ID is captured before removal. The record precedes `%exit` when the
+last pane destroys the subscribed client's session. A process kept as a dead
+pane by `remain-on-exit` raises `PaneDied` and emits no `%pane-exited` record.
+This is an RMUX extension; the binary protocol version is unchanged.

@@ -1307,3 +1307,36 @@ fn popup_burst_accounts_retained_capacity_and_weighted_reservations() {
     drop(receive_materialized(&mut receiver, &backlog));
     assert_eq!(backlog.load(Ordering::Acquire), 0);
 }
+
+#[test]
+fn oversize_clipboard_has_one_separate_slot_and_releases_it() {
+    let (inner, mut receiver) = mpsc::unbounded_channel();
+    let backlog = Arc::new(AtomicUsize::new(0));
+    let closing = Arc::new(AtomicBool::new(false));
+    let sender = AttachControlSender::new(inner, Arc::clone(&backlog), 3, Arc::clone(&closing));
+    let large = || AttachControl::ClipboardWrite {
+        bytes: vec![b'A'; 4 * AttachControl::BACKLOG_UNIT_BYTES],
+        reservation: None,
+    };
+    sender
+        .send(large())
+        .expect("one admitted copy must not hit a per-copy byte cap");
+    sender
+        .send(AttachControl::Refresh)
+        .expect("notice/refresh headroom remains");
+    drop(receiver.try_recv().unwrap());
+    let refresh = receiver.try_recv().unwrap();
+    release_attach_control_backlog(&backlog, refresh.received_backlog_units());
+    sender
+        .send(large())
+        .expect("dropping a delivered copy frees the separate slot");
+    assert!(
+        sender.send(large()).is_err(),
+        "two outstanding oversize copies must not accumulate"
+    );
+    while let Ok(control) = receiver.try_recv() {
+        release_attach_control_backlog(&backlog, control.received_backlog_units());
+        drop(control);
+    }
+    assert_eq!(backlog.load(Ordering::Acquire), 0);
+}

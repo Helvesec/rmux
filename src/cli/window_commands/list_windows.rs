@@ -11,7 +11,9 @@ use super::super::command_runner::{
     capture_list_windows_all_server_command_with_connection,
     run_list_windows_all_server_command_with_connection,
 };
-use super::super::json_output::{list_windows_json_format, write_list_windows_json};
+use super::super::json_output::{
+    list_windows_json_format, write_length_prefixed_list_windows_json,
+};
 use super::super::{
     list_session_names, resolve_session_listing_target, unexpected_response, write_lines_output,
     ExitFailure,
@@ -43,7 +45,7 @@ pub(in crate::cli) fn run_list_windows(
             if exit_status != 0 {
                 return Ok(exit_status);
             }
-            return write_list_windows_json(&output);
+            return write_length_prefixed_list_windows_json(&output);
         }
         return run_list_windows_all_server_command_with_connection(&mut connection, &arguments);
     }
@@ -131,7 +133,7 @@ pub(in crate::cli) fn run_list_windows(
             output.extend_from_slice(entry.window.rendered.as_bytes());
             output.push(b'\n');
         }
-        return write_list_windows_json(&CommandOutput::from_stdout(output));
+        return write_length_prefixed_list_windows_json(&CommandOutput::from_stdout(output));
     }
     write_lines_output(&lines)
 }

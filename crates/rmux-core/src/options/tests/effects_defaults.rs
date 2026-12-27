@@ -436,7 +436,12 @@ fn colour_alias_prefix_does_not_match_wrong_canonical_name() {
 
 #[test]
 fn frozen_registry_scope_counts_match_tmux_partitioning() {
-    let metadata = registry::registry();
+    // The write-only application clipboard policy is an RMUX extension, not
+    // a new claim about the frozen tmux option surface.
+    let metadata: Vec<_> = registry::registry()
+        .iter()
+        .filter(|entry| entry.name() != "application-clipboard")
+        .collect();
     let server_count = metadata
         .iter()
         .filter(|entry| entry.scope_mask() == registry::SCOPE_SERVER)
@@ -501,4 +506,41 @@ fn default_size_append_validates_the_supplied_size_before_concatenating() {
         store.resolve(Some(&alpha), OptionName::DefaultSize),
         Some("91x2789x26")
     );
+}
+
+#[test]
+fn clipboard_defaults_and_reset_follow_the_product_policy() {
+    let mut store = OptionStore::new();
+    for (option, default, configured) in [
+        (OptionName::SetClipboard, "on", "external"),
+        (OptionName::GetClipboard, "off", "both"),
+    ] {
+        assert_eq!(store.resolve(None, option), Some(default));
+        store
+            .set(
+                ScopeSelector::Global,
+                option,
+                configured.to_owned(),
+                SetOptionMode::Replace,
+            )
+            .unwrap();
+        assert_eq!(store.resolve(None, option), Some(configured));
+        store
+            .set_by_name(
+                OptionScopeSelector::ServerGlobal,
+                registry::option_metadata(option).name(),
+                None,
+                SetOptionMode::Replace,
+                false,
+                true,
+                false,
+            )
+            .unwrap();
+        assert_eq!(store.resolve(None, option), Some(default));
+    }
+    assert_eq!(
+        store.resolve_name(None, "application-clipboard").as_deref(),
+        Some("auto")
+    );
+    assert_eq!(store.resolve(None, OptionName::CopyCommand), Some(""));
 }

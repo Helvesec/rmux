@@ -201,6 +201,18 @@ async fn lifecycle_close_cancels_pending_shutdown_retry() {
 }
 
 #[tokio::test]
+async fn exit_empty_waits_for_startup_config_to_finish() {
+    let handler = RequestHandler::new();
+    let config = handler.start_config_loading();
+    assert!(!handler.queue_shutdown_if_server_empty().await);
+    assert!(!handler.request_shutdown_if_pending());
+
+    drop(config);
+    assert!(handler.queue_shutdown_if_server_empty().await);
+    assert!(handler.request_shutdown_if_pending());
+}
+
+#[tokio::test]
 async fn exit_unattached_requires_exit_empty_and_revalidates_policy_before_shutdown() {
     use rmux_proto::{ScopeSelector, SessionName, SetOptionMode, TerminalSize};
     let handler = RequestHandler::new();

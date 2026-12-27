@@ -75,8 +75,6 @@ POST_SIX_SOURCE_ROLE_ADDITIONS = (
      'benches/perf/qualification/test_path_process_guard.py'),
     ('fix(queue-inventory): derive test-only sources from the module tree', 'tooling',
      'scripts/queue-inventory/module_tree.py'),
-    ('fix(source-inventory): classify the HARNESS043 bundle fixture as tooling', 'tooling',
-     'scripts/fixtures/HARNESS043.bundle'),
     ('fix(source-inventory): classify the gate policy parity test as a test', 'tests',
      'scripts/test_candidate_gate_policy_parity.py'),
     ('fix(source-inventory): classify the argument template probe as tooling', 'tooling',
@@ -85,6 +83,8 @@ POST_SIX_SOURCE_ROLE_ADDITIONS = (
      'scripts/source-inventory/population-additions.jsonl'),
     ('test(source-inventory): declare the MSRV workflow', 'tooling',
      '.github/workflows/msrv.yml'),
+    ('fix(server): cancel source-file with redirected stdin', 'tests',
+     'crates/rmux-server/tests/test_source_file_cancellation.py'),
 )
 PUBLIC_CUT_INPUTS = {
     'tooling': ('scripts/public_cut.py', 'scripts/public_cut_inventory.py',
@@ -100,8 +100,20 @@ CONSUMER_INPUTS = {
     'tests': ('scripts/source-inventory/test_consumer_declarations.py',),
 }
 CONSUMER_DECLARATION = 'fix(source-inventory): admit declared new test consumers with Git provenance'
+SESSION_INPUTS = {
+    'tooling': ('scripts/bench/session_v2.py',),
+    'tests': ('tests/bench_session_v2_spec.py',),
+}
+SESSION_DECLARATION = 'fix(inventory): classify L11 session_v2 tooling and tests'
+# This recorded refresh replaces its old binding; projecting it into the past
+# must never add that old blob back to the current runtime declarations.
+GROUP_MEMBER_REPLACEMENTS = frozenset({
+    ('fix(source-inventory): refresh L11 qualification README binding',
+     'benches/perf/qualification/README.md'),
+})
 # Document and document-group refreshes recorded after SIX_SOURCE_BASE, oldest
-# first: (commit, refreshed documents, group members given one appended blob).
+# first: (commit, refreshed documents, refreshed group members). Group bindings
+# append one blob except for the exact GROUP_MEMBER_REPLACEMENTS above.
 # A refreshed document holds the blob its commit wrote, alone or appended to
 # its earlier reviewed blobs.
 POST_SIX_SOURCE_GROUP_REFRESHES = (
@@ -146,6 +158,16 @@ POST_SIX_SOURCE_GROUP_REFRESHES = (
     ('fix(validation): bind the C-D98 ledger entry as an exact v9 delta', {
         'docs/validation/reference-contracts.json',
         'scripts/validation/reference_applicability.py'}, set()),
+    ('fix(source-inventory): refresh L11 qualification README binding', set(), {
+        'benches/perf/qualification/README.md'}),
+    ('fix(inventory): bind L13 documents without restoring stale admissions', {
+        'CHANGELOG.md', 'docs/human-friendly-config.md', 'docs/man/rmux.1',
+        'docs/tmux-compat-decisions.md'}, set()),
+    ('docs: document read-only attach protection and 0.11.1 scope', {
+        'CHANGELOG.md', 'docs/human-friendly-config.md',
+        'docs/tmux-compat-decisions.md'}, set()),
+    ('docs: point old-server regression at the client policy test', {
+        'docs/tmux-compat-decisions.md'}, set()),
 )
 # Source blob refreshes of SIX_SOURCE_ROWS, pinned to the exact source commit.
 SIX_SOURCE_BLOB_REFRESHES = (
@@ -171,6 +193,38 @@ SIX_SOURCE_ROWS = {
         'Synthetic common-bank receipt acceptance regressions; no native proof',
         ['python3 -B tests/options_bank_receipts_spec.py', 'tests/options_bank_mutations_spec.py']),
 }
+
+
+# Exact later catalogue deltas, oldest first; proof fixtures only.
+POST_RECORDED_POLICY_CHANGES = (
+    ('2c3adeb9be3c75eae7c539f969f05bbf1bfce46d', ('documents',)),
+    ('ef864767968d3b385352a4ede68f2dd681267c1f', ('documents',)),
+    ('2009803183b4144b3e5ccba32e8511aedffd516a', ('documents',)),
+    ('e94d04a2b480123fc989821cfbbd4864a8875e94', ('documents', 'files')),
+    ('650541f824590f6dda9fe24d78027a1f84de354c', ('provenance',)),
+    ('79f2688843bb4000c50a5f502424e2619307eb81', ('crate_roles', 'files')),
+    ('b210a795c026bad59da37dfcf5744f331e2b7ec0', ('documents',)),
+    ('7b1b42d9329c7acd9cae725cdb0b8338373862c3', ('files',)),
+    ('86ca77ef62dde04eeb947f994d89d1711304edc5', ('documents',)),
+    ('89a07c5c5bcf48152dc201898db75a84490c1452', ('cargo_manifest_fixtures', 'crate_roles')),
+    ('ce14f99a9ce74f37bef1d6b8ac0d812b4d0f9625', ('files',)),
+    ('e08986c248d8c934e3c7bae38e4b6de60cf0c17f', ('files',)),
+    ('ef8b035f11c4a0d3dca9db7eb977a4525e0c5415', ('documents',)),
+    ('bca71a7c6c416080de0296c1684ce924540eedc4', ('documents', 'files')),
+)
+
+# Assembly declaration deltas, oldest first. These immutable sections are
+# authenticated and inverted only in the historical test view, before earlier
+# projections; the runtime catalogue and its rejected old blobs stay unchanged.
+ASSEMBLY_POLICY_CHANGES = (
+    ('d879ec3132e440133ab7f49ad9b2e10ed9927380', ('documents', 'files')),
+    ('00b2a81643404057e76dfd6bbba041d0285988de', ('documents', 'files')),
+    ('3623f78579aee4397c9c846ee294c52d1f3caecc', ('documents',)),
+    ('10b429390da119d68263fc8c61cdf284e9279c64', ('documents',)),
+    ('2c11a35f320ef806abb417bdeb0b677d3983b88e', ('documents',)),
+    ('eda1a707754361d503e6c1c37e33001cc49cbdc8', ('provenance',)),
+    ('28c2c1d41e8947de6d13113a23d9e402d1f920f4', ('provenance',)),
+)
 
 
 def ancestor(repo, revision):
@@ -255,6 +309,7 @@ def setUpModule():
         recorded(ROOT, subject)
     for subject, path in SIX_SOURCE_BLOB_REFRESHES:
         recorded(ROOT, subject, path)
+    recorded(ROOT, SESSION_DECLARATION)
 
 
 class RecordedEpochTests(unittest.TestCase):
@@ -295,7 +350,9 @@ class RecordedEpochTests(unittest.TestCase):
     def test_current_policy_keeps_old_blobs_refused(self):
         current = json.loads((ROOT / POLICY).read_bytes())
         historical = self.project_release_policy_refresh(
-            self.project_recorded_refreshes(current, POST_SIX_SOURCE_REFRESHES))
+            self.project_recorded_refreshes(
+                self.project_recorded_policy_changes(current, ASSEMBLY_POLICY_CHANGES),
+                POST_SIX_SOURCE_REFRESHES))
         for row in self.registry['entries']:
             for path in row['declaration_additions']:
                 self.assertEqual(historical['documents'][path], self.policy['documents'][path])
@@ -305,6 +362,15 @@ class RecordedEpochTests(unittest.TestCase):
         for path in ('tests/release_policy_reachability_spec.py', 'tests/pin_proof_publication_spec.py'):
             for blob in self.policy['documents'][path]['source_blobs']:
                 with self.subTest(replaced_blob=blob), self.assertRaisesRegex(ValueError, 'stale document declaration:'):
+                    validate_declarations(current, {path: {'blob': blob}})
+        for subject, path in GROUP_MEMBER_REPLACEMENTS:
+            revision = recorded(ROOT, subject)
+            before = json.loads(pinned_git('show', revision + '^:' + POLICY))
+            blobs = next(group['members'][path] for group in before['document_groups']
+                         if path in group['members'])
+            for blob in blobs:
+                with self.subTest(replaced_group_blob=blob), self.assertRaisesRegex(
+                        ValueError, 'stale document declaration:'):
                     validate_declarations(current, {path: {'blob': blob}})
 
     def project_release_policy_refresh(self, current):
@@ -328,11 +394,171 @@ class RecordedEpochTests(unittest.TestCase):
         current = json.loads((ROOT / POLICY).read_bytes())
         self.assert_preserved_declarations(current)
 
+    def test_post_recorded_policy_changes_keep_exact_guards(self):
+        current = json.loads((ROOT / POLICY).read_bytes())
+        self.assertEqual(self.project_six_source_classifications(current),
+                         json.loads(pinned_git('show', SIX_SOURCE_BASE + ':' + POLICY)))
+        for mutation in ('stale_changelog', 'extra_blob', 'metadata', 'withdraw_test',
+                         'duplicate_test', 'reclassify', 'fixture', 'unknown_section'):
+            changed = copy.deepcopy(current)
+            if mutation == 'stale_changelog':
+                changed['documents']['CHANGELOG.md']['source_blobs'].pop()
+            elif mutation == 'extra_blob':
+                changed['documents']['docs/human-friendly-config.md']['source_blobs'].append('0' * 40)
+            elif mutation == 'metadata':
+                changed['documents']['docs/program-status.md']['owner'] = 'unrecorded'
+            elif mutation in ('withdraw_test', 'duplicate_test', 'reclassify'):
+                path = 'scripts/test_public_clone_population.py'
+                if mutation == 'duplicate_test':
+                    changed['files']['tests'].append(path)
+                else:
+                    changed['files']['tests'].remove(path)
+                    if mutation == 'reclassify':
+                        changed['files']['tooling'].append(path)
+            elif mutation == 'fixture':
+                changed['cargo_manifest_fixtures'].clear()
+            else:
+                changed['unrecorded'] = True
+            with self.subTest(mutation=mutation), self.assertRaises(AssertionError):
+                self.project_six_source_classifications(changed)
+        self.assertEqual(current, json.loads((ROOT / POLICY).read_bytes()))
+
+    def project_recorded_policy_changes(self, current, changes):
+        # Test-only historical view: exact immutable sections, never HEAD-derived
+        # exceptions or changes to the declarations accepted by the runtime.
+        projected = copy.deepcopy(current)
+        for revision, sections in reversed(changes):
+            before = json.loads(pinned_git('show', revision + '^:' + POLICY))
+            after = json.loads(pinned_git('show', revision + ':' + POLICY))
+            changed = {key for key in before.keys() | after.keys()
+                       if (key in before, before.get(key)) != (key in after, after.get(key))}
+            self.assertEqual(changed, set(sections), revision)
+            self.assertEqual({key: projected[key] for key in sections if key in projected},
+                             {key: after[key] for key in sections if key in after}, revision)
+            for key in sections:
+                projected.pop(key, None)
+                if key in before:
+                    projected[key] = copy.deepcopy(before[key])
+        return projected
+
+    def test_assembly_projection_rejects_unrecorded_changes(self):
+        current = json.loads((ROOT / POLICY).read_bytes())
+        baseline = json.loads(pinned_git('show', ASSEMBLY_POLICY_CHANGES[0][0] + '^:' + POLICY))
+        self.assertEqual(self.project_recorded_policy_changes(current, ASSEMBLY_POLICY_CHANGES),
+                         baseline)
+        paths = ('crates/rmux-server/NOTICE', 'docs/release/0.11.1.md',
+                 'docs/migration/0.10-to-0.11.md', 'crates/rmux-proto/REGISTRY.md',
+                 'crates/rmux-sdk/README.md')
+        for path in paths:
+            for mutation in ('withdraw_document', 'replace_blob', 'append_blob',
+                             'withdraw_blob', 'duplicate_blob', 'source', 'metadata',
+                             'withdraw_role', 'duplicate_role', 'reclassify'):
+                changed = copy.deepcopy(current)
+                row = changed['documents'][path]
+                role = next(role for role, files in changed['files'].items() if path in files)
+                if mutation == 'withdraw_document':
+                    del changed['documents'][path]
+                elif mutation == 'replace_blob':
+                    row['source_blobs'] = ['0' * 40]
+                elif mutation == 'append_blob':
+                    row['source_blobs'].append('0' * 40)
+                elif mutation == 'withdraw_blob':
+                    row['source_blobs'].pop()
+                elif mutation == 'duplicate_blob':
+                    row['source_blobs'].append(row['source_blobs'][-1])
+                elif mutation == 'source':
+                    row['source'] = [path + '.unrecorded']
+                elif mutation == 'metadata':
+                    row['owner'] = 'unrecorded'
+                elif mutation == 'duplicate_role':
+                    changed['files'][role].append(path)
+                else:
+                    changed['files'][role].remove(path)
+                    if mutation == 'reclassify':
+                        changed['files']['generated'].append(path)
+                with self.subTest(path=path, mutation=mutation), self.assertRaises(AssertionError):
+                    self.assert_preserved_declarations(changed)
+        self.assertEqual(current, json.loads((ROOT / POLICY).read_bytes()))
+
+    def test_assembly_projection_requires_every_exact_delta(self):
+        current = json.loads((ROOT / POLICY).read_bytes())
+        self.assert_preserved_declarations(current)
+        for index, (revision, sections) in enumerate(ASSEMBLY_POLICY_CHANGES):
+            variants = {
+                'omitted': ASSEMBLY_POLICY_CHANGES[:index] + ASSEMBLY_POLICY_CHANGES[index + 1:],
+                'extra_section': ASSEMBLY_POLICY_CHANGES[:index]
+                + ((revision, sections + ('unrecorded',)),) + ASSEMBLY_POLICY_CHANGES[index + 1:],
+            }
+            for mutation, changes in variants.items():
+                with self.subTest(revision=revision, mutation=mutation), unittest.mock.patch(
+                        __name__ + '.ASSEMBLY_POLICY_CHANGES', changes), self.assertRaises(AssertionError):
+                    self.assert_preserved_declarations(current)
+        with unittest.mock.patch(__name__ + '.ASSEMBLY_POLICY_CHANGES',
+                                 tuple(reversed(ASSEMBLY_POLICY_CHANGES))), self.assertRaises(AssertionError):
+            self.assert_preserved_declarations(current)
+
+    def test_assembly_projection_does_not_restore_runtime_blobs(self):
+        current = json.loads((ROOT / POLICY).read_bytes())
+        self.assert_preserved_declarations(current)
+        for revision, _ in ASSEMBLY_POLICY_CHANGES:
+            before = json.loads(pinned_git('show', revision + '^:' + POLICY))
+            after = json.loads(pinned_git('show', revision + ':' + POLICY))
+            for path, row in before['documents'].items():
+                if row == after['documents'].get(path):
+                    continue
+                for blob in set(row['source_blobs']) - set(current['documents'][path]['source_blobs']):
+                    with self.subTest(path=path, blob=blob), self.assertRaisesRegex(
+                            ValueError, 'stale document declaration:'):
+                        validate_declarations(current, {path: {'blob': blob}})
+        self.assertEqual(current, json.loads((ROOT / POLICY).read_bytes()))
+
+    def test_matrix_provenance_projection_rejects_unrecorded_changes(self):
+        path = '.github/release/web-compatibility-matrix.json'
+        current = json.loads((ROOT / POLICY).read_bytes())
+        self.assert_preserved_declarations(current)
+        for revision, sections in ASSEMBLY_POLICY_CHANGES:
+            if sections != ('provenance',):
+                continue
+            before = json.loads(pinned_git('show', revision + '^:' + POLICY))
+            after = json.loads(pinned_git('show', revision + ':' + POLICY))
+            row = after['provenance'][path]
+            expected = copy.deepcopy(before)
+            expected['provenance'][path].update(
+                sha256=row['sha256'], source_revision=row['source_revision'])
+            self.assertEqual(after, expected)
+            self.assertEqual(hashlib.sha256(pinned_git('show', revision + ':' + path)).hexdigest(),
+                             row['sha256'])
+            matrix = json.loads(pinned_git('show', revision + ':' + path))
+            for source in [matrix['source'], *matrix['implementation']]:
+                self.assertEqual(hashlib.sha256(pinned_git(
+                    'show', row['source_revision'] + ':' + source['path'])).hexdigest(),
+                    source['sha256'], source['path'])
+            changed = copy.deepcopy(current)
+            changed['provenance'][path] = before['provenance'][path]
+            with self.subTest(stale_revision=revision), self.assertRaises(AssertionError):
+                self.assert_preserved_declarations(changed)
+        for mutation in ('withdraw', 'sha256', 'source_revision', 'generator',
+                         'source', 'evidence', 'extra_field', 'extra_entry'):
+            changed = copy.deepcopy(current)
+            if mutation == 'withdraw':
+                del changed['provenance'][path]
+            elif mutation == 'extra_entry':
+                changed['provenance'][path + '.unrecorded'] = copy.deepcopy(
+                    current['provenance'][path])
+            else:
+                changed['provenance'][path][mutation] = 'unrecorded'
+            with self.subTest(mutation=mutation), self.assertRaises(AssertionError):
+                self.assert_preserved_declarations(changed)
+        self.assertEqual(current, json.loads((ROOT / POLICY).read_bytes()))
+
     def project_six_source_classifications(self, current):
         # Authenticate each addition against fixed source commits and metadata
         # before removing it from the historical proof view. Later recorded
         # refreshes are restored first, since the baseline predates them.
-        projected = self.project_public_cut_inputs(current, CONSUMER_DECLARATION, CONSUMER_INPUTS)
+        projected = self.project_recorded_policy_changes(current, ASSEMBLY_POLICY_CHANGES)
+        projected = self.project_recorded_policy_changes(projected, POST_RECORDED_POLICY_CHANGES)
+        projected = self.project_public_cut_inputs(projected, SESSION_DECLARATION, SESSION_INPUTS)
+        projected = self.project_public_cut_inputs(projected, CONSUMER_DECLARATION, CONSUMER_INPUTS)
         projected = self.project_public_cut_inputs(projected)
         projected = self.project_recorded_group_refreshes(projected, POST_SIX_SOURCE_GROUP_REFRESHES)
         projected = self.project_recorded_role_additions(projected, POST_SIX_SOURCE_ROLE_ADDITIONS)
@@ -411,7 +637,7 @@ class RecordedEpochTests(unittest.TestCase):
     def test_consumer_input_declarations_reject_unrecorded_changes(self):
         current = json.loads((ROOT / POLICY).read_bytes())
         self.assert_preserved_declarations(current)
-        for role, paths in CONSUMER_INPUTS.items():
+        for role, paths in tuple(CONSUMER_INPUTS.items()) + tuple(SESSION_INPUTS.items()):
             for path in paths:
                 for mutation in ('withdraw', 'duplicate', 'reclassify', 'extra_role', 'document'):
                     changed = copy.deepcopy(current)
@@ -581,6 +807,7 @@ class RecordedEpochTests(unittest.TestCase):
     def project_recorded_group_refreshes(self, current, refreshes):
         # Authenticate each pinned commit: its documents changed only as listed,
         # and each listed group member gained exactly the blob that commit wrote.
+        # Only explicitly recorded replacements may discard earlier bindings.
         projected = copy.deepcopy(current)
         for subject, documents, members in reversed(refreshes):
             revision = recorded(ROOT, subject)
@@ -608,7 +835,9 @@ class RecordedEpochTests(unittest.TestCase):
                         continue
                     changed.add(path)
                     blob = pinned_git('rev-parse', revision + ':' + path).decode().strip()
-                    self.assertEqual(new.get(path), old.get(path, []) + [blob], path)
+                    expected = ([blob] if (subject, path) in GROUP_MEMBER_REPLACEMENTS
+                                else old.get(path, []) + [blob])
+                    self.assertEqual(new.get(path), expected, path)
                     self.assertEqual(ours.get(path), new[path], path)
                     ours[path] = new[path] = old[path]
             self.assertEqual(changed, members)
@@ -618,9 +847,9 @@ class RecordedEpochTests(unittest.TestCase):
     def test_recorded_group_refresh_rejects_unrecorded_changes(self):
         current = json.loads((ROOT / POLICY).read_bytes())
         self.assert_preserved_declarations(current)
-        for _, documents, members in POST_SIX_SOURCE_GROUP_REFRESHES:
+        for subject, documents, members in POST_SIX_SOURCE_GROUP_REFRESHES:
             for path in sorted(members):
-                for mutation in ('append', 'withdraw', 'replace', 'duplicate'):
+                for mutation in ('append', 'withdraw', 'replace', 'duplicate', 'stale'):
                     changed = copy.deepcopy(current)
                     blobs = next(group['members'][path] for group in changed['document_groups']
                                  if path in group['members'])
@@ -630,8 +859,14 @@ class RecordedEpochTests(unittest.TestCase):
                         blobs.pop()
                     elif mutation == 'replace':
                         blobs[-1] = '0' * 40
-                    else:
+                    elif mutation == 'duplicate':
                         blobs.append(blobs[-1])
+                    else:
+                        revision = recorded(ROOT, subject)
+                        before = json.loads(pinned_git('show', revision + '^:' + POLICY))
+                        blobs[:] = next(group['members'][path]
+                                        for group in before['document_groups']
+                                        if path in group['members'])
                     with self.subTest(path=path, mutation=mutation), self.assertRaises(AssertionError):
                         self.assert_preserved_declarations(changed)
             for path in sorted(documents):
@@ -816,13 +1051,17 @@ class RecordedEpochTests(unittest.TestCase):
 
     def test_recorded_epochs_bind_exact_historical_blobs_and_prefix(self):
         self.assertIsNone(self.registry['runtime_consumer'])
+        names = tuple(row['epoch'] for row in self.registry['entries'])
+        self.assertEqual(load_chain(ROOT, epochs=names)['proof_epochs'],
+                         self.registry['entries'])
         previous = None
         for row in self.registry['entries']:
             data = dict(row)
             expected = data.pop('sha256')
             self.assertEqual(hashlib.sha256(canonical(data).encode()).hexdigest(), expected)
             self.assertEqual(row['previous_sha256'], previous)
-            self.assertEqual(row['declaration_base_sha256'], hashlib.sha256(self.original).hexdigest())
+            base = pinned_git('show', row['declaration_base_revision'] + ':' + POLICY)
+            self.assertEqual(row['declaration_base_sha256'], hashlib.sha256(base).hexdigest())
             previous = expected
             for path, blobs in row['declaration_additions'].items():
                 self.assertIn(path, PINS)
@@ -869,10 +1108,17 @@ class ExplicitEpochLoaderTests(unittest.TestCase):
         entries = selected.pop('proof_epochs')
         self.assertEqual(selected, original)
         self.assertEqual(tuple(row['epoch'] for row in entries), self.epochs)
-        self.assertEqual(entries, json.loads((ROOT / REGISTRY).read_bytes())['entries'])
-        for epoch in self.epochs:
-            with self.subTest(epoch=epoch):
-                self.assertEqual([row['epoch'] for row in load_chain(ROOT, epochs=(epoch,))['proof_epochs']], [epoch])
+        registry = json.loads((ROOT / REGISTRY).read_bytes())['entries']
+        self.assertEqual(entries, registry[:len(self.epochs)])
+        # Keep the historical selection fixed, then authenticate every recorded
+        # append through the loader's pinned roots and Git history checks.
+        names = tuple(row['epoch'] for row in registry)
+        complete = load_chain(ROOT, epochs=names)
+        self.assertEqual(complete.pop('proof_epochs'), registry)
+        self.assertEqual(complete, original)
+        for row in registry:
+            with self.subTest(epoch=row['epoch']):
+                self.assertEqual(load_chain(ROOT, epochs=(row['epoch'],))['proof_epochs'], [row])
 
     def test_original_refusal_explicit_loading_withdrawal_and_restoration(self):
         from relocation_chain import epoch_declarations
@@ -942,7 +1188,8 @@ class ExplicitEpochLoaderTests(unittest.TestCase):
                     self.assertEqual(load_chain(ROOT), load_chain(ROOT, ROOT / 'scripts/source-inventory/relocation-revisions.json'))
             target.write_bytes((ROOT / REGISTRY).read_bytes())
             with patch.object(relocation_chain, 'TOOL', folder):
-                self.assertEqual(len(load_chain(ROOT, epochs=self.epochs)['proof_epochs']), 5)
+                self.assertEqual(load_chain(ROOT, epochs=self.epochs)['proof_epochs'],
+                                 original['entries'][:len(self.epochs)])
 
     def test_registry_deletion_then_restoration_in_history_refuses(self):
         import subprocess
@@ -954,8 +1201,8 @@ class ExplicitEpochLoaderTests(unittest.TestCase):
             common = git(ROOT, 'rev-parse', '--git-common-dir').decode().strip()
             borrow_objects(fixture / '.git', (ROOT / common / 'objects').resolve())
             parent = git(ROOT, 'rev-parse', 'HEAD').decode().strip()
-            env = dict(os.environ, GIT_AUTHOR_NAME='Sidney Sissaoui', GIT_AUTHOR_EMAIL='shideneyu@gmail.com',
-                       GIT_COMMITTER_NAME='Sidney Sissaoui', GIT_COMMITTER_EMAIL='shideneyu@gmail.com')
+            env = dict(os.environ, GIT_AUTHOR_NAME='Sidney Sissaoui', GIT_AUTHOR_EMAIL='fixture@example.invalid',
+                       GIT_COMMITTER_NAME='Sidney Sissaoui', GIT_COMMITTER_EMAIL='fixture@example.invalid')
             for removed in (True, False):
                 git(fixture, 'read-tree', git(ROOT, 'rev-parse', 'HEAD').decode().strip())
                 if removed:
@@ -970,8 +1217,8 @@ class ExplicitEpochLoaderTests(unittest.TestCase):
 
 class PinLocationTests(unittest.TestCase):
     """Pins resolve only inside HEAD's history and survive a replayed lot."""
-    ENV = dict(os.environ, GIT_AUTHOR_NAME='Sidney Sissaoui', GIT_AUTHOR_EMAIL='shideneyu@gmail.com',
-               GIT_COMMITTER_NAME='Sidney Sissaoui', GIT_COMMITTER_EMAIL='shideneyu@gmail.com')
+    ENV = dict(os.environ, GIT_AUTHOR_NAME='Sidney Sissaoui', GIT_AUTHOR_EMAIL='fixture@example.invalid',
+               GIT_COMMITTER_NAME='Sidney Sissaoui', GIT_COMMITTER_EMAIL='fixture@example.invalid')
 
     def setUp(self):
         audit = ROOT / '.rmux-audit/s2077/pin-location'

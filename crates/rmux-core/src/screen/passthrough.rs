@@ -15,7 +15,11 @@ impl Screen {
     }
 
     pub(super) fn push_terminal_passthrough(&mut self, passthrough: TerminalPassthrough) {
-        if passthrough.payload().len() > MAX_TERMINAL_PASSTHROUGH_PAYLOAD_BYTES {
+        // OSC52 is already bounded by the configured input-buffer-size.
+        // Keep image/DCS limits independent of clipboard capacity.
+        if passthrough.kind() != crate::TerminalPassthroughKind::Clipboard
+            && passthrough.payload().len() > MAX_TERMINAL_PASSTHROUGH_PAYLOAD_BYTES
+        {
             self.dropped_terminal_passthrough_count =
                 self.dropped_terminal_passthrough_count.saturating_add(1);
             return;

@@ -33,10 +33,18 @@ pub const V1_DEFAULT_TIMEOUT: Duration = Duration::from_secs(5);
 /// Explicit [`RmuxEndpoint::UnixSocket`] and [`RmuxEndpoint::WindowsPipe`]
 /// values are returned unchanged. [`RmuxEndpoint::Default`] first consults
 /// [`SDK_ENDPOINT_ENV`] and then falls through to the platform default from
-/// `rmux-ipc`.
+/// `rmux-ipc`. Windows default discovery reads existing state without publishing
+/// or rotating it; daemon startup reserves the effective generation separately.
 pub fn resolve_endpoint(configured: &RmuxEndpoint) -> Result<RmuxEndpoint> {
+    resolve_endpoint_with_default(configured, platform_default_endpoint)
+}
+
+fn resolve_endpoint_with_default(
+    configured: &RmuxEndpoint,
+    platform_default: impl FnOnce() -> Result<RmuxEndpoint>,
+) -> Result<RmuxEndpoint> {
     match configured {
-        RmuxEndpoint::Default => resolve_default_endpoint(),
+        RmuxEndpoint::Default => endpoint_from_env().map(Ok).unwrap_or_else(platform_default),
         endpoint => Ok(endpoint.clone()),
     }
 }
@@ -65,16 +73,18 @@ pub fn resolve_timeout(
     Some(V1_DEFAULT_TIMEOUT)
 }
 
-fn resolve_default_endpoint() -> Result<RmuxEndpoint> {
-    if let Some(endpoint) = endpoint_from_env() {
-        return Ok(endpoint);
-    }
-
-    platform_default_endpoint()
+fn platform_default_endpoint() -> Result<RmuxEndpoint> {
+    #[cfg(unix)]
+    let endpoint = rmux_ipc::default_endpoint();
+    #[cfg(windows)]
+    let endpoint = rmux_ipc::discover_default_endpoint();
+    endpoint
+        .map(local_endpoint_into_sdk)
+        .map_err(endpoint_discovery_error)
 }
 
-fn platform_default_endpoint() -> Result<RmuxEndpoint> {
-    rmux_ipc::default_endpoint()
+pub(crate) fn resolve_label(label: &std::ffi::OsStr) -> Result<RmuxEndpoint> {
+    rmux_ipc::endpoint_for_label(label)
         .map(local_endpoint_into_sdk)
         .map_err(endpoint_discovery_error)
 }

@@ -28,7 +28,7 @@ async fn prompt_with_status_off_survives_full_pane_refresh() {
         input: "abc".to_owned(),
         cursor: 3,
         command_prompt: true,
-        completion_menu: Vec::new(),
+        completion_menu: None,
     };
     let state = handler.state.lock().await;
     let target = super::super::attach_support::attach_render_target_for_session_with_prompt(
@@ -608,4 +608,36 @@ async fn attach_render_capability_enables_render_stream_frames() {
         outcome.attach.expect("attach upgrade").render_stream,
         "Ext3 clients explicitly opted into AttachMessage::Render"
     );
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn attach_render_skips_unused_client_user_lookup() {
+    use crate::server_access::USER_NAME_LOOKUPS;
+
+    let handler = RequestHandler::new();
+    let alpha = session_name("alpha");
+    create_quiet_session(&handler, &alpha).await;
+    let repeated = "#{?client_user,ONE,NO}/#{?client_user,TWO,NO}";
+
+    for (template, lookups) in [(None, 0), (Some(repeated), 1)] {
+        if let Some(template) = template {
+            super::set_titles_support::set_global(&handler, OptionName::StatusRight, template)
+                .await;
+        }
+        USER_NAME_LOOKUPS.set(0);
+        let outcome = handler
+            .dispatch(
+                std::process::id(),
+                Request::AttachSession(rmux_proto::AttachSessionRequest {
+                    target: alpha.clone(),
+                }),
+            )
+            .await;
+        let frame = outcome.attach.expect("attach upgrade").target.render_frame;
+        assert_eq!(USER_NAME_LOOKUPS.get(), lookups, "{template:?}");
+        if template.is_some() {
+            assert!(String::from_utf8_lossy(&frame).contains("ONE/TWO"));
+        }
+    }
 }

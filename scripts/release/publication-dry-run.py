@@ -146,7 +146,7 @@ def execute(args: argparse.Namespace) -> dict[str, Any]:
         "release_ref": args.release_ref, "version": args.version,
         "source_dir": str(source), "cargo": str(args.cargo),
         "status": "running", "publish_order": [], "workspace_dependencies": {},
-        "results": [],
+        "workspace_steps": [], "results": [],
     }
     write_report(target, report)
     try:
@@ -158,26 +158,38 @@ def execute(args: argparse.Namespace) -> dict[str, Any]:
         order, dependencies = canonical.dependency_order(packages)
         report.update(publish_order=order, workspace_dependencies=dependencies)
         write_report(target, report)
-        for name in order:
+        # Cargo resolves unpublished siblings together only when selected together.
+        members = set(metadata["workspace_members"])
+        excluded = {p["name"] for p in metadata["packages"] if p["id"] in members} - set(order)
+        selection = ["--workspace"]
+        for name in sorted(excluded):
+            selection.extend(["--exclude", name])
+        selection.append("--locked")
+        for operation in (["package"], ["publish", "--dry-run"]):
             check_space(target)
             reject_cargo_configuration(source)
-            command = [str(args.cargo), *publisher.publish_arguments(name, dry_run=True)]
-            print(f"rehearsing {name}: cargo publish --dry-run --locked", flush=True)
+            command = [str(args.cargo), *operation, *selection]
+            print(f"rehearsing workspace: cargo {' '.join(command[1:])}", flush=True)
             completed = subprocess.run(
                 command, cwd=source, env=environment, check=False,
                 capture_output=True, text=True,
             )
-            log = f"logs/{name}.log"
+            log = f"logs/{operation[0]}.log"
             (target / log).write_text(completed.stdout + completed.stderr, encoding="utf-8")
-            report["results"].append({
-                "name": name, "command": command, "exit_code": completed.returncode,
+            step = {
+                "scope": "workspace", "command": command, "exit_code": completed.returncode,
                 "log": log,
-            })
+            }
+            report["workspace_steps"].append(step)
             write_report(target, report)
             check_space(target)
+            if completed.returncode:
+                break
         # Reuse the same source validator to detect mutations made during Cargo verification.
         publisher.validate_source_checkout(source, args.source_sha, environment=environment)
-        report["status"] = "failed" if any(r["exit_code"] for r in report["results"]) else "success"
+        # Cargo returns one verdict for the entire selection, including on failure.
+        report["results"] = [{"name": name, **step} for name in order]
+        report["status"] = "failed" if step["exit_code"] else "success"
     except (OSError, ValueError, KeyboardInterrupt) as error:
         report.update(status="interrupted", error=str(error))
         write_report(target, report)

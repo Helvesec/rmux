@@ -95,6 +95,10 @@ impl TerminalParser {
         }
     }
 
+    pub(crate) fn set_system_conpty_output(&mut self, enabled: bool) {
+        self.parser.conpty_output = enabled;
+    }
+
     /// Returns a borrow of the underlying [`Screen`].
     #[must_use]
     pub(crate) fn screen(&self) -> &Screen {
@@ -160,6 +164,11 @@ impl TerminalParser {
         self.parser.query_colours = colours;
         self.feed(bytes);
         self.parser.query_colours = [None, None];
+    }
+
+    pub(crate) fn resume_program_status_reports(&mut self) {
+        self.parser.mark_incomplete_program_status_ambiguous();
+        self.screen.set_program_status_reports_suppressed(false);
     }
 
     pub(crate) fn take_recovery_rebase_required(&mut self) -> bool {
@@ -272,6 +281,10 @@ impl TerminalParser {
         self.parser.ground_timer_active()
     }
 
+    pub(crate) fn take_ground_timer_started(&mut self) -> bool {
+        self.parser.take_ground_timer_started()
+    }
+
     /// Notifies the parser that the ground timer has expired.
     pub(crate) fn ground_timer_expired(&mut self) {
         self.screen.collect_end();
@@ -293,7 +306,9 @@ impl TerminalParser {
         self.screen.collect_end();
         let input_buffer_limit = self.parser.configured_input_buffer_limit();
         let theme_events_enabled = self.parser.theme_events_enabled();
+        let conpty_output = self.parser.conpty_output;
         self.parser = InputParser::new();
+        self.parser.conpty_output = conpty_output;
         if theme_events_enabled {
             self.parser.enable_theme_events();
         }

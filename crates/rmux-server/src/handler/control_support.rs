@@ -537,7 +537,11 @@ fn control_clients_snapshot_locked(
                 }
                 (None, Some(_)) | (Some(_), None) => return None,
             };
-            Some(ControlClientSnapshot { pid, session_name })
+            Some(ControlClientSnapshot {
+                pid,
+                session_name,
+                pane_exited: active.flags.pane_exited,
+            })
         })
         .collect()
 }

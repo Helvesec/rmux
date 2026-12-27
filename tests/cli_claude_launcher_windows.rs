@@ -10,7 +10,10 @@ use std::sync::mpsc;
 use std::thread;
 use std::time::{Duration, Instant};
 
-use rmux_pty::{ChildCommand, SpawnedPty, TerminalSize};
+use rmux_pty::SpawnedPty;
+
+#[path = "support/claude_launcher_command.rs"]
+mod claude_launcher_command;
 
 #[path = "support/windows_cli_serial.rs"]
 mod windows_cli_serial;
@@ -68,18 +71,7 @@ fn run_attached_probe(
     let fake_claude_log = root.join("fake-claude.log");
     let local_app_data = root.join("localappdata");
     fs::create_dir_all(&local_app_data)?;
-    let mut command = ChildCommand::new(rmux)
-        .arg("claude")
-        .arg("windows-probe")
-        .env("PATH", path)
-        .env("LOCALAPPDATA", local_app_data.as_os_str())
-        .env("RMUX_CLAUDE_TEST_LOG", fake_claude_log.as_os_str())
-        .env("RMUX", r"\\.\pipe\outer-rmux,123,0")
-        .env("TMUX", r"\\.\pipe\outer-tmux,123,0")
-        .env("RMUX_PANE", "%outer")
-        .env("TMUX_PANE", "%outer")
-        .allow_explicit_job_breakaway()
-        .size(TerminalSize::new(100, 30));
+    let mut command = claude_launcher_command::attached_command(&rmux, &root, &path);
     if mode == FakeClaudeMode::CreateMateThroughTmuxInheritance {
         command = command.env("RMUX_CLAUDE_TEST_CREATE_SWARM_FALLBACK", "1");
     }
@@ -166,6 +158,13 @@ use std::thread;
 use std::time::Duration;
 
 fn main() {
+    let log_path = std::env::var_os("RMUX_CLAUDE_TEST_LOG").expect("private Claude log");
+    let log_path = std::path::PathBuf::from(log_path);
+    let root = log_path.parent().expect("private Claude test root");
+    for name in ["TEMP", "TMP", "TMPDIR"] {
+        assert_eq!(std::env::var_os(name).as_deref(), Some(root.as_os_str()), "{name}");
+    }
+    assert_eq!(std::env::temp_dir(), root);
     let args = std::env::args().skip(1).collect::<Vec<_>>().join(" ");
     let create_mate = std::env::var_os("RMUX_CLAUDE_TEST_CREATE_SWARM_FALLBACK").is_some();
     let tmux_env = std::env::var("TMUX").unwrap_or_default();
@@ -192,7 +191,10 @@ fn main() {
         )
         .expect("write fake Claude log");
     }
+    let socket = tmux_env.split(',').next().expect("private inherited endpoint");
+    assert!(socket.starts_with(r"\\.\pipe\rmux-"), "private Claude pipe: {socket}");
     let version = Command::new("tmux")
+        .args(["-S", socket])
         .arg("-V")
         .output()
         .map(|output| String::from_utf8_lossy(&output.stdout).replace('\r', ""))
@@ -212,6 +214,7 @@ fn main() {
     let _ = io::stdout().flush();
     if create_mate {
         let default_shell = Command::new("tmux")
+            .args(["-S", socket])
             .arg("show-options")
             .arg("-gqv")
             .arg("default-shell")
@@ -237,6 +240,7 @@ fn main() {
             .expect("append default shell stderr");
         }
         let output = Command::new("tmux")
+            .args(["-S", socket])
             .arg("new-window")
             .arg("-d")
             .arg("-P")
@@ -262,6 +266,7 @@ fn main() {
                 .find(|part| part.starts_with('%'))
                 .unwrap_or("mate");
             let send_status = Command::new("tmux")
+                .args(["-S", socket])
                 .arg("send-keys")
                 .arg("-t")
                 .arg(pane_target)
@@ -292,7 +297,11 @@ fn main() {
 "##,
     )?;
     let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
+    let temp = path.parent().expect("private fake Claude bin directory");
     let status = Command::new(rustc)
+        .env("TEMP", temp)
+        .env("TMP", temp)
+        .env("TMPDIR", temp)
         .arg(&source)
         .arg("-O")
         .arg("-o")

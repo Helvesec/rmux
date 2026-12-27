@@ -252,6 +252,40 @@ fn fallback_preparation_error_fails_spawn() {
     );
 }
 
+/// 0.11.0 scanned every descriptor up to kern.maxfilesperproc in the child,
+/// about 22 ms per daemon launch on Darwin. The child-side bound must follow
+/// the allocated descriptor table instead, and still reach a high descriptor.
+#[cfg(target_os = "macos")]
+#[test]
+fn child_scan_follows_the_descriptor_table_not_the_kernel_ceiling() {
+    in_single_test_process(
+        "daemon::fd_tests::child_scan_follows_the_descriptor_table_not_the_kernel_ceiling",
+        || {
+            let prepared = inherited_fd_scan_limit().unwrap();
+            let bound = child_fd_scan_limit(Ok(prepared)).unwrap();
+            assert!(
+                bound < 4_096 && bound < prepared,
+                "child scan bound {bound} follows the kernel ceiling {prepared}"
+            );
+
+            let mut limit = std::mem::MaybeUninit::<libc::rlimit>::uninit();
+            assert_eq!(
+                unsafe { libc::getrlimit(libc::RLIMIT_NOFILE, limit.as_mut_ptr()) },
+                0
+            );
+            let mut limit = unsafe { limit.assume_init() };
+            limit.rlim_cur = limit.rlim_max.min(32_768);
+            assert_eq!(unsafe { libc::setrlimit(libc::RLIMIT_NOFILE, &limit) }, 0);
+            let high = FdLayout::for_table("", unsafe { libc::getdtablesize() }).high;
+            let raw = unsafe { libc::fcntl(0, libc::F_DUPFD_CLOEXEC, high) };
+            assert_eq!(raw, high);
+            let _high = unsafe { OwnedFd::from_raw_fd(raw) };
+            let wide = child_fd_scan_limit(Ok(prepared)).unwrap();
+            assert!(wide > high, "child scan bound {wide} misses fd {high}");
+        },
+    );
+}
+
 /// A harness whose test name no longer exists, as after a rename.
 const RENAMED: FdHarness = FdHarness {
     test: "daemon::fd_tests::renamed_harness",

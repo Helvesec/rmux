@@ -1,5 +1,8 @@
 #![cfg(windows)]
 
+#[path = "support/private_endpoint.rs"]
+mod private_endpoint;
+
 use std::error::Error;
 use std::fs::{self, File};
 use std::io::{Read, Write};
@@ -27,6 +30,8 @@ fn control_control_mode_uses_tmux_text_protocol() -> Result<(), Box<dyn Error>> 
             .args([
                 "-L",
                 &label,
+                "-S",
+                &private_endpoint::socket_path(&label),
                 "new-session",
                 "-d",
                 "-s",
@@ -46,7 +51,13 @@ fn control_control_mode_uses_tmux_text_protocol() -> Result<(), Box<dyn Error>> 
     fs::write(&input_path, b"list-sessions\nbad-command\ndetach-client\n")?;
 
     let mut child = rmux_command()
-        .args(["-L", &label, "-CC"])
+        .args([
+            "-L",
+            &label,
+            "-S",
+            &private_endpoint::socket_path(&label),
+            "-CC",
+        ])
         .stdin(Stdio::from(File::open(&input_path)?))
         .stdout(Stdio::from(File::create(&output_path)?))
         .stderr(Stdio::from(File::create(&error_path)?))
@@ -88,6 +99,8 @@ fn plain_control_mode_exits_after_stdin_eof_without_empty_line() -> Result<(), B
             .args([
                 "-L",
                 &label,
+                "-S",
+                &private_endpoint::socket_path(&label),
                 "new-session",
                 "-d",
                 "-s",
@@ -107,7 +120,13 @@ fn plain_control_mode_exits_after_stdin_eof_without_empty_line() -> Result<(), B
     fs::write(&input_path, b"list-sessions\n")?;
 
     let mut child = rmux_command()
-        .args(["-L", &label, "-C"])
+        .args([
+            "-L",
+            &label,
+            "-S",
+            &private_endpoint::socket_path(&label),
+            "-C",
+        ])
         .stdin(Stdio::from(File::open(&input_path)?))
         .stdout(Stdio::from(File::create(&output_path)?))
         .stderr(Stdio::from(File::create(&error_path)?))
@@ -145,6 +164,8 @@ fn blocking_wait_for_is_cancelled_when_redirected_stdin_reaches_eof() -> Result<
             .args([
                 "-L",
                 &label,
+                "-S",
+                &private_endpoint::socket_path(&label),
                 "start-server",
                 ";",
                 "set-option",
@@ -163,7 +184,13 @@ fn blocking_wait_for_is_cancelled_when_redirected_stdin_reaches_eof() -> Result<
     fs::write(&input_path, b"wait-for control-eof-never-signalled\n")?;
 
     let mut child = rmux_command()
-        .args(["-L", &label, "-C"])
+        .args([
+            "-L",
+            &label,
+            "-S",
+            &private_endpoint::socket_path(&label),
+            "-C",
+        ])
         .stdin(Stdio::from(File::open(&input_path)?))
         .stdout(Stdio::from(File::create(&output_path)?))
         .stderr(Stdio::from(File::create(&error_path)?))
@@ -209,7 +236,13 @@ fn control_pipe_eof_after_attach_finishes_admitted_mutation_before_success(
     let output_path = temp_file_path(&label, "out");
     let error_path = temp_file_path(&label, "err");
     let mut child = rmux_command()
-        .args(["-L", &label, "-C"])
+        .args([
+            "-L",
+            &label,
+            "-S",
+            &private_endpoint::socket_path(&label),
+            "-C",
+        ])
         .stdin(Stdio::piped())
         .stdout(Stdio::from(File::create(&output_path)?))
         .stderr(Stdio::from(File::create(&error_path)?))
@@ -308,7 +341,16 @@ fn control_control_stdin_eof_persists_until_transport_dies_then_reaps() -> Resul
     create_default_detached_session(&label, "alpha")?;
 
     let mut child = rmux_command()
-        .args(["-L", &label, "-CC", "attach-session", "-t", "alpha"])
+        .args([
+            "-L",
+            &label,
+            "-S",
+            &private_endpoint::socket_path(&label),
+            "-CC",
+            "attach-session",
+            "-t",
+            "alpha",
+        ])
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null())
@@ -328,6 +370,8 @@ fn control_control_stdin_eof_persists_until_transport_dies_then_reaps() -> Resul
                 .args([
                     "-L",
                     &label,
+                    "-S",
+                    &private_endpoint::socket_path(&label),
                     "send-keys",
                     "-t",
                     "alpha:0.0",
@@ -355,6 +399,8 @@ fn control_argv_attach_batch_finishes_before_success() -> Result<(), Box<dyn Err
         .args([
             "-L",
             &label,
+            "-S",
+            &private_endpoint::socket_path(&label),
             "-C",
             "attach-session",
             "-t",
@@ -388,7 +434,13 @@ fn control_open_pipe_keeps_follow_on_mutation_guarded_until_eof() -> Result<(), 
     create_detached_session(&label, "alpha")?;
 
     let mut child = rmux_command()
-        .args(["-L", &label, "-C"])
+        .args([
+            "-L",
+            &label,
+            "-S",
+            &private_endpoint::socket_path(&label),
+            "-C",
+        ])
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -464,6 +516,8 @@ fn create_detached_session(label: &str, session: &str) -> Result<(), Box<dyn Err
             .args([
                 "-L",
                 label,
+                "-S",
+                &private_endpoint::socket_path(label),
                 "new-session",
                 "-d",
                 "-s",
@@ -481,7 +535,16 @@ fn create_detached_session(label: &str, session: &str) -> Result<(), Box<dyn Err
 fn create_default_detached_session(label: &str, session: &str) -> Result<(), Box<dyn Error>> {
     assert_command_success(
         rmux_command()
-            .args(["-L", label, "new-session", "-d", "-s", session])
+            .args([
+                "-L",
+                label,
+                "-S",
+                &private_endpoint::socket_path(label),
+                "new-session",
+                "-d",
+                "-s",
+                session,
+            ])
             .stdin(Stdio::null())
             .output()?,
         "create default detached control test session",
@@ -490,7 +553,15 @@ fn create_default_detached_session(label: &str, session: &str) -> Result<(), Box
 
 fn show_buffer(label: &str, buffer_name: &str) -> Result<String, Box<dyn Error>> {
     let output = rmux_command()
-        .args(["-L", label, "show-buffer", "-b", buffer_name])
+        .args([
+            "-L",
+            label,
+            "-S",
+            &private_endpoint::socket_path(label),
+            "show-buffer",
+            "-b",
+            buffer_name,
+        ])
         .stdin(Stdio::null())
         .output()?;
     assert_command_success(output.clone(), "show control test buffer")?;
@@ -548,7 +619,15 @@ fn wait_for_attached_client(
             return Err(format!("control client exited before attach with {status}").into());
         }
         let output = rmux_command()
-            .args(["-L", label, "list-clients", "-t", session])
+            .args([
+                "-L",
+                label,
+                "-S",
+                &private_endpoint::socket_path(label),
+                "list-clients",
+                "-t",
+                session,
+            ])
             .stdin(Stdio::null())
             .output()?;
         if output.status.success() && !output.stdout.is_empty() {
@@ -564,7 +643,15 @@ fn wait_for_no_control_clients(label: &str, session: &str) -> Result<(), Box<dyn
     let mut last_listing = String::new();
     while Instant::now() < deadline {
         let output = rmux_command()
-            .args(["-L", label, "list-clients", "-t", session])
+            .args([
+                "-L",
+                label,
+                "-S",
+                &private_endpoint::socket_path(label),
+                "list-clients",
+                "-t",
+                session,
+            ])
             .stdin(Stdio::null())
             .output()?;
         assert_command_success(output.clone(), "list control clients after transport loss")?;
@@ -622,7 +709,13 @@ impl ServerGuard {
 impl Drop for ServerGuard {
     fn drop(&mut self) {
         let _ = rmux_command()
-            .args(["-L", &self.label, "kill-server"])
+            .args([
+                "-L",
+                &self.label,
+                "-S",
+                &private_endpoint::socket_path(&self.label),
+                "kill-server",
+            ])
             .stdout(Stdio::null())
             .stderr(Stdio::null())
             .status();

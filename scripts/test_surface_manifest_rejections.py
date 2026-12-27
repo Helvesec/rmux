@@ -330,7 +330,8 @@ class SourceRejections(unittest.TestCase):
 
     def test_conformance_source_removal_and_source_path_escape_are_refused(self):
         path = PROTO + "tests/capability_registry.rs"
-        self.replace(path, "#[test]", "#[test]\n#[ignore]", "orphan")
+        target = "fn registry_projects_advertisement_negotiation_and_stable_error_codes("
+        self.replace(path, target, "#[ignore]\n" + target, "orphan")
         sources = Sources(self.root)
         for path in ("../Cargo.toml", str(ROOT / "Cargo.toml")):
             with self.subTest(path=path), self.assertRaisesRegex(ValueError, "escapes"):

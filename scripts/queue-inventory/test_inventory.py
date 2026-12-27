@@ -216,6 +216,70 @@ class InventoryGuards(unittest.TestCase):
             current_inventory(self.sources, self.inventory['profiles'], rows, [])
 
 
+class HistoryRowsGuards(unittest.TestCase):
+    """The outer block deque and each row block are distinct retained stores."""
+    GRID = 'crates/rmux-core/src/grid.rs'
+    BLOCKS = 'crates/rmux-core/src/grid/history_rows.rs'
+
+    @classmethod
+    def setUpClass(cls):
+        from check_inventory import load_sources
+
+        root = Path(__file__).resolve().parents[2]
+        registry = root / 'scripts/queue-inventory'
+        cls.sources = load_sources(root)
+        rows = json.loads((registry / 'sites.json').read_text())
+        profiles = json.loads((registry / 'profiles.json').read_text())
+        cls.rows = [row for row in rows if row['site']['path'] in (cls.GRID, cls.BLOCKS)]
+        used = {row['profile'] for row in cls.rows if 'profile' in row}
+        cls.profiles = {key: profiles[key] for key in used}
+        cls.inventory, cls.sites = current_inventory(
+            {p: cls.sources[p] for p in (cls.GRID, cls.BLOCKS)},
+            cls.profiles, cls.rows, [])
+
+    def test_both_block_levels_and_visible_rows_are_covered(self):
+        self.assertEqual(validate_inventory(self.inventory, self.sites, self.sources)['verdict'],
+                         'PASS')
+        actual = {(row['site']['path'], row['site']['kind'], row['site']['expression']):
+                  row.get('profile') for row in self.inventory['entries']}
+        self.assertEqual(actual, {
+            (self.GRID, 'deque-declaration', 'visible: VecDeque<'): 'grid-visible',
+            (self.BLOCKS, 'deque-declaration', 'blocks: VecDeque<'): 'grid-history',
+            (self.BLOCKS, 'deque', 'VecDeque::new()'): 'grid-history-row-block',
+        })
+        self.assertEqual(self.inventory['exemptions'], [])
+
+    def test_block_row_bound_does_not_become_total_history_or_byte_bound(self):
+        inner = self.profiles['grid-history-row-block']['capacity']
+        self.assertEqual(inner['elements']['kind'], 'fixed')
+        self.assertEqual(inner['elements']['value'],
+                         numeric_capacity('BLOCK_ROWS', self.BLOCKS, self.sources))
+        self.assertEqual(inner['elements']['value'], 256)
+        self.assertEqual(inner['bytes']['kind'], 'not_bounded')
+        outer = self.profiles['grid-history']['capacity']
+        self.assertEqual(outer['elements']['kind'], 'parameter')
+        self.assertEqual(outer['bytes']['kind'], 'not_bounded')
+        self.assertIn('block.len() == BLOCK_ROWS', self.sources[self.BLOCKS])
+
+    def test_each_storage_site_remains_required(self):
+        for row in self.inventory['entries']:
+            with self.subTest(site=row['site']['expression']):
+                incomplete = copy.deepcopy(self.inventory)
+                incomplete['entries'].remove(row)
+                with self.assertRaisesRegex(ValueError, 'missing creations'):
+                    validate_inventory(incomplete, self.sites, self.sources)
+
+    def test_old_flat_history_references_are_stale(self):
+        for kind, expression in (('deque-declaration', 'history: VecDeque<'),
+                                 ('deque', 'VecDeque::new()')):
+            stale = {'profile': 'grid-history', 'site': {
+                'path': self.GRID, 'kind': kind, 'expression': expression, 'occurrence': 1}}
+            with self.subTest(expression=expression):
+                with self.assertRaisesRegex(ValueError, 'stale inventory site'):
+                    current_inventory({self.GRID: self.sources[self.GRID]},
+                                      self.profiles, [stale], [])
+
+
 class RelocationFamily:
     """Exercise one relocation family and reject each restored stale reference."""
     moves = ()

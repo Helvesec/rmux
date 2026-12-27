@@ -45,7 +45,8 @@ fn release_tag_surface_has_a_dedicated_signer_and_is_create_only() {
     assert!(driver.contains("https://github.com/Helvesec/rmux.git"));
     assert!(driver.contains("GIT_ASKPASS=$askpass"));
     assert!(driver.contains("config user.name 'Sidney Sissaoui'"));
-    assert!(driver.contains("config user.email 'shideneyu@gmail.com'"));
+    assert_eq!(driver.matches("config user.email ").count(), 1);
+    assert!(driver.contains("config user.email '876824+shideneyu@users.noreply.github.com'"));
     assert!(!driver.contains("config user.email 'release@rmux.io'"));
     assert!(driver.contains("github_verification=$(verify_existing_ref \"$created_ref\")"));
     assert_eq!(driver.matches("verify_existing_ref").count(), 3);

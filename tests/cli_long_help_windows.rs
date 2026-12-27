@@ -1,5 +1,8 @@
 #![cfg(windows)]
 
+#[path = "support/private_endpoint.rs"]
+mod private_endpoint;
+
 use std::collections::BTreeSet;
 use std::error::Error;
 use std::fs;
@@ -46,12 +49,16 @@ impl HelpCli {
     fn run(&self, program: &Path, args: &[&str]) -> Result<CliResult, Box<dyn Error>> {
         let absent_daemon = self.root.join("absent-daemon.exe");
         let mut child = Command::new(program)
+            .arg("-S")
+            .arg(private_endpoint::socket_path(&self.label))
             .arg("-L")
             .arg(&self.label)
             .args(args)
             .env_remove("TMUX")
             .env_remove("TMUX_PANE")
+            .env_remove("TMUX_PANE")
             .env_remove("RMUX")
+            .env_remove("RMUX_PANE")
             .env_remove("RMUX_INTERNAL_INVOKED_AS_TMUX")
             .env("RMUX_DISABLE_TMUX_FALLBACK", "1")
             .env("RMUX_ALLOW_INTERNAL_BINARY_OVERRIDE", "1")

@@ -6,9 +6,10 @@ use std::error::Error;
 use std::fs;
 use std::io::Write;
 use std::os::unix::fs::{MetadataExt, PermissionsExt};
-use std::process::Stdio;
+use std::path::Path;
 #[cfg(target_os = "macos")]
-use std::process::{Child, Command, ExitStatus};
+use std::process::{Child, ExitStatus};
+use std::process::{Command, Stdio};
 #[cfg(target_os = "macos")]
 use std::time::{Duration, Instant};
 
@@ -321,12 +322,7 @@ fn private_fifo_helper_rejects_replacement_after_classification() -> Result<(), 
     fs::rename(&fifo_path, &original_path)?;
     assert_success(&Command::new("mkfifo").arg(&fifo_path).output()?);
 
-    let mut helper = harness
-        .base_command()
-        .arg("--__internal-fifo-reader")
-        .arg(&fifo_path)
-        .arg(metadata.dev().to_string())
-        .arg(metadata.ino().to_string())
+    let mut helper = fifo_reader_command(&harness, &fifo_path, metadata.dev(), metadata.ino())
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -353,6 +349,48 @@ fn private_fifo_helper_rejects_replacement_after_classification() -> Result<(), 
     assert!(helper_output.stdout.is_empty());
     assert!(stderr(&helper_output).contains("changed during blocking open"));
     assert_success(&writer_output);
+    Ok(())
+}
+
+// Shared with the native FIFO test so argv construction is checked on every Unix.
+fn fifo_reader_command(harness: &CliHarness, fifo_path: &Path, dev: u64, ino: u64) -> Command {
+    let mut command = harness.internal_command("--__internal-fifo-reader");
+    command
+        .arg(fifo_path)
+        .arg(dev.to_string())
+        .arg(ino.to_string());
+    command
+}
+
+#[test]
+fn fifo_reader_command_keeps_internal_flag_first() -> Result<(), Box<dyn Error>> {
+    let harness = CliHarness::new("fifo-helper-argv")?;
+    let fifo_path = harness.tmpdir().join("classified FIFO");
+    let command = fifo_reader_command(&harness, &fifo_path, u64::MAX, 42);
+    assert_eq!(
+        command.get_args().collect::<Vec<_>>(),
+        [
+            std::ffi::OsStr::new("--__internal-fifo-reader"),
+            fifo_path.as_os_str(),
+            std::ffi::OsStr::new("18446744073709551615"),
+            std::ffi::OsStr::new("42"),
+        ]
+    );
+    Ok(())
+}
+
+#[test]
+fn fifo_reader_command_removes_inherited_multiplexer_hints() -> Result<(), Box<dyn Error>> {
+    let harness = CliHarness::new("fifo-helper-env")?;
+    let command = fifo_reader_command(&harness, &harness.tmpdir().join("fifo"), 1, 2);
+    let environment: std::collections::BTreeMap<_, _> = command.get_envs().collect();
+    for name in ["RMUX", "RMUX_PANE", "TMUX", "TMUX_PANE"] {
+        assert_eq!(
+            environment.get(std::ffi::OsStr::new(name)),
+            Some(&None),
+            "{name} must be explicitly removed before a helper launch"
+        );
+    }
     Ok(())
 }
 

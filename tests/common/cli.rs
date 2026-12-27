@@ -40,6 +40,7 @@ pub(crate) use empty_socket_lock::{acquire_empty_socket_path_lock, EmptySocketPa
 
 pub(crate) struct CliHarness {
     _harness_lock: CliHarnessLock,
+    use_default_socket_resolution: bool,
     tmpdir: PathBuf,
     runtime_dir: PathBuf,
     socket_path: PathBuf,
@@ -126,12 +127,21 @@ impl CliHarness {
 
         Ok(Self {
             _harness_lock: harness_lock,
+            use_default_socket_resolution: false,
             tmpdir,
             runtime_dir,
             socket_path,
             launcher_path,
             pid_path,
         })
+    }
+
+    /// Only for tests of -L, inherited socket selection or default resolution.
+    /// Such tests must be qualified separately before running on a shared host.
+    pub(crate) fn for_socket_resolution(label: &str) -> Result<Self, Box<dyn Error>> {
+        let mut harness = Self::new(label)?;
+        harness.use_default_socket_resolution = true;
+        Ok(harness)
     }
 
     pub(crate) fn run(&self, args: &[&str]) -> Result<Output, Box<dyn Error>> {
@@ -142,8 +152,7 @@ impl CliHarness {
     where
         F: FnOnce(&mut Command),
     {
-        let mut command = self.base_command();
-        command.args(args);
+        let mut command = self.command(args);
         command
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
@@ -166,9 +175,8 @@ impl CliHarness {
     {
         // Build the identity-guarded command while the harness still belongs
         // to the runtime thread; only owned blocking work crosses this boundary.
-        let mut command = self.base_command();
+        let mut command = self.command(args);
         command
-            .args(args)
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
@@ -194,13 +202,24 @@ impl CliHarness {
     /// to resolve `RMUX_TMPDIR` itself falls back to the user's default socket
     /// under `/tmp` once this harness has removed its directory.
     pub(crate) fn hidden_daemon_command(&self) -> Command {
-        let mut command = self.base_command();
+        self.hidden_daemon_command_at(&self.socket_path)
+    }
+
+    pub(crate) fn hidden_daemon_command_at(&self, socket_path: &Path) -> Command {
+        let mut command = self.internal_command(INTERNAL_DAEMON_FLAG);
         command
-            .arg(INTERNAL_DAEMON_FLAG)
-            .arg(&self.socket_path)
+            .arg(socket_path)
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::null());
+        command
+    }
+
+    /// Internal entrypoints inspect argv[1] before the public CLI scanner.
+    /// Keep their environment isolated without prepending public socket flags.
+    pub(crate) fn internal_command(&self, flag: &str) -> Command {
+        let mut command = self.configured_command();
+        command.arg(flag);
         command
     }
 
@@ -213,10 +232,39 @@ impl CliHarness {
     }
 
     pub(crate) fn base_command(&self) -> Command {
+        let mut command = self.configured_command();
+        if !self.use_default_socket_resolution {
+            command.arg("-S").arg(&self.socket_path);
+        }
+        command
+    }
+
+    pub(crate) fn command_on_socket(&self, socket: &Path) -> Command {
+        let mut command = self.configured_command();
+        command.arg("-S").arg(socket);
+        command
+    }
+
+    pub(crate) fn command(&self, args: &[&str]) -> Command {
+        // Callers supplying their own socket put -S first. More complex socket
+        // option/precedence cases use for_socket_resolution, without a prefix.
+        // Never scan command arguments: wait-for -S is a command flag.
+        let explicit_socket = args.first().is_some_and(|arg| arg.starts_with("-S"));
+        let mut command = if explicit_socket {
+            self.configured_command()
+        } else {
+            self.base_command()
+        };
+        command.args(args);
+        command
+    }
+
+    fn configured_command(&self) -> Command {
         let binary =
             rmux_os::build_identity::resolve(std::ffi::OsStr::new(env!("CARGO_BIN_EXE_rmux")))
                 .expect("candidate executable identity");
         let mut command = Command::new(binary);
+        super::cleanup_process::configure(&mut command, &self.socket_path);
         command.env("RMUX_TMPDIR", &self.tmpdir);
         command.env("HOME", self.tmpdir.join("home"));
         command.env("XDG_CONFIG_HOME", self.tmpdir.join("xdg"));
@@ -224,10 +272,9 @@ impl CliHarness {
         command.env("RMUX_DISABLE_TMUX_FALLBACK", "1");
         command.env(BINARY_OVERRIDE_TEST_OPT_IN_ENV, "1");
         command.env_remove(BINARY_OVERRIDE_ENV);
-        command.env_remove("RMUX");
-        command.env_remove("TMUX");
-        command.env_remove("RMUX_PANE");
-        command.env_remove("TMUX_PANE");
+        for name in ["RMUX", "RMUX_PANE", "TMUX", "TMUX_PANE"] {
+            command.env_remove(name);
+        }
         command
     }
 

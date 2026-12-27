@@ -1,7 +1,7 @@
-use super::super::{read_chunk, wait_for_viewports, CopyViewport, ViewportPhase};
+use super::super::{read_chunk, tests::pipe, wait_for_viewports, CopyViewport, ViewportPhase};
 use super::*;
-use std::fs::{self, File};
-use std::os::{fd::OwnedFd, unix::net::UnixStream};
+use rustix::net::sockopt::{set_socket_recv_buffer_size, set_socket_send_buffer_size};
+use std::fs;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
@@ -48,8 +48,16 @@ fn controlled(mode: &str) -> (Oracle, PathBuf) {
     fs::create_dir(&dir).unwrap();
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let node = std::env::var_os("RMUX_XTERM_NODE").unwrap_or_else(|| "node".into());
+    // Both faults must already be observable before the first service turn.
+    // An 8192-byte pipe holds the ACK alone, blocking the child on the tail.
+    let output = matches!(mode, "duplicate" | "extra").then(|| {
+        let (reader, writer) = pipe();
+        set_socket_send_buffer_size(&writer, MAX_REPLY).unwrap();
+        set_socket_recv_buffer_size(&reader, MAX_REPLY).unwrap();
+        (reader, writer)
+    });
     let oracle =
-        Oracle::spawn(
+        Oracle::spawn_with_output(
             Command::new(node)
                 .arg(root.join(
                     "tests/tmux_compat_surface_matrix/copy_viewport/oracle/boundary-child.mjs",
@@ -58,6 +66,7 @@ fn controlled(mode: &str) -> (Oracle, PathBuf) {
                 .arg(&dir)
                 .arg(root.join(FIXTURES).join("r1-xterm.json"))
                 .arg(root.join(FIXTURES).join("r1.hex")),
+            output,
         )
         .unwrap();
     (oracle, dir)
@@ -93,11 +102,6 @@ impl Harness {
         let mut left = CopyViewport::new().unwrap();
         left.oracle = oracle;
         let mut pair = [left, CopyViewport::new().unwrap()];
-        let pipe = || {
-            let (r, w) = UnixStream::pair().unwrap();
-            r.set_nonblocking(true).unwrap();
-            (File::from(OwnedFd::from(r)), w)
-        };
         let (a, wa) = pipe();
         let (b, wb) = pipe();
         let mut readers = [a, b];
@@ -161,17 +165,24 @@ impl Harness {
         )
     }
 
-    fn reject(&mut self) {
+    fn reject(&mut self) -> io::Error {
         let result = self.wait();
         self.drained();
         println!("acceptance={result:?}");
-        assert!(
-            result.is_err(),
-            "valid ACK hid an observable oracle failure"
-        );
+        let error = result.expect_err("valid ACK hid an observable oracle failure");
         for pid in self.ids {
             reaped(pid);
         }
+        error
+    }
+
+    fn reject_after_ack(&mut self, queued: i32) {
+        self.release("release");
+        self.queued(queued);
+        let error = self.reject();
+        assert_eq!(self.pair[0].oracle.acknowledged, Some(2398));
+        assert_eq!(error.kind(), io::ErrorKind::InvalidData);
+        assert!(error.to_string().contains("unsolicited oracle response"));
     }
 }
 
@@ -214,18 +225,12 @@ fn r2_already_exited_child_with_queued_ack_is_rejected() {
 
 #[test]
 fn r2_duplicate_after_8192_byte_ack_is_rejected() {
-    let mut h = Harness::new("duplicate");
-    h.release("release");
-    h.queued(8781);
-    h.reject();
+    Harness::new("duplicate").reject_after_ack(8781);
 }
 
 #[test]
 fn r2_incomplete_extra_after_8192_byte_ack_is_rejected() {
-    let mut h = Harness::new("extra");
-    h.release("release");
-    h.queued(8193);
-    h.reject();
+    Harness::new("extra").reject_after_ack(8193);
 }
 
 #[test]

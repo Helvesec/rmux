@@ -113,7 +113,7 @@ rmux diagnose --human
 
 | プラットフォーム / 管理ツール | コマンド |
 | :--- | :--- |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="../install/apple.svg"><img src="../install/apple-light.svg" width="28" alt="macOS"></picture> / Homebrew | `brew install Helvesec/rmux/rmux` |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="../install/apple.svg"><img src="../install/apple-light.svg" width="28" alt="macOS"></picture> / [Homebrew Core](https://formulae.brew.sh/formula/rmux) (0.11.0) | `brew install rmux` |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/windows.svg"><img src="../install/windows-light.svg" width="28" alt="Windows"></picture> / WinGet （0.11 審査待ち） | `winget install rmux` |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/windows.svg"><img src="../install/windows-light.svg" width="28" alt="Windows"></picture> / Scoop | `scoop bucket add rmux https://github.com/Helvesec/scoop-rmux && scoop install rmux` |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/windows.svg"><img src="../install/windows-light.svg" width="28" alt="Windows"></picture> / Chocolatey | `choco install rmux` |
@@ -128,9 +128,8 @@ rmux diagnose --human
 
 Homebrew tap、APT、DNF、Scoop、Cargo、
 [Chocolatey](https://community.chocolatey.org/packages/rmux/0.11.0) は 0.11.0 に更新済みです。
-[WinGet](https://github.com/microsoft/winget-pkgs/pull/494018)、
-[Homebrew Core](https://github.com/Homebrew/homebrew-core/pull/329023) は
-まだ 0.10.0 です。更新されるまでは tap または直接ダウンロードをご利用ください。
+[WinGet](https://github.com/microsoft/winget-pkgs/pull/494018) はまだ 0.10.0 です。
+Windows で 0.11.0 をインストールするには、Scoop、Chocolatey または直接ダウンロードをご利用ください。
 ZIP の導入と削除は [Windows ガイド](../windows.md)をご覧ください。
 
 <a id="claude-teammate-mode"></a>

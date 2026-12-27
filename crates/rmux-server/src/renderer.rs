@@ -88,7 +88,13 @@ pub(crate) struct RenderedPrompt {
     pub(crate) input: String,
     pub(crate) cursor: usize,
     pub(crate) command_prompt: bool,
-    pub(crate) completion_menu: Vec<MenuRenderItem>,
+    pub(crate) completion_menu: Option<RenderedCompletionMenu>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct RenderedCompletionMenu {
+    pub(crate) items: Vec<MenuRenderItem>,
+    pub(crate) status_lines: u16,
 }
 
 #[cfg(test)]

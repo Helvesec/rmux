@@ -556,5 +556,747 @@
       },
       "sha256": "d0410d2bac913c69919b108a1f4fc7415dfbf63f7cb3be3aec5de69481093a1b"
     }
+    ,
+    {
+      "epoch": "D570-cd227208-semantic-admissions",
+      "revision": "cd227208a6e93da1cf28b26585d2cd7380bc56a9",
+      "decision": "release authority 2026-12-06T22:09:21Z",
+      "recorded_at": "2026-12-06T22:19:17.025153+00:00",
+      "previous_sha256": "d0410d2bac913c69919b108a1f4fc7415dfbf63f7cb3be3aec5de69481093a1b",
+      "admission": "RECORDED_ONLY; runtime admission requires the linked semantic activation",
+      "declaration_base_revision": "cd227208a6e93da1cf28b26585d2cd7380bc56a9",
+      "declaration_base_sha256": "e2b3b0af7ad169fb89553bcb8b55e845b709a4227d25f50dd82cbd95c72c74d0",
+      "declaration_additions": {},
+      "semantic_additions": [
+        {
+          "key": [
+            "crates/rmux-ipc/src/windows_endpoint_state.rs",
+            {
+              "classification": "production",
+              "condition": true,
+              "kind": "path",
+              "owner": [
+                "mod diagnostics ;",
+                "mod diagnostics ;"
+              ],
+              "value": "windows_endpoint_diagnostics.rs"
+            },
+            [
+              {
+                "ancestry": [
+                  true,
+                  "windows"
+                ],
+                "condition": "windows",
+                "consumers": [
+                  "crates/rmux-ipc/src/lib.rs:mod"
+                ],
+                "module_dir": "crates/rmux-ipc/src/windows_endpoint_state",
+                "role": "production"
+              }
+            ]
+          ],
+          "count": 1
+        },
+        {
+          "key": [
+            "tests/diagnostic_endpoint_isolation.rs",
+            {
+              "classification": "tests",
+              "condition": true,
+              "kind": "allow_dead_code",
+              "owner": [
+                "mod cli_error ;",
+                "mod cli_error ;"
+              ],
+              "value": "dead_code"
+            },
+            [
+              {
+                "ancestry": [
+                  true
+                ],
+                "condition": true,
+                "consumers": [
+                  "Cargo.toml"
+                ],
+                "module_dir": "tests",
+                "role": "tests"
+              }
+            ]
+          ],
+          "count": 1
+        },
+        {
+          "key": [
+            "tests/diagnostic_endpoint_isolation.rs",
+            {
+              "classification": "tests",
+              "condition": true,
+              "kind": "allow_dead_code",
+              "owner": [
+                "mod startup_error ;",
+                "mod startup_error ;"
+              ],
+              "value": "dead_code"
+            },
+            [
+              {
+                "ancestry": [
+                  true
+                ],
+                "condition": true,
+                "consumers": [
+                  "Cargo.toml"
+                ],
+                "module_dir": "tests",
+                "role": "tests"
+              }
+            ]
+          ],
+          "count": 1
+        },
+        {
+          "key": [
+            "tests/diagnostic_endpoint_isolation.rs",
+            {
+              "classification": "tests",
+              "condition": true,
+              "kind": "allow_dead_code",
+              "owner": [
+                "mod tiny_output ;",
+                "mod tiny_output ;"
+              ],
+              "value": "dead_code"
+            },
+            [
+              {
+                "ancestry": [
+                  true
+                ],
+                "condition": true,
+                "consumers": [
+                  "Cargo.toml"
+                ],
+                "module_dir": "tests",
+                "role": "tests"
+              }
+            ]
+          ],
+          "count": 1
+        },
+        {
+          "key": [
+            "tests/diagnostic_endpoint_isolation.rs",
+            {
+              "classification": "tests",
+              "condition": true,
+              "kind": "allow_dead_code",
+              "owner": [
+                "mod tmux_error_surface ;",
+                "mod tmux_error_surface ;"
+              ],
+              "value": "dead_code"
+            },
+            [
+              {
+                "ancestry": [
+                  true
+                ],
+                "condition": true,
+                "consumers": [
+                  "Cargo.toml"
+                ],
+                "module_dir": "tests",
+                "role": "tests"
+              }
+            ]
+          ],
+          "count": 1
+        }
+      ],
+      "semantic_removals": [],
+      "source_evidence": [
+        {
+          "introduced_commit": "d847a72c173f2ef732d273319f972f468979e614",
+          "source_blob": "bbe63f67a63ec3d047ef55c38b96c1a70c52fb22",
+          "source_sha256": "be04ce4e6075297b6f4ad31488210661c4d39356caa7b01a5de00ce7ca974a3b",
+          "key": [
+            "crates/rmux-ipc/src/windows_endpoint_state.rs",
+            {
+              "classification": "production",
+              "condition": true,
+              "kind": "path",
+              "owner": [
+                "mod diagnostics ;",
+                "mod diagnostics ;"
+              ],
+              "value": "windows_endpoint_diagnostics.rs"
+            },
+            [
+              {
+                "ancestry": [
+                  true,
+                  "windows"
+                ],
+                "condition": "windows",
+                "consumers": [
+                  "crates/rmux-ipc/src/lib.rs:mod"
+                ],
+                "module_dir": "crates/rmux-ipc/src/windows_endpoint_state",
+                "role": "production"
+              }
+            ]
+          ]
+        },
+        {
+          "introduced_commit": "cd227208a6e93da1cf28b26585d2cd7380bc56a9",
+          "source_blob": "cf1cea2727a6cf6bb469e4d653e669e522009962",
+          "source_sha256": "d7cf04ac0e2f1fbe099dee9b83c49bfc4104d079e7b14eaf6dc22653c3491168",
+          "key": [
+            "tests/diagnostic_endpoint_isolation.rs",
+            {
+              "classification": "tests",
+              "condition": true,
+              "kind": "allow_dead_code",
+              "owner": [
+                "mod cli_error ;",
+                "mod cli_error ;"
+              ],
+              "value": "dead_code"
+            },
+            [
+              {
+                "ancestry": [
+                  true
+                ],
+                "condition": true,
+                "consumers": [
+                  "Cargo.toml"
+                ],
+                "module_dir": "tests",
+                "role": "tests"
+              }
+            ]
+          ]
+        },
+        {
+          "introduced_commit": "cd227208a6e93da1cf28b26585d2cd7380bc56a9",
+          "source_blob": "cf1cea2727a6cf6bb469e4d653e669e522009962",
+          "source_sha256": "d7cf04ac0e2f1fbe099dee9b83c49bfc4104d079e7b14eaf6dc22653c3491168",
+          "key": [
+            "tests/diagnostic_endpoint_isolation.rs",
+            {
+              "classification": "tests",
+              "condition": true,
+              "kind": "allow_dead_code",
+              "owner": [
+                "mod startup_error ;",
+                "mod startup_error ;"
+              ],
+              "value": "dead_code"
+            },
+            [
+              {
+                "ancestry": [
+                  true
+                ],
+                "condition": true,
+                "consumers": [
+                  "Cargo.toml"
+                ],
+                "module_dir": "tests",
+                "role": "tests"
+              }
+            ]
+          ]
+        },
+        {
+          "introduced_commit": "cd227208a6e93da1cf28b26585d2cd7380bc56a9",
+          "source_blob": "cf1cea2727a6cf6bb469e4d653e669e522009962",
+          "source_sha256": "d7cf04ac0e2f1fbe099dee9b83c49bfc4104d079e7b14eaf6dc22653c3491168",
+          "key": [
+            "tests/diagnostic_endpoint_isolation.rs",
+            {
+              "classification": "tests",
+              "condition": true,
+              "kind": "allow_dead_code",
+              "owner": [
+                "mod tiny_output ;",
+                "mod tiny_output ;"
+              ],
+              "value": "dead_code"
+            },
+            [
+              {
+                "ancestry": [
+                  true
+                ],
+                "condition": true,
+                "consumers": [
+                  "Cargo.toml"
+                ],
+                "module_dir": "tests",
+                "role": "tests"
+              }
+            ]
+          ]
+        },
+        {
+          "introduced_commit": "cd227208a6e93da1cf28b26585d2cd7380bc56a9",
+          "source_blob": "cf1cea2727a6cf6bb469e4d653e669e522009962",
+          "source_sha256": "d7cf04ac0e2f1fbe099dee9b83c49bfc4104d079e7b14eaf6dc22653c3491168",
+          "key": [
+            "tests/diagnostic_endpoint_isolation.rs",
+            {
+              "classification": "tests",
+              "condition": true,
+              "kind": "allow_dead_code",
+              "owner": [
+                "mod tmux_error_surface ;",
+                "mod tmux_error_surface ;"
+              ],
+              "value": "dead_code"
+            },
+            [
+              {
+                "ancestry": [
+                  true
+                ],
+                "condition": true,
+                "consumers": [
+                  "Cargo.toml"
+                ],
+                "module_dir": "tests",
+                "role": "tests"
+              }
+            ]
+          ]
+        }
+      ],
+      "sha256": "5def7cce35ef4166c8b4a1c4b7ee38f122df73a9c7a5ddf3425926bc19affefa"
+    },
+    {
+      "epoch": "D570-39119d50-linux-gnu-common",
+      "revision": "39119d50baf1d9dff678256c530e54cadc616edb",
+      "decision": "release authority 2026-12-07T21:08:32Z; exact Linux/GNU tests/common group",
+      "recorded_at": "2026-12-07T21:08:32+00:00",
+      "previous_sha256": "5def7cce35ef4166c8b4a1c4b7ee38f122df73a9c7a5ddf3425926bc19affefa",
+      "admission": "RECORDED_ONLY; runtime admission requires the linked semantic activation",
+      "declaration_base_revision": "39119d50baf1d9dff678256c530e54cadc616edb",
+      "declaration_base_sha256": "a89a4014f030538748e7672f685f32cf1c1b1fdb7d0c8f8152d2c9eae6bf3cd3",
+      "declaration_additions": {},
+      "semantic_removals": [
+        {
+          "key": [
+            "tests/common/mod.rs",
+            {
+              "classification": "tests",
+              "condition": true,
+              "kind": "allow_dead_code",
+              "owner": [
+                "file"
+              ],
+              "value": "dead_code"
+            },
+            [
+              {
+                "ancestry": [
+                  true,
+                  "target_os = \"linux\""
+                ],
+                "condition": "target_os = \"linux\"",
+                "consumers": [
+                  "tests/copy_pipe_shutdown.rs:mod",
+                  "tests/empty_daemon_retry_scope.rs:mod",
+                  "tests/empty_socket_lock.rs:mod",
+                  "tests/options_argv_consumer_linux.rs:mod",
+                  "tests/unix_daemon_resource_acceptance.rs:mod"
+                ],
+                "module_dir": "tests/common",
+                "role": "tests"
+              },
+              {
+                "ancestry": [
+                  true,
+                  "unix"
+                ],
+                "condition": "unix",
+                "consumers": [
+                  "tests/attach_signal_cleanup.rs:mod",
+                  "tests/automatic_rename_initial.rs:mod",
+                  "tests/automation_alias_deadline.rs:mod",
+                  "tests/automation_cli.rs:mod",
+                  "tests/buffer_files.rs:mod",
+                  "tests/buffers.rs:mod",
+                  "tests/canonical_workflow.rs:mod",
+                  "tests/capture.rs:mod",
+                  "tests/capture_join_wrap.rs:mod",
+                  "tests/choose_tree_invalid_template.rs:mod",
+                  "tests/choose_tree_template_switch.rs:mod",
+                  "tests/cli_attach_flow.rs:mod",
+                  "tests/cli_command_lock_long_wait.rs:mod",
+                  "tests/cli_display_panes_session.rs:mod",
+                  "tests/cli_new_session_client_size.rs:mod",
+                  "tests/cli_pane_transfer_surface.rs:mod",
+                  "tests/cli_surface.rs:mod",
+                  "tests/cli_target_actions.rs:mod",
+                  "tests/cli_window_surface.rs:mod",
+                  "tests/control_cli_lifecycle.rs:mod",
+                  "tests/diagnose_acceptance.rs:mod",
+                  "tests/diagnose_compatibility.rs:mod",
+                  "tests/diagnose_direct_budget_neighbors.rs:mod",
+                  "tests/diagnose_source_resolution.rs:mod",
+                  "tests/display_message.rs:mod",
+                  "tests/formats.rs:mod",
+                  "tests/internal_daemon.rs:mod",
+                  "tests/issue8_interactive_exit.rs:mod",
+                  "tests/lifecycle_dispatch.rs:mod",
+                  "tests/list_panes.rs:mod",
+                  "tests/popup_burst_attach.rs:mod",
+                  "tests/popup_repaint.rs:mod",
+                  "tests/quiet_only_if_unset_cli.rs:mod",
+                  "tests/request_end_to_end.rs:mod",
+                  "tests/run_shell_context.rs:mod",
+                  "tests/scripting.rs:mod",
+                  "tests/scripting_sdk.rs:mod",
+                  "tests/select_layout_flag_precedence.rs:mod",
+                  "tests/send_keys_formats.rs:mod",
+                  "tests/send_keys_wait_exit_status.rs:mod",
+                  "tests/sessions.rs:mod",
+                  "tests/sixel_passthrough.rs:mod",
+                  "tests/socket_dropin.rs:mod",
+                  "tests/status.rs:mod",
+                  "tests/stress.rs:mod",
+                  "tests/tmux_compat_harness.rs:mod",
+                  "tests/tmux_compat_surface_matrix.rs:mod",
+                  "tests/unix_background_lifecycle_acceptance.rs:mod",
+                  "tests/unix_pty_resize_acceptance.rs:mod",
+                  "tests/unix_source_file_tmux_oracle.rs:mod",
+                  "tests/window_json_layout.rs:mod",
+                  "tests/window_pane_flag_semantics.rs:mod",
+                  "tests/window_snapshot.rs:mod"
+                ],
+                "module_dir": "tests/common",
+                "role": "tests"
+              },
+              {
+                "ancestry": [
+                  true,
+                  {
+                    "any": [
+                      "target_os = \"linux\"",
+                      "target_os = \"macos\""
+                    ]
+                  }
+                ],
+                "condition": {
+                  "any": [
+                    "target_os = \"linux\"",
+                    "target_os = \"macos\""
+                  ]
+                },
+                "consumers": [
+                  "tests/empty_daemon_control_lifecycle.rs:mod"
+                ],
+                "module_dir": "tests/common",
+                "role": "tests"
+              }
+            ]
+          ],
+          "count": 1
+        }
+      ],
+      "semantic_additions": [
+        {
+          "key": [
+            "tests/common/mod.rs",
+            {
+              "classification": "tests",
+              "condition": true,
+              "kind": "allow_dead_code",
+              "owner": [
+                "file"
+              ],
+              "value": "dead_code"
+            },
+            [
+              {
+                "ancestry": [
+                  true,
+                  "target_os = \"linux\""
+                ],
+                "condition": "target_os = \"linux\"",
+                "consumers": [
+                  "tests/copy_pipe_shutdown.rs:mod",
+                  "tests/empty_daemon_retry_scope.rs:mod",
+                  "tests/empty_socket_lock.rs:mod",
+                  "tests/options_argv_consumer_linux.rs:mod",
+                  "tests/unix_daemon_resource_acceptance.rs:mod"
+                ],
+                "module_dir": "tests/common",
+                "role": "tests"
+              },
+              {
+                "ancestry": [
+                  true,
+                  "unix"
+                ],
+                "condition": "unix",
+                "consumers": [
+                  "tests/attach_signal_cleanup.rs:mod",
+                  "tests/automatic_rename_initial.rs:mod",
+                  "tests/automation_alias_deadline.rs:mod",
+                  "tests/automation_cli.rs:mod",
+                  "tests/buffer_files.rs:mod",
+                  "tests/buffers.rs:mod",
+                  "tests/canonical_workflow.rs:mod",
+                  "tests/capture.rs:mod",
+                  "tests/capture_join_wrap.rs:mod",
+                  "tests/choose_tree_invalid_template.rs:mod",
+                  "tests/choose_tree_template_switch.rs:mod",
+                  "tests/cli_attach_flow.rs:mod",
+                  "tests/cli_command_lock_long_wait.rs:mod",
+                  "tests/cli_display_panes_session.rs:mod",
+                  "tests/cli_new_session_client_size.rs:mod",
+                  "tests/cli_pane_transfer_surface.rs:mod",
+                  "tests/cli_surface.rs:mod",
+                  "tests/cli_target_actions.rs:mod",
+                  "tests/cli_window_surface.rs:mod",
+                  "tests/control_cli_lifecycle.rs:mod",
+                  "tests/diagnose_acceptance.rs:mod",
+                  "tests/diagnose_compatibility.rs:mod",
+                  "tests/diagnose_direct_budget_neighbors.rs:mod",
+                  "tests/diagnose_source_resolution.rs:mod",
+                  "tests/display_message.rs:mod",
+                  "tests/formats.rs:mod",
+                  "tests/internal_daemon.rs:mod",
+                  "tests/issue8_interactive_exit.rs:mod",
+                  "tests/lifecycle_dispatch.rs:mod",
+                  "tests/list_panes.rs:mod",
+                  "tests/popup_burst_attach.rs:mod",
+                  "tests/popup_repaint.rs:mod",
+                  "tests/quiet_only_if_unset_cli.rs:mod",
+                  "tests/request_end_to_end.rs:mod",
+                  "tests/run_shell_context.rs:mod",
+                  "tests/scripting.rs:mod",
+                  "tests/scripting_sdk.rs:mod",
+                  "tests/select_layout_flag_precedence.rs:mod",
+                  "tests/send_keys_formats.rs:mod",
+                  "tests/send_keys_wait_exit_status.rs:mod",
+                  "tests/sessions.rs:mod",
+                  "tests/sixel_passthrough.rs:mod",
+                  "tests/socket_dropin.rs:mod",
+                  "tests/status.rs:mod",
+                  "tests/stress.rs:mod",
+                  "tests/tmux_compat_harness.rs:mod",
+                  "tests/tmux_compat_surface_matrix.rs:mod",
+                  "tests/unix_background_lifecycle_acceptance.rs:mod",
+                  "tests/unix_pty_resize_acceptance.rs:mod",
+                  "tests/unix_source_file_tmux_oracle.rs:mod",
+                  "tests/window_json_layout.rs:mod",
+                  "tests/window_pane_flag_semantics.rs:mod",
+                  "tests/window_snapshot.rs:mod"
+                ],
+                "module_dir": "tests/common",
+                "role": "tests"
+              },
+              {
+                "role": "tests",
+                "module_dir": "tests/common",
+                "condition": {
+                  "all": [
+                    "target_env = \"gnu\"",
+                    "target_os = \"linux\""
+                  ]
+                },
+                "ancestry": [
+                  true,
+                  {
+                    "all": [
+                      "target_env = \"gnu\"",
+                      "target_os = \"linux\""
+                    ]
+                  }
+                ],
+                "consumers": [
+                  "tests/pane_memory_release.rs:mod"
+                ]
+              },
+              {
+                "ancestry": [
+                  true,
+                  {
+                    "any": [
+                      "target_os = \"linux\"",
+                      "target_os = \"macos\""
+                    ]
+                  }
+                ],
+                "condition": {
+                  "any": [
+                    "target_os = \"linux\"",
+                    "target_os = \"macos\""
+                  ]
+                },
+                "consumers": [
+                  "tests/empty_daemon_control_lifecycle.rs:mod"
+                ],
+                "module_dir": "tests/common",
+                "role": "tests"
+              }
+            ]
+          ],
+          "count": 1
+        }
+      ],
+      "source_evidence": [
+        {
+          "introduced_commit": "39119d50baf1d9dff678256c530e54cadc616edb",
+          "consumer": "tests/pane_memory_release.rs:mod",
+          "source_blob": "55b3fc48b738f1af623fad9f4975f45b77402b0b",
+          "source_sha256": "0e841c666a6ecefe7855792e93a098104f279c6af4d443b28c1049015fa9e51d",
+          "key": [
+            "tests/common/mod.rs",
+            {
+              "classification": "tests",
+              "condition": true,
+              "kind": "allow_dead_code",
+              "owner": [
+                "file"
+              ],
+              "value": "dead_code"
+            },
+            [
+              {
+                "ancestry": [
+                  true,
+                  "target_os = \"linux\""
+                ],
+                "condition": "target_os = \"linux\"",
+                "consumers": [
+                  "tests/copy_pipe_shutdown.rs:mod",
+                  "tests/empty_daemon_retry_scope.rs:mod",
+                  "tests/empty_socket_lock.rs:mod",
+                  "tests/options_argv_consumer_linux.rs:mod",
+                  "tests/unix_daemon_resource_acceptance.rs:mod"
+                ],
+                "module_dir": "tests/common",
+                "role": "tests"
+              },
+              {
+                "ancestry": [
+                  true,
+                  "unix"
+                ],
+                "condition": "unix",
+                "consumers": [
+                  "tests/attach_signal_cleanup.rs:mod",
+                  "tests/automatic_rename_initial.rs:mod",
+                  "tests/automation_alias_deadline.rs:mod",
+                  "tests/automation_cli.rs:mod",
+                  "tests/buffer_files.rs:mod",
+                  "tests/buffers.rs:mod",
+                  "tests/canonical_workflow.rs:mod",
+                  "tests/capture.rs:mod",
+                  "tests/capture_join_wrap.rs:mod",
+                  "tests/choose_tree_invalid_template.rs:mod",
+                  "tests/choose_tree_template_switch.rs:mod",
+                  "tests/cli_attach_flow.rs:mod",
+                  "tests/cli_command_lock_long_wait.rs:mod",
+                  "tests/cli_display_panes_session.rs:mod",
+                  "tests/cli_new_session_client_size.rs:mod",
+                  "tests/cli_pane_transfer_surface.rs:mod",
+                  "tests/cli_surface.rs:mod",
+                  "tests/cli_target_actions.rs:mod",
+                  "tests/cli_window_surface.rs:mod",
+                  "tests/control_cli_lifecycle.rs:mod",
+                  "tests/diagnose_acceptance.rs:mod",
+                  "tests/diagnose_compatibility.rs:mod",
+                  "tests/diagnose_direct_budget_neighbors.rs:mod",
+                  "tests/diagnose_source_resolution.rs:mod",
+                  "tests/display_message.rs:mod",
+                  "tests/formats.rs:mod",
+                  "tests/internal_daemon.rs:mod",
+                  "tests/issue8_interactive_exit.rs:mod",
+                  "tests/lifecycle_dispatch.rs:mod",
+                  "tests/list_panes.rs:mod",
+                  "tests/popup_burst_attach.rs:mod",
+                  "tests/popup_repaint.rs:mod",
+                  "tests/quiet_only_if_unset_cli.rs:mod",
+                  "tests/request_end_to_end.rs:mod",
+                  "tests/run_shell_context.rs:mod",
+                  "tests/scripting.rs:mod",
+                  "tests/scripting_sdk.rs:mod",
+                  "tests/select_layout_flag_precedence.rs:mod",
+                  "tests/send_keys_formats.rs:mod",
+                  "tests/send_keys_wait_exit_status.rs:mod",
+                  "tests/sessions.rs:mod",
+                  "tests/sixel_passthrough.rs:mod",
+                  "tests/socket_dropin.rs:mod",
+                  "tests/status.rs:mod",
+                  "tests/stress.rs:mod",
+                  "tests/tmux_compat_harness.rs:mod",
+                  "tests/tmux_compat_surface_matrix.rs:mod",
+                  "tests/unix_background_lifecycle_acceptance.rs:mod",
+                  "tests/unix_pty_resize_acceptance.rs:mod",
+                  "tests/unix_source_file_tmux_oracle.rs:mod",
+                  "tests/window_json_layout.rs:mod",
+                  "tests/window_pane_flag_semantics.rs:mod",
+                  "tests/window_snapshot.rs:mod"
+                ],
+                "module_dir": "tests/common",
+                "role": "tests"
+              },
+              {
+                "role": "tests",
+                "module_dir": "tests/common",
+                "condition": {
+                  "all": [
+                    "target_env = \"gnu\"",
+                    "target_os = \"linux\""
+                  ]
+                },
+                "ancestry": [
+                  true,
+                  {
+                    "all": [
+                      "target_env = \"gnu\"",
+                      "target_os = \"linux\""
+                    ]
+                  }
+                ],
+                "consumers": [
+                  "tests/pane_memory_release.rs:mod"
+                ]
+              },
+              {
+                "ancestry": [
+                  true,
+                  {
+                    "any": [
+                      "target_os = \"linux\"",
+                      "target_os = \"macos\""
+                    ]
+                  }
+                ],
+                "condition": {
+                  "any": [
+                    "target_os = \"linux\"",
+                    "target_os = \"macos\""
+                  ]
+                },
+                "consumers": [
+                  "tests/empty_daemon_control_lifecycle.rs:mod"
+                ],
+                "module_dir": "tests/common",
+                "role": "tests"
+              }
+            ]
+          ]
+        }
+      ],
+      "sha256": "9f58ec4cffa87696f011927ab512f51438c9746a578a495897bd6e65bfe9178e"
+    }
   ]
 }

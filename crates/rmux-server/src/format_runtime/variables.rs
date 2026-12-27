@@ -20,6 +20,7 @@ impl RuntimeFormatContext<'_> {
         fn pre_base_registered_format_value(&self, key: FormatVariableKey) => key;
         coverage covers_pre_base_registered_format_value;
         {
+            ClientUser => self.client_bindings.as_ref().map(|client| client.user.as_str().to_owned()),
             PaneFloatingFlag => self.floating_format_value(FormatVariableKey::PaneFloatingFlag),
             PaneAtBottom => self.pane_edge_format_value(key),
             PaneBottom => self.visible_pane_geometry().map(|geometry| {
@@ -250,6 +251,7 @@ impl RuntimeFormatContext<'_> {
             PaneProgramStatusApp => self.pane_program_status("app"),
             PaneProgramStatusId => self.pane_program_status("id"),
             PaneProgramStatusKind => self.pane_program_status("kind"),
+            PaneProgramStatusLabel => self.pane_program_status("label"),
             PaneProgramStatusProgress => self.pane_program_status("progress"),
             PaneProgramStatusTitle => self.pane_program_status("title").map(RuntimeValue::ReportedText),
             PaneProgramStatusMessage => self.pane_program_status("message").map(RuntimeValue::ReportedText),

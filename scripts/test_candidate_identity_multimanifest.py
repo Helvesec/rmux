@@ -57,7 +57,7 @@ class CommonContextIdentity(unittest.TestCase):
                              f'checksum="{self.g.file_hash(archive)}"\n')
         self.git('init', '-q')
         self.git('add', '.')
-        self.git('-c', 'user.name=Sidney Sissaoui', '-c', 'user.email=shideneyu@gmail.com',
+        self.git('-c', 'user.name=Sidney Sissaoui', '-c', 'user.email=fixture@example.invalid',
                  'commit', '-qm', 'inert multi-manifest fixture')
         self.head = self.git('rev-parse', 'HEAD')
         self.target = self.g.target_directory(self.repo, self.head, '0' * 32)

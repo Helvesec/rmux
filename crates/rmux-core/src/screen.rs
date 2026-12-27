@@ -31,6 +31,21 @@ pub use view::{ScreenCellRef, ScreenCellView, ScreenLineView};
 pub(crate) const MAX_TERMINAL_PASSTHROUGH_EVENTS: usize = 256;
 const TITLE_STACK_MAX: usize = 100;
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum ProgramStatusPolicy {
+    Accept,
+    Suppress,
+    RequestsOnly,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum ShellEpoch {
+    Disabled,
+    AwaitPrompt,
+    Prompt,
+    Command,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct SavedGrid {
     grid: Grid,
@@ -63,6 +78,8 @@ pub struct Screen {
     cursor_default_style: u32,
     title: String,
     program_status: crate::ProgramStatus,
+    shell_epoch: ShellEpoch,
+    program_status_policy: ProgramStatusPolicy,
     window_name: String,
     path: String,
     title_stack: Vec<String>,
@@ -123,9 +140,9 @@ impl Screen {
     pub fn new(size: TerminalSize, history_limit: usize) -> Self {
         let grid = Grid::new(size, history_limit);
         let mut screen = Self {
-            grid,
             cell_pixels: None,
             sixel_passthrough_available: false,
+            grid,
             cursor_x: 0,
             cursor_y: 0,
             pending_wrap: false,
@@ -144,6 +161,8 @@ impl Screen {
             cursor_default_style: 0,
             title: String::new(),
             program_status: crate::ProgramStatus::default(),
+            shell_epoch: ShellEpoch::Disabled,
+            program_status_policy: ProgramStatusPolicy::Accept,
             window_name: String::new(),
             path: String::new(),
             title_stack: Vec::new(),

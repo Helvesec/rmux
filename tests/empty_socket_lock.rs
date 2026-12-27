@@ -36,8 +36,7 @@ fn empty_socket_lock_spans_worktrees_and_cleanup() -> Result<(), Box<dyn Error>>
     fs::create_dir_all(root.join("tmp"))?;
     let mut daemon = ReapedChild(
         harness
-            .base_command()
-            .args([rmux_client::INTERNAL_DAEMON_FLAG, ""])
+            .hidden_daemon_command_at(Path::new(""))
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::inherit())

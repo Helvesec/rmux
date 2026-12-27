@@ -180,6 +180,7 @@ impl PaneOutputSender {
         )
     }
 
+    #[cfg(any(test, feature = "web"))]
     pub(crate) fn subscribe_live_from_now(&self) -> (u64, PaneOutputReceiver) {
         let state = self
             .inner

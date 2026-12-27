@@ -154,7 +154,7 @@ impl RequestHandler {
     async fn send_attach_control_with_expected_identity(
         &self,
         attach_pid: u32,
-        command: AttachControl,
+        mut command: AttachControl,
         command_name: &str,
         identity: AttachControlIdentityExpectation,
     ) -> Result<AttachedClientControlOutcome, rmux_proto::RmuxError> {
@@ -359,12 +359,24 @@ impl RequestHandler {
                 detached_event: None,
                 session_name: previous_session_name,
                 client_name,
+                detach_exec_refused: false,
             });
         }
         if is_switch {
             active.render_generation = active.render_generation.saturating_add(1);
         }
+        // Decided in the critical section that validated the identity and
+        // enqueues: a client refusing exec orders is detached without them.
+        let detach_exec_refused = matches!(command, AttachControl::DetachExecShellCommand(_))
+            && active.refuses_client_exec_orders();
+        if detach_exec_refused {
+            command = AttachControl::Detach;
+        }
         if let Err(error) = active.control_tx.send(command) {
+            if error.is_exec_order_refused() {
+                // A live client refusing an order is not stale: keep it.
+                return Err(super::read_only_exec_order_refused(command_name));
+            }
             if error.is_full() {
                 active.closing.store(true, Ordering::SeqCst);
             }
@@ -453,6 +465,7 @@ impl RequestHandler {
             detached_event,
             session_name: previous_session_name,
             client_name,
+            detach_exec_refused,
         })
     }
 }

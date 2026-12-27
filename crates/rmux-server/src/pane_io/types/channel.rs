@@ -10,6 +10,15 @@ use std::sync::atomic::{AtomicBool, AtomicUsize};
 use std::sync::{Arc, Mutex};
 use tokio::sync::Notify;
 
+impl PaneOutputSender {
+    pub(crate) fn retain_destroyed_pane_memory(
+        &self,
+        ticket: Arc<crate::pane_memory::DestroyedPaneMemory>,
+    ) {
+        let _ = self.inner.heap_relief.set(ticket);
+    }
+}
+
 pub(crate) fn pane_output_channel_with_read_demand(
     global_read_demand: PaneOutputReadDemandRegistry,
     event_capacity: usize,
@@ -40,6 +49,7 @@ pub(crate) fn pane_output_channel_with_read_demand(
             reader_wake,
             #[cfg(test)]
             fast_send_pause: Mutex::new(None),
+            heap_relief: std::sync::OnceLock::new(),
         }),
     }
 }

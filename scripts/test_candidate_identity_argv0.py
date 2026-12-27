@@ -103,7 +103,7 @@ os.replace(here / 'partial', here / 'seen.json')
 
 @unittest.skipIf(os.name == 'nt', 'Unix generated fixture launchers')
 class GeneratedFixtureLaunchers(unittest.TestCase):
-    """SDK and CLI test launchers must hand the runner the caller's env and argv byte for byte."""
+    """Keep env/argv byte for byte, except the CLI child's cleanup assignment."""
 
     # dash drops the names that are not shell identifiers; shells also rewrite
     # PWD, OLDPWD, SHLVL, _ and IFS. Cargo exports CARGO_BIN_EXE_rmux-daemon.
@@ -113,8 +113,14 @@ class GeneratedFixtureLaunchers(unittest.TestCase):
            b'R2970_NL': b'a\nb', b'R2970_EMPTY': b'', b'R2970_HIGH': b'\xff\xfe', b'IFS': b'x',
            b'ENV': b'/nonexistent-env', b'CDPATH': b'/'}
     ARGS = [b'a b', b'', b'$HOME', b"it's", b'x\ny', b'--flag=*', b'-', b'nonutf8-\xff']
+    LAUNCH_TAG = b'123-456-789'
 
     def test_sdk_and_cli_launchers_keep_env_and_argv(self):
+        for inherited in (None, b'caller-cleanup-tag'):
+            with self.subTest(inherited=inherited):
+                self._check_launchers(inherited)
+
+    def _check_launchers(self, inherited):
         fixtures = importlib.util.spec_from_file_location(
             'fixtures', Path(__file__).with_name('candidate_identity_fixtures.py'))
         module = importlib.util.module_from_spec(fixtures)
@@ -124,18 +130,22 @@ class GeneratedFixtureLaunchers(unittest.TestCase):
             env = {**self.ENV, b'HOME': os.environb.get(b'HOME', b'/'),
                    b'LANG': os.environb.get(b'LANG', b'C.UTF-8'),
                    b'RMUX_SDK_REAL_DAEMON': os.fsencode(root / "real daemon-'é")}
+            if inherited is not None:
+                env[b'RMUX_TEST_CLEANUP_LAUNCH'] = inherited
             caller = root / 'caller dir'
             caller.mkdir()
             daemon = root / 'rmux bin-é'
             for kind, template, cwd in (
                     ('sdk', b'#!/bin/sh\ncd / || exit 1\nexec "$RMUX_SDK_REAL_DAEMON" "$@"\n', '/'),
-                    ('cli', b"#!/bin/sh\n'" + os.fsencode(daemon) + b"' \"$@\" >/dev/null 2>&1 &\necho $! > '"
+                    ('cli', b"#!/bin/sh\nRMUX_TEST_CLEANUP_LAUNCH='" + self.LAUNCH_TAG + b"' '"
+                     + os.fsencode(daemon) + b"' \"$@\" >/dev/null 2>&1 &\necho $! > '"
                      + os.fsencode(root / 'cli pid') + b"'\nexit 0\n", str(caller))):
                 with self.subTest(kind=kind):
                     fixture, receiver = self._certify(module, root / kind, template)
                     seen = receiver.with_name('seen.json')
                     subprocess.run([sys.executable, str(receiver), 'exec'], env=env, cwd=caller, check=True)
                     direct = json.loads(seen.read_bytes())
+                    caller_env = dict(direct['env'])
                     seen.unlink()
                     launcher = subprocess.Popen([fixture, *self.ARGS], env=env, cwd=caller,
                                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE)
@@ -145,6 +155,9 @@ class GeneratedFixtureLaunchers(unittest.TestCase):
                     while not seen.exists() and time.monotonic() < deadline:
                         time.sleep(0.005)
                     received = json.loads(seen.read_bytes())
+                    if kind == 'cli':
+                        # The Rust template assigns this only to its background child.
+                        direct['env'][b'RMUX_TEST_CLEANUP_LAUNCH'.hex()] = self.LAUNCH_TAG.hex()
                     names = lambda record: {bytes.fromhex(k) for k in record['env']}
                     self.assertEqual(names(direct) - names(received), set(), 'names lost by the launcher')
                     self.assertEqual(names(received) - names(direct), set(), 'names added by the launcher')
@@ -162,9 +175,26 @@ class GeneratedFixtureLaunchers(unittest.TestCase):
                         self.assertEqual((root / 'cli pid').read_text(), f"{received['pid']}\n")
                         self.assertEqual(received['ignored'], [True, True])
                         self.assertEqual(received['null'], [True, True, True])
+                        # Launching the CLI must not rewrite the caller's environment.
+                        subprocess.run([sys.executable, str(receiver), 'exec'],
+                                       env=env, cwd=caller, check=True)
+                        self.assertEqual(json.loads(seen.read_bytes())['env'], caller_env)
                     shebang = fixture.resolve().read_bytes().split(b'\n', 1)[0]
                     self.assertEqual(shebang, b'#!' + os.fsencode(sys.executable),
                                      'a #!/bin/sh launcher depends on the host shell')
+
+    def test_cli_rejects_missing_or_modified_cleanup_assignment(self):
+        module = module_named('candidate_identity_fixtures')
+        for assignment in (b'', b"RMUX_TEST_CLEANUP_LAUNCH='123-456' ",
+                           b"RMUX_TEST_CLEANUP_LAUNCH='123-456-789' EXTRA='1' "):
+            with self.subTest(assignment=assignment), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary).resolve()
+                template = (b'#!/bin/sh\n' + assignment + b"'/daemon' \"$@\" >/dev/null 2>&1 &\n"
+                            b"echo $! > '/pid'\nexit 0\n")
+                with self.assertRaisesRegex(RuntimeError, '^CLI fixture differs from its frozen template$'):
+                    self._certify(module, root / 'cli', template)
+                self.assertEqual((root / 'cli' / 'fixture').read_bytes(), template)
+                self.assertFalse((root / 'cli' / 'fixture').is_symlink())
 
     def _certify(self, module, directory, template):
         directory.mkdir()

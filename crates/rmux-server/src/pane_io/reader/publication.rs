@@ -1,11 +1,37 @@
 use super::*;
 
+/// Track the last run of matching samples. Its start can end a foreground
+/// drain, but even matching samples cannot identify a queued report's writer.
+#[cfg(unix)]
+#[derive(Clone, Copy, Default)]
+pub(super) struct ForegroundReads {
+    latest: Option<u32>,
+    start: Option<usize>,
+}
+
+#[cfg(unix)]
+impl ForegroundReads {
+    pub(super) fn first(group: Option<u32>) -> Self {
+        Self {
+            latest: group,
+            start: group.map(|_| 0),
+        }
+    }
+
+    pub(super) fn record(&mut self, offset: usize, group: Option<u32>) {
+        if self.latest != group {
+            self.latest = group;
+            self.start = group.map(|_| offset);
+        }
+    }
+}
+
 /// Keep the read-time foreground observation with a batch through worker and
 /// admission delays. Unattributed bytes retain the conservative drain policy.
 pub(super) struct PaneReadBatch {
     pub(super) bytes: Vec<u8>,
     #[cfg(unix)]
-    pub(super) foreground_group: Option<u32>,
+    pub(super) foreground: ForegroundReads,
 }
 
 impl From<Vec<u8>> for PaneReadBatch {
@@ -13,7 +39,7 @@ impl From<Vec<u8>> for PaneReadBatch {
         Self {
             bytes,
             #[cfg(unix)]
-            foreground_group: None,
+            foreground: ForegroundReads::default(),
         }
     }
 }
@@ -32,7 +58,7 @@ pub(super) fn try_publish_pane_bytes(
     let PaneReadBatch {
         bytes,
         #[cfg(unix)]
-        foreground_group,
+        foreground,
     } = batch.into();
     let PanePublishContext {
         session_name,
@@ -67,22 +93,21 @@ pub(super) fn try_publish_pane_bytes(
             // Sample within the generation-checked transcript publication, not
             // before a potentially delayed blocking parse job.
             #[cfg(unix)]
-            if let Some(terminal) = status_terminal {
-                let current_group = rmux_os::process::unix::foreground_pid(terminal.as_fd());
-                transcript.observe_foreground_group(current_group);
-                // A clean parser and the same group at read and publication
-                // establish a new batch boundary before its first report.
-                // A delayed old-group batch or an unfinished old sequence
-                // must still drain under the existing suppression policy.
-                if foreground_group.is_some() && foreground_group == current_group {
-                    transcript.finish_program_status_drain();
-                }
-            }
+            let status_boundary = status_terminal.and_then(|terminal| {
+                let current = rmux_os::process::unix::foreground_pid(terminal.as_fd());
+                // Read probes already took effect in order. Their final run
+                // only locates the boundary between stale and fresh bytes.
+                transcript.observe_publication_group(current);
+                foreground.start.filter(|_| foreground.latest == current)
+            });
+            #[cfg(not(unix))]
+            let status_boundary = None;
             let mouse_mode_before = transcript.mode() & rmux_core::input::mode::ALL_MOUSE_MODES;
             // These bytes came from this pane's own terminal, which is what
             // makes them unseen while a mode is up; everything this server
             // writes into a transcript itself keeps the common append.
-            let mut append_result = transcript.append_pty_bytes_with_effects(bytes);
+            let mut append_result =
+                transcript.append_pty_bytes_with_effects(bytes, status_boundary);
             let mouse_mode_changed =
                 transcript.mode() & rmux_core::input::mode::ALL_MOUSE_MODES != mouse_mode_before;
             // The entire reader-owned batch must be parsed before an empty
@@ -90,7 +115,18 @@ pub(super) fn try_publish_pane_bytes(
             #[cfg(unix)]
             if transcript.program_status_transition_pending()
                 && status_terminal.is_some_and(|terminal| {
-                    rustix::io::ioctl_fionread(terminal).is_ok_and(|count| count == 0)
+                    // FIONREAD can return zero for a readable Darwin PTY.
+                    // Only a successful readiness probe with no events proves
+                    // the queue empty; errors and hangups keep the drain armed.
+                    let mut fds = [rustix::event::PollFd::new(
+                        terminal,
+                        rustix::event::PollFlags::IN,
+                    )];
+                    let no_wait = rustix::event::Timespec {
+                        tv_sec: 0,
+                        tv_nsec: 0,
+                    };
+                    rustix::event::poll(&mut fds, Some(&no_wait)).is_ok_and(|ready| ready == 0)
                 })
             {
                 transcript.finish_program_status_drain();
@@ -439,7 +475,7 @@ pub(super) async fn publish_pane_bytes_admitted<'a>(
 ) -> io::Result<AdmittedPublication<'a>> {
     let mut bytes = bytes.into();
     #[cfg(unix)]
-    let foreground_group = bytes.foreground_group;
+    let foreground = bytes.foreground;
     let mut admission = None;
     loop {
         let result = if worker {
@@ -471,7 +507,7 @@ pub(super) async fn publish_pane_bytes_admitted<'a>(
                 bytes = PaneReadBatch {
                     bytes: unpublished,
                     #[cfg(unix)]
-                    foreground_group,
+                    foreground,
                 };
                 admission = Some(
                     context

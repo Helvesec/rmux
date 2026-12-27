@@ -20,7 +20,7 @@ use common::{
     unique_tmpdir, wait_for_socket, wait_for_socket_directory_empty, AttachedSession, CliHarness,
     BINARY_OVERRIDE_ENV, BINARY_OVERRIDE_TEST_OPT_IN_ENV,
 };
-use rmux_client::{connect, INTERNAL_DAEMON_FLAG};
+use rmux_client::connect;
 use rmux_core::command_parser::COMMAND_TABLE;
 use rmux_proto::{
     encode_frame, CommandOutput, ErrorResponse, FrameDecoder, HandshakeResponse,
@@ -457,7 +457,7 @@ fn spawn_same_wire_server_expecting_raw_alias(
 
 #[test]
 fn named_socket_absent_server_keeps_connect_error_surface() -> Result<(), Box<dyn Error>> {
-    let harness = CliHarness::new("named-socket-no-server")?;
+    let harness = CliHarness::for_socket_resolution("named-socket-no-server")?;
     let output = harness.run(&["-L", "named", "list-sessions"])?;
 
     assert_eq!(output.status.code(), Some(1));
@@ -481,7 +481,7 @@ fn named_socket_absent_server_keeps_connect_error_surface() -> Result<(), Box<dy
 
 #[test]
 fn incompatible_wire_error_uses_simple_default_kill_server_command() -> Result<(), Box<dyn Error>> {
-    let harness = CliHarness::new("wire-incompatible-default")?;
+    let harness = CliHarness::for_socket_resolution("wire-incompatible-default")?;
     let server = spawn_incompatible_wire_server(harness.socket_path())?;
 
     let output = harness.run(&["list-sessions"])?;
@@ -706,7 +706,7 @@ fn incompatible_wire_error_targets_explicit_socket_command() -> Result<(), Box<d
 
 #[test]
 fn alias_fallback_incompatible_wire_error_keeps_socket_context() -> Result<(), Box<dyn Error>> {
-    let harness = CliHarness::new("wire-incompatible-alias-fallback")?;
+    let harness = CliHarness::for_socket_resolution("wire-incompatible-alias-fallback")?;
     let server = spawn_alias_fallback_incompatible_wire_server(harness.socket_path())?;
 
     let output = harness.run(&["not-a-command"])?;
@@ -3688,7 +3688,7 @@ fn new_session_auto_start_waits_for_old_generation_hook_before_restart(
 #[test]
 fn attached_socket_name_auto_starts_like_space_separated_socket_name() -> Result<(), Box<dyn Error>>
 {
-    let harness = CliHarness::new("attached-socket-name-auto-start")?;
+    let harness = CliHarness::for_socket_resolution("attached-socket-name-auto-start")?;
     let _cleanup = harness.auto_start_cleanup()?;
 
     let create = harness.run_with(
@@ -3710,7 +3710,7 @@ fn attached_socket_name_auto_starts_like_space_separated_socket_name() -> Result
 
 #[test]
 fn tmux_environment_does_not_route_client_to_inherited_socket() -> Result<(), Box<dyn Error>> {
-    let harness = CliHarness::new("tmux-env-socket-routing")?;
+    let harness = CliHarness::for_socket_resolution("tmux-env-socket-routing")?;
     let _daemon = harness.start_hidden_daemon()?;
 
     assert_success(&harness.run(&["new-session", "-d", "-s", "alpha"])?);
@@ -3731,7 +3731,7 @@ fn tmux_environment_does_not_route_client_to_inherited_socket() -> Result<(), Bo
 
 #[test]
 fn tmux_environment_routes_client_to_rmux_owned_socket() -> Result<(), Box<dyn Error>> {
-    let harness = CliHarness::new("tmux-env-rmux-owned-socket")?;
+    let harness = CliHarness::for_socket_resolution("tmux-env-rmux-owned-socket")?;
     let _daemon = harness.start_hidden_daemon()?;
 
     assert_success(&harness.run(&["new-session", "-d", "-s", "alpha"])?);
@@ -3751,12 +3751,10 @@ fn tmux_environment_routes_client_to_rmux_owned_socket() -> Result<(), Box<dyn E
 
 #[test]
 fn tmux_environment_does_not_route_client_to_explicit_socket_path() -> Result<(), Box<dyn Error>> {
-    let harness = CliHarness::new("tmux-env-explicit-socket")?;
+    let harness = CliHarness::for_socket_resolution("tmux-env-explicit-socket")?;
     let socket_path = harness.tmpdir().join("explicit.sock");
     let mut daemon = harness
-        .base_command()
-        .arg(INTERNAL_DAEMON_FLAG)
-        .arg(&socket_path)
+        .hidden_daemon_command_at(&socket_path)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null())
@@ -4557,7 +4555,7 @@ fn source_file_list_commands_accept_compact_value_clusters() -> Result<(), Box<d
 #[test]
 fn rmux_environment_default_socket_is_used_when_no_socket_flag_is_given(
 ) -> Result<(), Box<dyn Error>> {
-    let harness = CliHarness::new("rmux-env-default-socket")?;
+    let harness = CliHarness::for_socket_resolution("rmux-env-default-socket")?;
     let _daemon = harness.start_hidden_daemon()?;
     assert_success(&harness.run(&["new-session", "-d", "-s", "alpha"])?);
     let rmux_env = format!("{},1,0", harness.socket_path().display());
@@ -4572,7 +4570,7 @@ fn rmux_environment_default_socket_is_used_when_no_socket_flag_is_given(
 
 #[test]
 fn rmux_environment_socket_is_used_when_no_socket_flag_is_given() -> Result<(), Box<dyn Error>> {
-    let harness = CliHarness::new("rmux-env-socket")?;
+    let harness = CliHarness::for_socket_resolution("rmux-env-socket")?;
     let _daemon = harness.start_hidden_daemon()?;
     assert_success(&harness.run(&["new-session", "-d", "-s", "alpha"])?);
     let rmux_socket = harness.tmpdir().join("rmux-1000").join("absent.sock");
@@ -4594,7 +4592,7 @@ fn rmux_environment_socket_is_used_when_no_socket_flag_is_given() -> Result<(), 
 
 #[test]
 fn socket_path_flag_overrides_socket_name_and_rmux_environment() -> Result<(), Box<dyn Error>> {
-    let harness = CliHarness::new("socket-path-override")?;
+    let harness = CliHarness::for_socket_resolution("socket-path-override")?;
     let _daemon = harness.start_hidden_daemon()?;
     assert_success(&harness.run(&["new-session", "-d", "-s", "alpha"])?);
     let rmux_env = format!("{},1,0", harness.tmpdir().join("rmux-env.sock").display());
@@ -4655,7 +4653,7 @@ fn socket_path_flag_can_start_directly_under_tmp() -> Result<(), Box<dyn Error>>
 #[test]
 fn empty_socket_path_flag_is_distinct_from_the_default_socket() -> Result<(), Box<dyn Error>> {
     let _empty_socket_lock = acquire_empty_socket_path_lock()?;
-    let harness = CliHarness::new("empty-socket-path")?;
+    let harness = CliHarness::for_socket_resolution("empty-socket-path")?;
     let _cleanup = harness.auto_start_cleanup()?;
 
     let default_created =
@@ -4710,7 +4708,7 @@ fn empty_socket_path_flag_is_rejected_outside_linux() -> Result<(), Box<dyn Erro
 
 #[test]
 fn socket_name_flag_uses_named_socket_under_tmux_uid_directory() -> Result<(), Box<dyn Error>> {
-    let harness = CliHarness::new("socket-name")?;
+    let harness = CliHarness::for_socket_resolution("socket-name")?;
     let _cleanup = harness.auto_start_cleanup()?;
     let named_socket = harness
         .socket_path()
@@ -4732,7 +4730,8 @@ fn socket_name_flag_uses_named_socket_under_tmux_uid_directory() -> Result<(), B
 
     let named_socket_output = harness.run(&["-L", "named", "has-session", "-t", "alpha"])?;
     assert_success(&named_socket_output);
-    let _ = fs::remove_file(named_socket);
+    // Keep the named endpoint reachable until its daemon removes the tmux shim.
+    assert_success(&harness.run(&["-L", "named", "kill-server"])?);
     Ok(())
 }
 
@@ -4770,7 +4769,7 @@ fn attach_session_inside_tmux_uses_switch_client_semantics() -> Result<(), Box<d
 #[test]
 fn nested_attach_session_with_different_socket_name_uses_requested_server(
 ) -> Result<(), Box<dyn Error>> {
-    let harness = CliHarness::new("attach-session-nested-other-socket")?;
+    let harness = CliHarness::for_socket_resolution("attach-session-nested-other-socket")?;
     let _cleanup = harness.auto_start_cleanup()?;
     let mut daemon = harness.start_hidden_daemon()?;
 

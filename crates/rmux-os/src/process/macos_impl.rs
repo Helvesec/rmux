@@ -5,6 +5,7 @@ use std::ffi::{CStr, OsString};
 use std::io;
 use std::path::PathBuf;
 
+use super::unix::ForegroundCommand;
 use super::{
     environment_from_nul_entries, raw_environment_from_nul_entries, window_name_from_process_name,
 };
@@ -44,6 +45,37 @@ pub(super) fn current_path_impl(pid: u32) -> io::Result<Option<String>> {
 
 pub(super) fn command_name_impl(pid: u32) -> io::Result<Option<String>> {
     Ok(command_name_from_macos_pidpath(pid).or_else(|| command_name_from_macos_proc_name(pid)))
+}
+
+/// Whether to retain the launch script for a deferred foreground probe.
+pub const USES_LAUNCH_SCRIPT: bool = false;
+
+/// libproc reports the executable name, which may still be the launching shell.
+pub fn foreground_command(
+    pid: u32,
+    shell: Option<&str>,
+    _launch_script: Option<&str>,
+) -> Option<ForegroundCommand> {
+    let name = super::command_name(pid)?;
+    Some(if shell == Some(name.as_str()) {
+        ForegroundCommand::PossibleLauncher(name)
+    } else {
+        ForegroundCommand::Identified(name)
+    })
+}
+
+#[test]
+fn foreground_command_only_marks_a_matching_shell_as_ambiguous() {
+    let pid = std::process::id();
+    let name = super::command_name(pid).expect("test executable name");
+    assert_eq!(
+        foreground_command(pid, Some(&name), None),
+        Some(ForegroundCommand::PossibleLauncher(name.clone()))
+    );
+    assert_eq!(
+        foreground_command(pid, Some("another-shell"), None),
+        Some(ForegroundCommand::Identified(name))
+    );
 }
 
 pub(super) fn executable_path_impl(pid: u32) -> io::Result<Option<String>> {

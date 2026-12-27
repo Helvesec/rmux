@@ -20,9 +20,11 @@ fn json_output_registers_all_framing_tests() {
         registered,
         std::collections::BTreeSet::from([
             "clients_and_sessions_keep_their_existing_framing_and_types",
-            "escaped_rows_reject_bad_field_counts_invalid_utf8_and_truncation",
+            "filter_length_prefix_preserves_expanded_values_and_template_literals",
+            "filtered_rows_keep_boundaries_after_empty_false_and_true_values",
+            "length_prefix_decoder_rejects_truncation_invalid_utf8_and_missing_terminators",
             "pane_json_frames_each_observation_once",
-            "panes_round_trip_utf8_and_all_string_fields",
+            "panes_round_trip_utf8_byte_lengths_and_all_string_fields",
             "windows_round_trip_multiple_rows_with_embedded_delimiters",
         ]),
         "the frozen framing module must be compiled and registered exactly once",

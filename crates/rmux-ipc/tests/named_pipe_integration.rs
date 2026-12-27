@@ -621,30 +621,50 @@ async fn concurrent_restart_reservation_rejects_the_abandoned_child_generation(
     Ok(())
 }
 
-#[test]
-fn dead_starting_process_cannot_pin_a_generation() -> std::io::Result<()> {
-    let label = format!("generation-dead-owner-{}", std::process::id());
-    let output = std::env::temp_dir().join(format!(
-        "rmux-generation-dead-owner-{}.txt",
-        std::process::id()
-    ));
+fn resolve_then_exit(label: &str) -> std::io::Result<LocalEndpoint> {
+    let output = std::env::temp_dir().join(format!("rmux-{label}.txt"));
     let status = Command::new(std::env::current_exe()?)
         .arg("--exact")
         .arg("stale_generation_helper")
         .arg("--nocapture")
-        .env(STALE_GENERATION_HELPER_ENV, &label)
+        .env(STALE_GENERATION_HELPER_ENV, label)
         .env(STALE_GENERATION_OUTPUT_ENV, &output)
         .status()?;
     assert!(status.success(), "stale-generation helper failed");
 
-    let stale = std::fs::read_to_string(&output)?;
+    let path = std::fs::read_to_string(&output)?;
+    let _ = std::fs::remove_file(output);
+    Ok(LocalEndpoint::from_path(path.into()))
+}
+
+#[test]
+fn dead_starting_process_cannot_pin_a_generation() -> std::io::Result<()> {
+    let label = format!("generation-dead-owner-{}", std::process::id());
+    let stale = resolve_then_exit(&label)?;
     let replacement = endpoint_for_label(&label)?;
     assert_ne!(
-        replacement.as_path().to_string_lossy(),
-        stale,
+        replacement, stale,
         "a dead resolver process must force generation rotation"
     );
-    let _ = std::fs::remove_file(output);
+    Ok(())
+}
+
+#[tokio::test]
+async fn package_daemon_binds_exact_pipe_after_resolver_exit() -> std::io::Result<()> {
+    let label = format!("package-handoff-{}", std::process::id());
+    // The package passes the path printed by `-L <label> diagnose --json`
+    // directly to the daemon, without a launcher reservation or a second lookup.
+    let candidate = resolve_then_exit(&label)?;
+    let listener = LocalListener::bind(&candidate)?;
+    assert_eq!(endpoint_for_label(&label)?, candidate);
+    let explicit = rmux_ipc::resolve_endpoint(None, Some(candidate.as_path()))?;
+    let client = connect_windows_pipe(explicit.as_pipe_name()).await?;
+    drop(client);
+    drop(listener);
+
+    let error = LocalListener::bind(&candidate).expect_err("stopped generation must stay retired");
+    assert_eq!(error.kind(), ErrorKind::PermissionDenied);
+    assert_ne!(endpoint_for_label(&label)?, candidate);
     Ok(())
 }
 

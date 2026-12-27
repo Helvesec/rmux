@@ -23,8 +23,9 @@ use crate::attach_lock_state::AttachLockState;
 
 use super::{
     attach_with_terminal, drain_resize_events, fallback_attach_stop_sequence, handle_attach_action,
-    input_loop, output_loop, terminal_size_from_fd, write_attach_unlock, AttachScreenTracker,
-    ClientAttachAction, RawTerminal, ResizeWatcher, SignalMaskGuard, TerminalSize,
+    input_loop, output_loop, terminal_size_from_fd, write_attach_unlock, AttachActionContext,
+    AttachScreenTracker, AttachTerminalPolicy, ClientAttachAction, RawTerminal, ResizeWatcher,
+    SignalMaskGuard, TerminalSize,
 };
 
 static RESIZE_WATCHER_SIGNAL_TEST_LOCK: Mutex<()> = Mutex::new(());
@@ -79,7 +80,7 @@ fn attach_fragment_header_only_read_preserves_current_payload(
     Ok(())
 }
 
-const CONTROLLING_TTY_CASE_ENV: &str = "RMUX_CLIENT_CONTROLLING_TTY_CASE";
+pub(super) const CONTROLLING_TTY_CASE_ENV: &str = "RMUX_CLIENT_CONTROLLING_TTY_CASE";
 const LOCK_ACTIONS_TTY_CASE: &str = "lock-actions";
 const STRUCTURED_SHELL_TTY_CASE: &str = "structured-shell";
 
@@ -127,23 +128,18 @@ fn run_test_with_controlling_tty(
     test_name: &str,
     case: &str,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let module = module_path!().split_once("::").unwrap().1;
-    let test_name = format!("{module}::{test_name}");
-    let spawned = ChildCommand::new(std::env::current_exe()?)
-        .arg(&test_name)
-        .args(["--exact", "--nocapture", "--test-threads=1"])
-        .env(CONTROLLING_TTY_CASE_ENV, case)
-        .size(rmux_pty::TerminalSize::new(80, 24))
-        .spawn()?;
-    let (master, mut child) = spawned.into_parts();
-    let output_io = master.into_io();
-    output_io.release_startup_slave_guard();
-    let output_thread = std::thread::spawn(move || read_test_pty_output(output_io));
+    run_selected_test_with_controlling_tty(module_path!(), test_name, case)
+}
 
-    let status = child.wait()?;
-    let output = output_thread
-        .join()
-        .map_err(|_| io::Error::other("controlling-TTY output reader panicked"))??;
+/// Runs one test of `module` in a child that owns a fresh controlling TTY and
+/// requires libtest to report exactly that test as passed.
+pub(super) fn run_selected_test_with_controlling_tty(
+    module: &str,
+    test_name: &str,
+    case: &str,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let (test_name, status, output) =
+        spawn_selected_test_with_controlling_tty(module, test_name, case)?;
     if !status.success() {
         return Err(io::Error::other(format!(
             "controlling-TTY child {test_name} failed with {status}: {}",
@@ -178,6 +174,33 @@ fn run_test_with_controlling_tty(
     }
     eprintln!("controlling-TTY child {test_name}: {status}\n{output}");
     Ok(())
+}
+
+/// Runs one test of `module` in a child that owns a fresh controlling TTY and
+/// returns its qualified name, exit status and terminal output.
+pub(super) fn spawn_selected_test_with_controlling_tty(
+    module: &str,
+    test_name: &str,
+    case: &str,
+) -> Result<(String, std::process::ExitStatus, Vec<u8>), Box<dyn std::error::Error>> {
+    let module = module.split_once("::").unwrap().1;
+    let test_name = format!("{module}::{test_name}");
+    let spawned = ChildCommand::new(std::env::current_exe()?)
+        .arg(&test_name)
+        .args(["--exact", "--nocapture", "--test-threads=1"])
+        .env(CONTROLLING_TTY_CASE_ENV, case)
+        .size(rmux_pty::TerminalSize::new(80, 24))
+        .spawn()?;
+    let (master, mut child) = spawned.into_parts();
+    let output_io = master.into_io();
+    output_io.release_startup_slave_guard();
+    let output_thread = std::thread::spawn(move || read_test_pty_output(output_io));
+
+    let status = child.wait()?;
+    let output = output_thread
+        .join()
+        .map_err(|_| io::Error::other("controlling-TTY output reader panicked"))??;
+    Ok((test_name, status, output))
 }
 
 fn read_test_pty_output(output: PtyIo) -> io::Result<Vec<u8>> {
@@ -427,13 +450,13 @@ fn unix_lock_actions_rearm_screen_before_sending_unlock() -> Result<(), Box<dyn 
             }
         };
 
-        handle_attach_action(
-            Some(&raw_terminal),
-            &mut client_stream,
-            &locked,
-            &screen_tracker,
-            action,
-        )?;
+        let context = AttachActionContext {
+            raw_terminal: Some(&raw_terminal),
+            locked: &locked,
+            screen_tracker: &screen_tracker,
+            policy: AttachTerminalPolicy::ordinary(),
+        };
+        handle_attach_action(context, &mut client_stream, action)?;
 
         assert!(
             !screen_tracker.was_stopped(),

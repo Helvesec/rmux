@@ -88,7 +88,7 @@ fn r1_rejects_external_right_margin_x_after_consuming_every_queued_byte() {
     );
     assert!(pair[0].rows()[1].ends_with(" X"));
     assert!(!pair[1].rows()[1].ends_with('X'));
-    assert_ne!(comparable_rows(&pair[0]), comparable_rows(&pair[1]));
+    assert!(!rows_match(&pair[0].rows(), &pair[1].rows(), Local::now()));
     // RMUX's own screen model now keeps X as well: tmux 3.7b leaves its
     // logical cursor at sx after the last column, so EL 0 finds no cell to
     // erase. Both models reject the corruption and agree on the edited row.
@@ -155,10 +155,10 @@ fn comparison_preserves_all_rows_except_fixture_clocks() {
         viewport.observe(&copy_top());
     }
     rmux.observe(b"\x1b[1;68H12:01");
-    assert_eq!(comparable_rows(&rmux), comparable_rows(&tmux));
+    assert!(rows_match(&rmux.rows(), &tmux.rows(), Local::now()));
     rmux.observe(&paint(1, "wrong prelude"));
     assert!(rmux.ready(ViewportPhase::CopyTop));
-    assert_ne!(comparable_rows(&rmux), comparable_rows(&tmux));
+    assert!(!rows_match(&rmux.rows(), &tmux.rows(), Local::now()));
 }
 
 fn paint(row: usize, text: &str) -> Vec<u8> {
@@ -303,6 +303,75 @@ fn top_with_prelude(first: usize) -> Vec<String> {
     rows[0] = format!("12:00 [{0}/{0}]", first + 8);
     rows[23] = "[alpha] 0:bash*".into();
     rows
+}
+
+fn with_status(stamp: &str) -> Vec<String> {
+    let mut rows = top_with_prelude(2);
+    rows[23] = format!("{:<51}\"DemoStation\" {stamp}", rows[23]);
+    rows
+}
+
+#[test]
+fn status_checks_both_local_minutes_across_midnight() {
+    let before = with_status("23:59 24-Dec-26");
+    let after = with_status("00:00 25-Dec-26");
+    let zone = chrono::FixedOffset::east_opt(3600).unwrap();
+    let now = zone.with_ymd_and_hms(2026, 12, 25, 0, 0, 1).unwrap();
+    assert_eq!(before[..23], after[..23]);
+    assert_ne!(before[23], after[23]);
+    assert!(rows_match(&before, &after, now));
+    assert!(rows_match(&after, &before, now));
+    assert!(!rows_match(&before, &after, now + Duration::from_secs(30)));
+
+    let same_day = with_status("00:01 25-Dec-26");
+    assert!(rows_match(&after, &same_day, now + Duration::from_secs(60)));
+}
+
+#[test]
+fn status_rejects_invalid_or_unrelated_stamps_and_preserves_other_text() {
+    let now = chrono::Utc.with_ymd_and_hms(2026, 12, 25, 0, 0, 1).unwrap();
+    let before = with_status("23:59 24-Dec-26");
+    for stamp in [
+        "00:00 24-Dec-26",
+        "23:59 25-Dec-26",
+        "00:00 26-Dec-26",
+        "00:00 25-Dec-25",
+        "00:00 31-Feb-26",
+        "00:00 25-dec-26",
+        "00:00 25-Dec-2x",
+        "24:00 25-Dec-26",
+        "00:60 25-Dec-26",
+        "00:00  25-Dec-26",
+        "00:00 25-Dec-26 X",
+        "HH:MM DD-Mon-YY",
+    ] {
+        let bad = with_status(stamp);
+        assert!(!rows_match(&bad, &before, now), "{stamp}");
+        assert!(!rows_match(&before, &bad, now), "{stamp}");
+    }
+
+    let after = with_status("00:00 25-Dec-26");
+    for (row, from, to) in [
+        (23usize, "alpha", "bravo"),
+        (23, "DemoStation", "OtherServer"),
+        (23, "\" ", "\"  "),
+        (0, "12:00", "12:60"),
+        (0, "[10/10]", "[11/11]"),
+        (1, "shell prelude", "23:59 24-Dec-26"),
+        (22, "P0-LINE-21", "00:00 25-Dec-26"),
+    ] {
+        let mut changed = after.clone();
+        changed[row] = changed[row].replace(from, to);
+        assert!(!rows_match(&before, &changed, now), "{row}: {to}");
+    }
+
+    // Even valid, current timestamps outside the quoted-host field stay literal.
+    let mut left = before;
+    let mut right = after;
+    for rows in [&mut left, &mut right] {
+        rows[23] = rows[23].replace("\"DemoStation\"", "DemoStation\"");
+    }
+    assert!(!rows_match(&left, &right, now));
 }
 
 #[test]

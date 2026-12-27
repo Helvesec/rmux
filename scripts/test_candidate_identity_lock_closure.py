@@ -20,7 +20,7 @@ class LockClosure(unittest.TestCase):
 
     def commit(self):
         self.git('add', '.')
-        self.git('-c', 'user.name=Sidney Sissaoui', '-c', 'user.email=shideneyu@gmail.com',
+        self.git('-c', 'user.name=Sidney Sissaoui', '-c', 'user.email=fixture@example.invalid',
                  'commit', '-qm', 'inert lock variation')
         self.head = self.git('rev-parse', 'HEAD')
         self.target = self.g.target_directory(self.repo, self.head, '0' * 32)

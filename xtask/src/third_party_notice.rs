@@ -379,5 +379,8 @@ pub(crate) fn run(args: &[String]) -> Result<(), String> {
 #[cfg(test)]
 mod tests;
 
+#[cfg(test)]
+mod attribution_tests;
+
 #[cfg(all(test, unix))]
 mod package_tests;

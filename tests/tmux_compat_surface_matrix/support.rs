@@ -470,9 +470,11 @@ pub(super) struct AttachedClientDeadline {
 }
 
 impl AttachedClientDeadline {
+    pub(super) const LIMIT: Duration = Duration::from_secs(30);
+
     pub(super) fn new() -> Self {
         Self {
-            deadline: Instant::now() + Duration::from_secs(30),
+            deadline: Instant::now() + Self::LIMIT,
         }
     }
 

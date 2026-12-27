@@ -76,12 +76,35 @@ use rmux_proto::{
 use std::io::{Read, Write};
 use std::path::Path;
 
-pub(super) fn run_expanded(
+pub(super) fn discover(
     connection: &mut Connection,
-    command: &rmux_core::command_parser::ParsedCommand,
+    canonical: &str,
     original: Vec<String>,
-) -> Result<i32, ExitFailure> {
-    execute(connection, original, Route::of(command))
+) -> Result<Option<i32>, ExitFailure> {
+    let parsed = CommandParser::new()
+        .with_command_aliases(std::iter::empty::<String>())
+        .with_exact_commands(rmux_core::command_inventory::RMUX_EXTENSION_COMMANDS)
+        .parse_one_group(canonical)
+        .map_err(|error| ExitFailure::new(1, error.to_string()))?;
+    if !parsed
+        .commands()
+        .iter()
+        .any(|command| command.name() == "new-pane")
+    {
+        return Ok(None);
+    }
+    let [command] = parsed.commands() else {
+        return Err(batch_error());
+    };
+    if !parsed.assignments().is_empty() {
+        return Err(batch_error());
+    }
+    // This preliminary expansion only discovers the route. The route is decided
+    // on the command it just expanded, because the original argv may name an
+    // alias this CLI cannot expand on its own; the server still admits those
+    // original argv once and rejects if its single prepared entry changed kind.
+    let route = Route::of(command);
+    execute(connection, original, route).map(Some)
 }
 
 /// Which offer an invocation takes, decided once on the canonical command.

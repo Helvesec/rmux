@@ -520,6 +520,7 @@ impl HandlerState {
                 })?;
             return Err(error);
         }
+        removed_outputs.retire_memory();
         removed_outputs.abort_output_readers();
         self.synchronize_session_group_from_with_winlink_alert_map(
             &session_name,

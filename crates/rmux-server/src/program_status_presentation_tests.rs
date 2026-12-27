@@ -71,6 +71,58 @@ async fn status_row(handler: &RequestHandler) -> String {
 }
 
 #[tokio::test]
+async fn program_status_label_names_only_the_pane_for_declared_and_inherited_apps() {
+    let handler = session().await;
+    run_commands(
+        &handler,
+        "set -g status-format[0] '#{pane_program_status_label}'",
+    )
+    .await;
+    assert_eq!(status_row(&handler).await, "");
+    let id = run_commands(&handler, "display-message -p '#{pane_id}'").await;
+    let id = id.trim_end();
+    report(&handler, b"\x1b]7501;state=working:app=parent\x07").await;
+    assert_eq!(
+        status_row(&handler).await,
+        format!("Pane {id} reported working (author unknown)")
+    );
+    report(
+        &handler,
+        b"\x1b]7501;state=blocked:id=child:msg=RkFLRQ==\x1b\\",
+    )
+    .await;
+    assert_eq!(
+        status_row(&handler).await,
+        format!("Pane {id} reported an input request (author unknown)")
+    );
+
+    let output = run_commands(
+        &handler,
+        concat!(
+            "display-message -p '#{pane_program_status_app}|",
+            "#{pane_program_status_json}|#{session_program_status_json}'",
+        ),
+    )
+    .await;
+    let mut fields = output.split('|');
+    assert_eq!(fields.next(), Some("parent"));
+    let pane: serde_json::Value = serde_json::from_str(fields.next().unwrap()).unwrap();
+    let session: serde_json::Value = serde_json::from_str(fields.next().unwrap()).unwrap();
+    let entry = &session["panes"][0];
+    for value in [&pane, entry] {
+        assert_eq!(value["pane_id"], id);
+        assert_eq!(value["scope"], "pane");
+        assert_eq!(value["author_verified"], false);
+        assert_eq!(value["summary"]["app"], "parent");
+        assert_eq!(value["summary"]["message"], "FAKE");
+    }
+    assert_eq!(pane["summary"], entry["summary"]);
+    assert!(pane["records"][1]["app"].is_null());
+    report(&handler, b"\x1b]133;A\x07").await;
+    assert_eq!(status_row(&handler).await, "");
+}
+
+#[tokio::test]
 async fn program_status_modifiers_preserve_literal_text_and_suffix_style() {
     let handler = session().await;
     // Both fields report "#[fg=red]ALERT".

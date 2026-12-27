@@ -1,7 +1,10 @@
 use std::os::fd::{BorrowedFd, OwnedFd};
 
+use std::ffi::OsString;
 use std::io;
 use std::mem::MaybeUninit;
+use std::os::unix::ffi::OsStringExt;
+use std::path::PathBuf;
 use std::time::Duration;
 
 use rustix::fs::{fcntl_getfl, fcntl_setfl, open, Mode, OFlags};
@@ -9,7 +12,7 @@ use rustix::process::{
     getpid, ioctl_tiocsctty, kill_process as rustix_kill_process, kill_process_group, setsid,
 };
 use rustix::pty::{grantpt, ioctl_tiocgptpeer, openpt, ptsname, unlockpt, OpenptFlags};
-use rustix::termios::{tcgetwinsize, tcsetpgrp, tcsetwinsize};
+use rustix::termios::{tcgetwinsize, tcsetpgrp, tcsetwinsize, ttyname};
 
 use super::unix_io;
 use crate::{size, ProcessId, Result, Signal, TerminalGeometry, TerminalSize};
@@ -41,6 +44,16 @@ fn open_slave_by_name(master: &OwnedFd) -> Result<OwnedFd> {
         OFlags::RDWR | OFlags::NOCTTY | OFlags::CLOEXEC,
         Mode::empty(),
     )?)
+}
+
+/// The name of the slave this process holds, resolved from its descriptor.
+///
+/// The slave usually comes from `TIOCGPTPEER`, so no name was looked up to
+/// open it. A failure leaves the name unknown rather than guessed.
+pub(crate) fn slave_path(_master: BorrowedFd<'_>, slave: BorrowedFd<'_>) -> Option<PathBuf> {
+    ttyname(slave, Vec::new())
+        .ok()
+        .map(|name| PathBuf::from(OsString::from_vec(name.into_bytes())))
 }
 
 pub(crate) fn query_size(fd: BorrowedFd<'_>) -> Result<TerminalSize> {

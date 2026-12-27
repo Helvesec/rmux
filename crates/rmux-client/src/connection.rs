@@ -52,6 +52,11 @@ pub fn default_socket_path() -> Result<PathBuf, ClientError> {
         .map_err(ClientError::Io)
 }
 
+/// Checks the current default socket without creating or rotating discovery state.
+pub fn is_default_socket_path(path: &Path) -> Result<bool, ClientError> {
+    rmux_ipc::is_default_endpoint(path).map_err(ClientError::Io)
+}
+
 /// Computes an rmux socket path for a top-level `-L` socket name.
 pub fn socket_path_for_label(label: impl AsRef<OsStr>) -> Result<PathBuf, ClientError> {
     rmux_ipc::endpoint_for_label(label)

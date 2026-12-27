@@ -1,6 +1,7 @@
 """Check release documentation, upgrade instructions and publication links."""
 
 from pathlib import Path
+import json
 import os
 import re
 import shlex
@@ -14,9 +15,18 @@ from toml_reader import loads
 
 
 ROOT = Path(__file__).resolve().parent.parent
-REFERENCE = "76e4cdbdb6afe33ade10533ed8cd9d001f7de83d"
 NOTES = ROOT / "docs/release/0.11.0.md"
 GUIDE = ROOT / "docs/migration/0.10-to-0.11.md"
+SDK_GUIDES = {
+    "crates/rmux-sdk/README.md": ("rmux-sdk",),
+    "docs/scripting-sdk.md": ("rmux-sdk",),
+    "crates/ratatui-rmux/README.md": ("ratatui-rmux", "rmux-sdk"),
+}
+
+
+def published_version():
+    policy = json.loads((ROOT / ".github/release/docs-allowlist.json").read_text())
+    return policy["release"]["url"].rsplit("/v", 1)[1]
 
 
 class ReleaseMigrationDocs(unittest.TestCase):
@@ -39,18 +49,14 @@ class ReleaseMigrationDocs(unittest.TestCase):
                 self.assertIn("releases/tag/v0.11.0", text)
                 self.assertIn("rmux-0.11.0-informational.svg", text)
                 self.assertNotIn("rmux-0.10.0-informational.svg", text)
-                self.assertIn("brew install Helvesec/rmux/rmux", text)
+                self.assertIn("[Homebrew Core](https://formulae.brew.sh/formula/rmux) (0.11.0)", text)
+                self.assertIn("`brew install rmux`", text)
                 self.assertIn("pull/494018", text)
                 self.assertIn("packages/rmux/0.11.0", text)
 
     def test_sdk_install_examples_select_the_matching_version(self):
-        guides = {
-            "crates/rmux-sdk/README.md": ("rmux-sdk",),
-            "docs/scripting-sdk.md": ("rmux-sdk",),
-            "crates/ratatui-rmux/README.md": ("ratatui-rmux", "rmux-sdk"),
-        }
         checkout = r"C:\src\review\rmux"
-        for guide, crates in guides.items():
+        for guide, crates in SDK_GUIDES.items():
             text = (ROOT / guide).read_text(encoding="utf-8")
             block = text.split("```toml\n", 1)[1].split("```", 1)[0]
             for crate in crates:
@@ -60,17 +66,35 @@ class ReleaseMigrationDocs(unittest.TestCase):
                     manifest = (ROOT / "crates" / crate / "Cargo.toml").read_text(encoding="utf-8")
                     version = loads(manifest)["package"]["version"]
                     if guide == "docs/scripting-sdk.md":
-                        self.assertEqual(dependency, version)
+                        self.assertEqual(dependency, published_version())
                         continue
                     self.assertIsInstance(dependency, dict, "the source guide must select its checkout")
                     self.assertEqual(dependency["version"], version)
                     self.assertEqual(dependency["path"], f"{checkout}/crates/{crate}")
 
+    def test_sdk_windows_checkout_and_registry_switch(self):
+        checkout = "C:/src/team's/rmux"
+        for guide, crates in SDK_GUIDES.items():
+            text = (ROOT / guide).read_text(encoding="utf-8")
+            with self.subTest(document=guide, source="checkout"):
+                blocks = re.findall(r"```toml\n(.*?)\n```", text, re.S)
+                example = next((block for block in blocks if checkout in block), None)
+                self.assertIsNotNone(example, "missing Windows path with an apostrophe")
+                dependencies = loads(example)["dependencies"]
+                for crate in crates:
+                    manifest = (ROOT / "crates" / crate / "Cargo.toml").read_text(encoding="utf-8")
+                    self.assertEqual(dependencies[crate]["path"], f"{checkout}/crates/{crate}")
+                    self.assertEqual(dependencies[crate]["version"], loads(manifest)["package"]["version"])
+            with self.subTest(document=guide, source="registry"):
+                paragraphs = [" ".join(p.split()) for p in text.split("\n\n") if "crates.io" in p]
+                self.assertTrue(any("published" in p and "remove `path`" in p and "keep `version`" in p
+                                    for p in paragraphs), "missing checkout-to-registry instructions")
+
     def test_uninstall_example_names_the_matching_windows_archive(self):
         guide = (ROOT / "docs/windows.md").read_text(encoding="utf-8")
         example = next(line for line in guide.splitlines() if " -Uninstall " in line)
         self.assertTrue(example.startswith(r"& .\install.ps1 -Uninstall "))
-        version = loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["package"]["version"]
+        version = published_version()
         self.assertRegex(example, rf"-PreviousPackageRoot '[^']*\\rmux-{re.escape(version)}-windows-x86_64'")
 
     def test_readme_local_links_assets_and_explicit_anchors_resolve(self):
@@ -126,7 +150,7 @@ class ReleaseMigrationDocs(unittest.TestCase):
                         target = ROOT / link.removeprefix(version).split("#", 1)[0]
                         self.assertTrue(target.is_file(), f"broken release link: {link}")
 
-    def test_publication_reads_versioned_notes_and_binds_the_candidate(self):
+    def test_publication_only_rewrites_links_in_versioned_notes(self):
         workflow = (ROOT / ".github/workflows/release-github-publish.yml").read_text()
         self.assertIn("ref: ${{ inputs.expected_source_sha }}", workflow)
         publish = workflow.split("      - id: publish\n", 1)[1]
@@ -180,14 +204,9 @@ class ReleaseMigrationDocs(unittest.TestCase):
                     published = (root / "release-notes.md").read_bytes()
                     prefix = f"](https://github.com/Helvesec/rmux/blob/{sha}/".encode()
                     rendered = notes.replace(b"](../../", prefix)
-                    self.assertTrue(published.startswith(rendered))
+                    self.assertEqual(published, rendered)
                     self.assertIn(prefix + b"SECURITY.md#verifying-releases)", published)
                     self.assertNotIn(b"](../../", published)
-                    footer = published[len(rendered):].decode()
-                    for value in (release, sha,
-                                  f"https://github.com/Helvesec/rmux/actions/runs/{run}"):
-                        self.assertIn(value, footer)
-                    self.assertNotIn(REFERENCE, footer)
 
     def test_upgrade_preserves_shutdown_warning_matching_versions_and_rollback(self):
         text = NOTES.read_text(encoding="utf-8")

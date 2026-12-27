@@ -1,3 +1,4 @@
+#[cfg(feature = "web")]
 mod render_snapshot;
 use std::collections::HashMap;
 use std::io::{Read, Write};

@@ -1,0 +1,13 @@
+{
+  "schema": "rmux-public-source-view/1",
+  "lot": "T087",
+  "origin_source_sha256": "d9785cf97b6c6ad9c976978b2b4885b7b347ceb304087291e14e9fc7a88d3682",
+  "source_sha256": "445e631b4715f0ae7fe1de2414f8656327ebee3dd963646fc63fbdfdec438d84",
+  "changes": [
+    {
+      "path": "tests/release_automation_spec.rs",
+      "before": "100644 blob aa0c746d859196c4ed27dc7bb92810274b8e3b3a",
+      "after": "100644 blob 1ae22c368cefb937bef6537df8290ad66843dec7"
+    }
+  ]
+}

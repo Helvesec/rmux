@@ -15,6 +15,9 @@ const BASE64: GeneralPurpose = GeneralPurpose::new(
 pub struct ProgramStatus {
     records: Vec<ProgramStatusRecord>,
     observed: bool,
+    /// Requests in this oldest prefix already crossed a foreground change.
+    /// A replacement always moves to the end, even for the same ID.
+    carried_prefix: usize,
 }
 
 impl ProgramStatus {
@@ -36,36 +39,84 @@ impl ProgramStatus {
         let Some(report) = parse(body, bel) else {
             return;
         };
+        self.apply(report);
+    }
+
+    /// Apply the same validation and last-key rules during a foreground
+    /// handoff. A substring match on "blocked" could admit a later clear.
+    pub(crate) fn report_request(&mut self, body: &str, bel: bool) {
+        let Some(Report::Set(record)) = parse(body, bel) else {
+            return;
+        };
+        if record.state == ProgramStatusState::Blocked {
+            self.apply(Report::Set(record));
+        }
+    }
+
+    fn apply(&mut self, report: Report) {
         self.observed = true;
         match report {
             Report::Clear(id) => {
                 if id.is_empty() {
                     self.records.clear();
+                    self.carried_prefix = 0;
                 } else {
                     let prefix = format!("{id}/");
-                    self.records
-                        .retain(|record| record.id != id && !record.id.starts_with(&prefix));
+                    self.retain_records(|record, _| {
+                        record.id != id && !record.id.starts_with(&prefix)
+                    });
                 }
             }
             Report::Set(record) => {
-                self.records.retain(|old| old.id != record.id);
+                self.retain_records(|old, _| old.id != record.id);
                 if self.records.len() == MAX_RECORDS {
                     self.records.remove(0);
+                    self.carried_prefix = self.carried_prefix.saturating_sub(1);
                 }
                 self.records.push(record);
             }
         }
     }
 
+    fn retain_records(&mut self, keep: impl Fn(&ProgramStatusRecord, bool) -> bool) {
+        let mut index = 0;
+        let prefix = self.carried_prefix;
+        self.records.retain(|record| {
+            let carried = index < prefix;
+            let retained = keep(record, carried);
+            if carried && !retained {
+                self.carried_prefix -= 1;
+            }
+            index += 1;
+            retained
+        });
+    }
+
     /// A shell prompt or attached-process exit expires active/idle records, not results.
     pub fn expire_active(&mut self) {
         self.records.retain(|record| record.state.is_result());
+        self.carried_prefix = 0;
+    }
+
+    /// A child can write its only request before tcsetpgrp. Carry it once,
+    /// without renewing older requests on unrelated output or new IDs.
+    pub(crate) fn expire_on_handoff(&mut self, after_probe_gap: bool) {
+        self.retain_records(|record, carried| {
+            record.state.is_result()
+                || (record.state == ProgramStatusState::Blocked && (!carried || after_probe_gap))
+        });
+        self.carried_prefix = self
+            .records
+            .iter()
+            .rposition(|r| r.state == ProgramStatusState::Blocked)
+            .map_or(0, |last| last + 1);
     }
 
     /// A full terminal reset or a new pane process removes all prior records.
     pub fn clear(&mut self) {
         self.records.clear();
         self.observed = false;
+        self.carried_prefix = 0;
     }
 
     /// Effective application, inherited from the nearest present ancestor.
@@ -271,6 +322,31 @@ mod tests {
     }
 
     #[test]
+    fn handoff_tracks_requests_through_clear_replacement_and_eviction() {
+        let mut status = ProgramStatus::default();
+        for id in ["a/b", "replace", "old"] {
+            status.report(&format!("state=blocked:id={id}"), true);
+        }
+        status.expire_on_handoff(false);
+        assert_eq!(status.records().len(), 3);
+        status.report("state=clear:id=a", true);
+        status.report("state=blocked:id=replace", true);
+        status.report("state=blocked:id=new", true);
+        status.expire_on_handoff(false);
+        let ids: Vec<_> = status.records().iter().map(|r| r.id.as_str()).collect();
+        assert_eq!(ids, ["replace", "new"]);
+        for i in 0..MAX_RECORDS {
+            status.report(&format!("state=blocked:id=job{i}"), true);
+        }
+        status.expire_on_handoff(false);
+        assert_eq!(status.records().len(), MAX_RECORDS);
+        status.report("state=blocked:id=last", true);
+        status.expire_on_handoff(false);
+        assert_eq!(status.records().len(), 1);
+        assert_eq!(status.summary().unwrap().id, "last");
+    }
+
+    #[test]
     fn malformed_reports_are_atomic_and_bounded() {
         let mut status = ProgramStatus::default();
         status.report("state=working:app=pi", false);
@@ -385,6 +461,40 @@ mod tests {
         assert!(terminal.screen().program_status().records().is_empty());
         other.feed(format!("\x1b]{}7501;state=working\x07", "0".repeat(4096)).as_bytes());
         assert!(other.screen().program_status().records().is_empty());
+    }
+
+    #[test]
+    fn wire_program_status_suppression_keeps_negotiation_and_survives_resets() {
+        use crate::TerminalScreen;
+        use rmux_proto::TerminalSize;
+        for reset in [
+            &b""[..],
+            &b"\x1bc"[..],
+            &b"\x1b[!p"[..],
+            &b"\x1b[?1049h\x1b[?1049l"[..],
+        ] {
+            for terminator in ["\x07", "\x1b\\"] {
+                let mut terminal = TerminalScreen::new(TerminalSize { cols: 80, rows: 24 }, 10);
+                // The report may have begun before the foreground handoff.
+                terminal.feed(b"\x1b]7501;state=do");
+                terminal
+                    .screen_mut()
+                    .set_program_status_reports_suppressed(true);
+                terminal.feed(format!("ne{terminator}").as_bytes());
+                terminal.feed(reset);
+                terminal.feed(
+                    format!("\x1b]7501;state=error{terminator}\x1b]7501;?{terminator}").as_bytes(),
+                );
+                assert!(terminal.screen().program_status().records().is_empty());
+                assert!(!terminal.screen().program_status().observed());
+                assert_eq!(terminal.take_replies(), format!("\x1b]7501;?:states=idle,working,done,blocked,error:kinds=permission,question,auth{terminator}").as_bytes());
+                terminal
+                    .screen_mut()
+                    .set_program_status_reports_suppressed(false);
+                terminal.feed(format!("\x1b]7501;state=working{terminator}").as_bytes());
+                assert_eq!(terminal.screen().program_status().records().len(), 1);
+            }
+        }
     }
 
     #[test]

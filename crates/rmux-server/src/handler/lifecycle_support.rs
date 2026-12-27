@@ -51,6 +51,8 @@ const LIFECYCLE_DISPATCH_ADMISSION_WAIT: Duration = Duration::from_millis(500);
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct QueuedLifecycleEvent {
     pub(in crate::handler) event: LifecycleEvent,
+    // Exit details belong to this observation, even after the pane has been removed.
+    pub(in crate::handler) control_pane_exit: Option<crate::pane_terminals::PaneExitMetadata>,
     pub(in crate::handler) control_session_identity: Option<SessionId>,
     pub(in crate::handler) control_window_identity: Option<(SessionId, WindowId)>,
     pub(in crate::handler) control_layout_notifications:
@@ -333,6 +335,7 @@ pub(in crate::handler) fn defer_lifecycle_event(
     DeferredLifecycleEvent {
         queued: QueuedLifecycleEvent {
             event: event.clone(),
+            control_pane_exit: None,
             control_session_identity: None,
             control_window_identity: None,
             control_layout_notifications: None,
@@ -396,6 +399,18 @@ fn track_unordered_lifecycle_publication(
 }
 
 impl DeferredLifecycleEvent {
+    pub(in crate::handler) fn with_pane_exit_metadata(
+        mut self,
+        metadata: crate::pane_terminals::PaneExitMetadata,
+    ) -> Self {
+        debug_assert!(matches!(
+            self.queued.event,
+            LifecycleEvent::PaneExited { .. }
+        ));
+        self.queued.control_pane_exit = Some(metadata);
+        self
+    }
+
     pub(in crate::handler) fn retire_historical_pane_target(&self) {
         if matches!(self.queued.event, LifecycleEvent::PaneFocusOut { .. }) {
             if let Some(target) = self.queued.retained_current_target.as_ref() {

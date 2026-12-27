@@ -1305,8 +1305,27 @@ def parse_declared_population(data):
     return tuple(rows)
 
 
-def declared_population():
+# The append-only catalogue records the original test targets. The descendant
+# fixture needs the relocated modules and their scan counts.
+DECLARED_TEST_MOVES = {
+    'crates/rmux-server/src/handler_prompt_tests/completion.rs': (
+        'crates/rmux-server/src/completion.rs',
+        'f407756980e4cf8e9616a7209ec7fdc5b9aa6017', {'tests': 359}, 359),
+    'tests/attach_sigkill_restore.rs': (
+        'tests/daemon/attach_sigkill_restore.rs',
+        '89c4880b6cb2717da1a3e3cb90e4e6320ccd719f', {'tests': 285}, 285),
+    'tests/attach_read_only_hardening.rs': (
+        'tests/attach/read_only_hardening.rs',
+        '89c4880b6cb2717da1a3e3cb90e4e6320ccd719f', {'tests': 470}, 470),
+}
+
+
+def published_population():
     return parse_declared_population(DECLARED_POPULATION.read_bytes())
+
+
+def declared_population():
+    return tuple(DECLARED_TEST_MOVES.get(row[0], row) for row in published_population())
 
 
 def introduction_refusal(repo, head, path, commit):
@@ -1334,11 +1353,57 @@ def introduction_refusal(repo, head, path, commit):
     return None
 
 
+# Assembly at c9c29936: synthetic coverage of the 14 sources introduced by the
+# source-input, cleanup, harness isolation and attribution fixes. Counts were
+# measured by the real scan at that revision; none has a guarded attribute.
+# Keep the frozen population and the published declaration catalogue unchanged.
+ASSEMBLED_POPULATION_ADDITIONS = (
+    ('crates/rmux-client/src/commands/source_file_input.rs',
+     '57d96b654b7d4d270c6f27d8d37ba76c46618f11', {'production': 101, 'tests': 15}, 116),
+    ('crates/rmux-server/src/listener/source_input.rs',
+     '57d96b654b7d4d270c6f27d8d37ba76c46618f11', {'production': 147, 'tests': 3}, 150),
+    ('crates/rmux-server/src/listener/source_input_tests.rs',
+     '57d96b654b7d4d270c6f27d8d37ba76c46618f11', {'tests': 155}, 155),
+    ('crates/rmux-server/src/listener/source_relay.rs',
+     '57d96b654b7d4d270c6f27d8d37ba76c46618f11', {'production': 118, 'tests': 36}, 154),
+    ('src/source_stdin.rs',
+     '57d96b654b7d4d270c6f27d8d37ba76c46618f11', {'production': 69}, 69),
+    ('tests/daemon/cleanup_ownership.rs',
+     '89c4880b6cb2717da1a3e3cb90e4e6320ccd719f', {'tests': 227}, 227),
+    ('tests/cli_surface/source_file_stdin.rs',
+     '57d96b654b7d4d270c6f27d8d37ba76c46618f11', {'tests': 159}, 159),
+    ('tests/common/cleanup_process.rs',
+     'bd6203c6020f13b80f477700eb2cc4bbde79ecdb', {'tests': 179}, 179),
+    ('tests/common/cleanup_process_tests.rs',
+     '5d21d4c2a14796a7bbaf9fbbd98ebf9f10913b37', {'tests': 52}, 52),
+    ('tests/support/harness_endpoint_isolation.rs',
+     '89c4880b6cb2717da1a3e3cb90e4e6320ccd719f', {'tests': 110}, 110),
+    ('tests/support/claude_launcher_command.rs',
+     'c95a0aede8f717996014ca7b93f0346262060cd2', {'tests': 23}, 23),
+    ('tests/support/private_endpoint.rs',
+     'c1eb61adca6faa9fdd855e81e5357e26c6769a12', {'tests': 9}, 9),
+    ('tests/tmux_compat_surface_matrix/agent.rs',
+     '2009803183b4144b3e5ccba32e8511aedffd516a', {'tests': 377}, 377),
+    ('xtask/src/third_party_notice/attribution_tests.rs',
+     'd879ec3132e440133ab7f49ad9b2e10ed9927380', {'tests': 151}, 151),
+    # Integrated INDEX/SDK sources at 24b77475, authenticated at their Git
+    # introductions and counted by the real scan. Population coverage only;
+    # admitted semantics, real-scan canaries and size caps stay unchanged.
+    # c07767fe moved the d847a72c blob unchanged to the default module path.
+    ('crates/rmux-ipc/src/windows_endpoint_state/diagnostics.rs',
+     'c07767fef2890b39c09f56f184c26e6790fccd2f', {'production': 32}, 32),
+    ('crates/rmux-server/src/handler/pane_state_support/lifecycle.rs',
+     'a3681edcee156cf5f2ce36efca4e39beeacec5a7', {'production': 117, 'tests': 4}, 121),
+    ('tests/diagnostic_endpoint_isolation.rs',
+     'd847a72c173f2ef732d273319f972f468979e614', {'tests': 197}, 197),
+)
+
+
 def append_population_fixture(report, tree):
     """Add only declared rows; keep historical rows and canaries intact."""
     existing = {row['path'] for row in report['files']}
     for path, introduced_commit, counts, physical_lines in (
-            FROZEN_POPULATION_ADDITIONS + declared_population()):
+            FROZEN_POPULATION_ADDITIONS + declared_population() + ASSEMBLED_POPULATION_ADDITIONS):
         if path in existing:
             raise ValueError('population fixture addition collides: ' + path)
         report['files'].append(dict(path=path, blob=tree[path]['blob'],
@@ -1400,9 +1465,43 @@ class DeclaredPopulationTests(unittest.TestCase):
 
     def test_declared_rows_are_new_unique_paths(self):
         frozen = {row[0] for row in FROZEN_POPULATION_ADDITIONS}
-        paths = [row[0] for row in declared_population()]
-        self.assertEqual(len(paths), len(set(paths)))
-        self.assertEqual(sorted(frozen.intersection(paths)), [])
+        for population in (published_population, declared_population):
+            with self.subTest(population=population.__name__):
+                paths = [row[0] for row in population() + ASSEMBLED_POPULATION_ADDITIONS]
+                self.assertEqual(len(paths), len(set(paths)))
+                self.assertEqual(sorted(frozen.intersection(paths)), [])
+
+    def test_declared_and_assembled_paths_exist_in_head(self):
+        # Check current paths independently of the historical relocation chain.
+        repo = Path(__file__).resolve().parents[2]
+        paths = {row[0] for row in declared_population() + ASSEMBLED_POPULATION_ADDITIONS}
+        tracked = git(repo, 'ls-tree', '-rz', '--name-only', 'HEAD').decode().split('\0')
+        self.assertEqual(sorted(paths.difference(tracked)), [])
+
+    def test_declared_test_moves_match_their_introductions(self):
+        repo = Path(__file__).resolve().parents[2]
+        published = {row[0] for row in published_population()}
+        # A public squash cannot name its own commit. Bind its exact first-parent
+        # position and file contents instead. Keep the original IDs on private history.
+        base = 'fc86c4b76b62dcb1065d4a94d6d7ac19e71fbf47'
+        blobs = {
+            'crates/rmux-server/src/completion.rs': '2eb653df5dfb5da9f303cde318ffb74ba7a026cc',
+            'tests/daemon/attach_sigkill_restore.rs': '3dbe040d14b28706449838856548b32223eaa970',
+            'tests/attach/read_only_hardening.rs': '038774a0dca2fceb3c6938d44e5e8cbf70c72ae6',
+        }
+        self.assertCountEqual(blobs, (row[0] for row in DECLARED_TEST_MOVES.values()))
+        history = git(repo, 'rev-list', '--first-parent', '--parents', 'HEAD').decode().splitlines()
+        squash = [rev for rev, *parents in map(str.split, history) if parents == [base]]
+        for old, (path, commit, counts, lines) in DECLARED_TEST_MOVES.items():
+            with self.subTest(path=path):
+                self.assertIn(old, published)
+                if squash:
+                    commit, = squash
+                    self.assertEqual(git(repo, 'ls-tree', commit, '--', path).decode(),
+                                     f'100644 blob {blobs[path]}\t{path}\n')
+                self.assertIsNone(introduction_refusal(repo, 'HEAD', path, commit))
+                self.assertEqual(counts, {'tests': lines})
+                self.assertEqual(lines, len(git(repo, 'show', commit + ':' + path).splitlines()))
 
     def test_declaration_file_is_union_merged(self):
         repo = Path(__file__).resolve().parents[2]
@@ -1438,8 +1537,8 @@ class IntroductionGateTests(unittest.TestCase):
                     git(fixture, 'add', name)
                 tree = git(fixture, 'write-tree').decode().strip()
                 env = dict(os.environ, GIT_AUTHOR_NAME='Sidney Sissaoui',
-                           GIT_AUTHOR_EMAIL='shideneyu@gmail.com', GIT_COMMITTER_NAME='Sidney Sissaoui',
-                           GIT_COMMITTER_EMAIL='shideneyu@gmail.com')
+                           GIT_AUTHOR_EMAIL='fixture@example.invalid', GIT_COMMITTER_NAME='Sidney Sissaoui',
+                           GIT_COMMITTER_EMAIL='fixture@example.invalid')
                 parent_args = [arg for parent in parents for arg in ('-p', parent)]
                 return subprocess.check_output(['git', '-C', str(fixture), 'commit-tree', tree,
                                                 *parent_args, '-m', 'fixture'], env=env).decode().strip()
@@ -1484,8 +1583,8 @@ class DescendantTransportTests(unittest.TestCase):
             git(fixture, 'update-index', '--cacheinfo', '100644,' + blob + ',' + path)
             tree = git(fixture, 'write-tree').decode().strip()
             env = dict(os.environ, GIT_AUTHOR_NAME='Sidney Sissaoui',
-                       GIT_AUTHOR_EMAIL='shideneyu@gmail.com', GIT_COMMITTER_NAME='Sidney Sissaoui',
-                       GIT_COMMITTER_EMAIL='shideneyu@gmail.com')
+                       GIT_AUTHOR_EMAIL='fixture@example.invalid', GIT_COMMITTER_NAME='Sidney Sissaoui',
+                       GIT_COMMITTER_EMAIL='fixture@example.invalid')
             descendant = subprocess.check_output(['git', '-C', str(fixture), 'commit-tree',
                 tree, '-p', parent, '-m', 'neutral client comment canary'], env=env).decode().strip()
             git(fixture, 'update-ref', 'HEAD', descendant)
@@ -1512,7 +1611,9 @@ class DescendantRatchetTests(unittest.TestCase):
         return transport(self.repo, *(reports or self.reports), *(trees or self.trees), epoch=EPOCH)
 
     def test_declared_rows_name_the_commit_that_adds_their_path(self):
-        refusals = [(path, commit, reason) for path, commit, _, _ in declared_population()
+        # Keep checking every original declaration, including relocated targets.
+        additions = published_population() + ASSEMBLED_POPULATION_ADDITIONS
+        refusals = [(path, commit, reason) for path, commit, _, _ in additions
                     for reason in (introduction_refusal(self.repo, self.revision, path, commit),)
                     if reason]
         self.assertEqual(refusals, [])
@@ -1548,6 +1649,16 @@ class DescendantRatchetTests(unittest.TestCase):
         mapping, sizes = self.transport()
         self.assertTrue(mapping)
         self.assertEqual(sizes, {item['new']: item['old'] for item in self.record['sizes']})
+
+    def test_diagnostic_fixture_counts_include_activated_module_allowances(self):
+        # cd227208 replaced the file-wide allowance with four documented module
+        # allowances. Keep the synthetic size at that admitted source snapshot.
+        path = 'tests/diagnostic_endpoint_isolation.rs'
+        revision = 'cd227208a6e93da1cf28b26585d2cd7380bc56a9'
+        physical_lines = len(git(self.repo, 'show', revision + ':' + path).splitlines())
+        row = next(row for row in self.reports[1]['files'] if row['path'] == path)
+        self.assertEqual(row['physical_lines'], physical_lines)
+        self.assertEqual(row['counts'], {'tests': physical_lines})
 
     def test_descendant_semantic_removal_substitution_cfg_and_consumers_refuse(self):
         # Positive control (R2980): the intact copy passes and each mutation changes the
@@ -1685,8 +1796,8 @@ class DescendantRatchetTests(unittest.TestCase):
                 git(fixture, 'update-index', '--cacheinfo', '100644,' + blob + ',' + path)
                 tree = git(fixture, 'write-tree').decode().strip()
                 env = dict(os.environ, GIT_AUTHOR_NAME='Sidney Sissaoui',
-                           GIT_AUTHOR_EMAIL='shideneyu@gmail.com', GIT_COMMITTER_NAME='Sidney Sissaoui',
-                           GIT_COMMITTER_EMAIL='shideneyu@gmail.com')
+                           GIT_AUTHOR_EMAIL='fixture@example.invalid', GIT_COMMITTER_NAME='Sidney Sissaoui',
+                           GIT_COMMITTER_EMAIL='fixture@example.invalid')
                 descendant = subprocess.check_output(['git', '-C', str(fixture), 'commit-tree',
                     tree, '-p', parent, '-m', 'scanned neutral client comment canary'], env=env).decode().strip()
                 # Authenticate proof history at the candidate; scan the child by SHA.
@@ -1694,6 +1805,8 @@ class DescendantRatchetTests(unittest.TestCase):
                 raw = (self.repo / 'scripts/source-inventory/declarations.json').read_bytes()
                 from relocation_chain import epoch_declarations
                 historical = {
+                    BASELINE: git(fixture, 'show',
+                        BASELINE + ':scripts/source-inventory/declarations.json'),
                     self.record['base']: epoch_declarations(fixture, self.record['base'],
                         epochs=('D570-413e4026', 'D570-413e4026-declaration-supplement')),
                     self.record['activation']: epoch_declarations(fixture, self.record['activation'],

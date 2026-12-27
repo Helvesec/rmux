@@ -1,5 +1,8 @@
 use super::support::*;
 
+mod choose_client_rows;
+use choose_client_rows::{activity, compare_overlay_rows};
+
 #[test]
 fn tmux_compat_list_clients_attached_readonly_ignore_size_flags_when_frozen_tmux_is_available(
 ) -> Result<(), Box<dyn Error>> {
@@ -137,25 +140,29 @@ fn tmux_compat_choose_client_multi_attached_overlay_rows_when_frozen_tmux_is_ava
     )?;
     assert_quiet_success(&create);
 
+    let before_attach = chrono::Local::now().timestamp();
     let mut rmux_first = spawn_rmux_attached_client(&harness, "alpha")?;
     let mut rmux_second = spawn_rmux_attached_client(&harness, "alpha")?;
     let mut tmux_first = spawn_tmux_attached_client(&harness, &tmux_binary, "alpha")?;
     let mut tmux_second = spawn_tmux_attached_client(&harness, &tmux_binary, "alpha")?;
 
-    let ready = Instant::now() + Duration::from_secs(5);
-    while Instant::now() < ready {
-        let run = harness.run_pair_with(
-            &tmux_binary,
-            &["list-clients", "-F", "#{session_name}"],
-            config.clone(),
-        )?;
-        if run.rmux.stdout_string().lines().count() >= 2
-            && run.tmux.stdout_string().lines().count() >= 2
-        {
-            break;
-        }
-        std::thread::sleep(Duration::from_millis(50));
-    }
+    // The four PTYs register independently, possibly on opposite sides of a
+    // minute boundary. Keep each client's own activity before erasing PTY IDs.
+    let listed = wait_for_pair_run(
+        &harness,
+        &tmux_binary,
+        &["list-clients", "-F", "#{client_name}|#{client_activity}"],
+        config.clone(),
+        Duration::from_secs(5),
+        |run| {
+            run.rmux.stdout_string().lines().count() == 2
+                && run.tmux.stdout_string().lines().count() == 2
+        },
+    )?;
+    assert_success_without_stderr(&listed);
+    let window = before_attach..=chrono::Local::now().timestamp();
+    let rmux_activity = activity(&listed.rmux.stdout_string(), &window, &chrono::Local)?;
+    let tmux_activity = activity(&listed.tmux.stdout_string(), &window, &chrono::Local)?;
 
     rmux_first.assert_running("rmux")?;
     rmux_second.assert_running("rmux")?;
@@ -168,45 +175,22 @@ fn tmux_compat_choose_client_multi_attached_overlay_rows_when_frozen_tmux_is_ava
     assert_quiet_success(&choose);
     let mut rmux_bytes = Vec::new();
     let mut tmux_bytes = Vec::new();
-    let mut rmux_cells = Vec::new();
-    let mut tmux_cells = Vec::new();
+    let mut mismatch = String::new();
     for _ in 0..10 {
         std::thread::sleep(Duration::from_millis(100));
         rmux_bytes.extend(drain_pty(&mut rmux_first)?);
         tmux_bytes.extend(drain_pty(&mut tmux_first)?);
-        rmux_cells = render_cells(&rmux_bytes, 80, 24)
-            .into_iter()
-            .map(|line| normalize_pts_paths(line.trim_end()))
-            .collect::<Vec<_>>();
-        tmux_cells = render_cells(&tmux_bytes, 80, 24)
-            .into_iter()
-            .map(|line| normalize_pts_paths(line.trim_end()))
-            .collect::<Vec<_>>();
-        if [0usize, 1, 11, 22].into_iter().all(|row| {
-            if row == 11 {
-                collapse_repeated_horizontal_borders(&rmux_cells[row])
-                    == collapse_repeated_horizontal_borders(&tmux_cells[row])
-            } else {
-                rmux_cells[row] == tmux_cells[row]
-            }
-        }) {
-            break;
+        match compare_overlay_rows(
+            &render_cells(&rmux_bytes, 80, 24),
+            &rmux_activity,
+            &render_cells(&tmux_bytes, 80, 24),
+            &tmux_activity,
+        ) {
+            Ok(()) => return Ok(()),
+            Err(detail) => mismatch = detail,
         }
     }
-
-    for row in [0usize, 1, 11, 22] {
-        if row == 11 {
-            assert_eq!(
-                collapse_repeated_horizontal_borders(&rmux_cells[row]),
-                collapse_repeated_horizontal_borders(&tmux_cells[row]),
-                "row {row} mismatch"
-            );
-        } else {
-            assert_eq!(rmux_cells[row], tmux_cells[row], "row {row} mismatch");
-        }
-    }
-
-    Ok(())
+    Err(mismatch.into())
 }
 
 #[test]

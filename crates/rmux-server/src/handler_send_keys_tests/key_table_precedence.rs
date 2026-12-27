@@ -1214,7 +1214,7 @@ async fn read_only_client_keys_reach_neither_the_table_nor_copy_mode() {
             .get_mut(&requester_pid)
             .expect("read-only attach is active");
         active.can_write = false;
-        active.flags = active.flags.with_read_only();
+        active.flags.replace(active.flags.with_read_only());
     }
     set_mode_keys(&handler, &alpha, "emacs").await;
     fill_transcript(&handler, &target).await;

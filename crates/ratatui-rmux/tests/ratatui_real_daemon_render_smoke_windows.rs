@@ -11,7 +11,7 @@ use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::Rect;
 use ratatui_core::widgets::Widget;
 use ratatui_rmux::{PaneDriver, PaneState, PaneWidget};
-use rmux_sdk::{EnsureSession, EnsureSessionPolicy, RmuxBuilder, SessionName};
+use rmux_sdk::{EnsureSession, EnsureSessionPolicy, RmuxBuilder, RmuxEndpoint, SessionName};
 
 #[path = "../../../tests/support/windows_cargo_build.rs"]
 mod windows_cargo_build;
@@ -120,7 +120,13 @@ async fn wait_for_daemon_unavailable(pipe_name: &str) -> TestResult {
 
 fn unique_pipe_name() -> TestResult<String> {
     let label = format!("ratatuiwin{}{}", std::process::id(), unique_suffix());
+    let pipe = match RmuxEndpoint::for_label(&label)? {
+        RmuxEndpoint::WindowsPipe(pipe) => pipe,
+        endpoint => return Err(format!("expected private Windows pipe, got {endpoint:?}").into()),
+    };
     let output = Command::new(rmux_binary()?)
+        .arg("-S")
+        .arg(pipe)
         .arg("-L")
         .arg(label)
         .arg("diagnose")

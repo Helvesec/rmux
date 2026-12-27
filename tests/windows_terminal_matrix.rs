@@ -1,5 +1,8 @@
 #![cfg(windows)]
 
+#[path = "support/private_endpoint.rs"]
+mod private_endpoint;
+
 use std::error::Error;
 use std::ffi::{OsStr, OsString};
 use std::io::{self, Write};
@@ -156,6 +159,8 @@ fn spawn_profile_attach(
     profile: TerminalProfile,
 ) -> Result<SpawnedPty, Box<dyn Error>> {
     let mut command = ChildCommand::new(binary)
+        .arg("-S")
+        .arg(private_endpoint::socket_path(label))
         .arg("-L")
         .arg(label)
         .size(TerminalSize::new(100, 30));
@@ -174,7 +179,11 @@ fn run_control_mode_with_profile(
     stdin: &str,
 ) -> Result<Output, Box<dyn Error>> {
     let mut command = Command::new(binary);
-    command.arg("-L").arg(label);
+    command
+        .arg("-S")
+        .arg(private_endpoint::socket_path(label))
+        .arg("-L")
+        .arg(label);
     for arg in profile.top_level_args {
         command.arg(arg);
     }
@@ -233,7 +242,9 @@ fn apply_profile_env_to_command(command: &mut Command, profile: TerminalProfile)
         .env("LC_CTYPE", "")
         .env("LANG", "")
         .env_remove("RMUX")
-        .env_remove("TMUX");
+        .env_remove("RMUX_PANE")
+        .env_remove("TMUX")
+        .env_remove("TMUX_PANE");
 }
 
 fn apply_inherited_env_without_multiplexer_markers(mut command: ChildCommand) -> ChildCommand {
@@ -248,7 +259,9 @@ fn apply_inherited_env_without_multiplexer_markers(mut command: ChildCommand) ->
 }
 
 fn is_multiplexer_env_name(name: &OsStr) -> bool {
-    env_name_eq_ignore_ascii_case(name, "RMUX") || env_name_eq_ignore_ascii_case(name, "TMUX")
+    ["RMUX", "RMUX_PANE", "TMUX", "TMUX_PANE"]
+        .iter()
+        .any(|expected| env_name_eq_ignore_ascii_case(name, expected))
 }
 
 fn env_name_eq_ignore_ascii_case(name: &OsStr, expected: &str) -> bool {
@@ -323,11 +336,15 @@ impl<'a> RmuxServerGuard<'a> {
 impl Drop for RmuxServerGuard<'_> {
     fn drop(&mut self) {
         let _ = Command::new(self.binary)
+            .arg("-S")
+            .arg(private_endpoint::socket_path(&self.label))
             .arg("-L")
             .arg(&self.label)
             .arg("kill-server")
             .env_remove("RMUX")
+            .env_remove("RMUX_PANE")
             .env_remove("TMUX")
+            .env_remove("TMUX_PANE")
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::null())
@@ -359,12 +376,16 @@ fn run_rmux_output<const N: usize>(
     args: [&str; N],
 ) -> Result<Output, Box<dyn Error>> {
     Ok(Command::new(binary)
+        .arg("-S")
+        .arg(private_endpoint::socket_path(label))
         .arg("-L")
         .arg(label)
         .args(args)
         .env("LC_ALL", "C")
         .env_remove("RMUX")
+        .env_remove("RMUX_PANE")
         .env_remove("TMUX")
+        .env_remove("TMUX_PANE")
         .output()?)
 }
 

@@ -5,6 +5,10 @@ use std::process::Command;
 use rmux_core::command_inventory::{command_short_option_spec, RMUX_EXTENSION_COMMANDS};
 use rmux_core::command_parser::COMMAND_TABLE;
 
+#[cfg(windows)]
+#[path = "support/private_endpoint.rs"]
+mod private_endpoint;
+
 #[path = "cli_schema_full_tiny_equivalence/scratch.rs"]
 mod scratch;
 
@@ -90,7 +94,12 @@ fn run_binary(binary: &str, name: &str, tail: &[&str]) -> (i32, String, String) 
     let root = scratch::create_root();
     let mut command = Command::new(binary);
     if name != "claude" {
+        #[cfg(unix)]
         command.arg("-S").arg(root.join("s"));
+        #[cfg(windows)]
+        command.arg("-S").arg(private_endpoint::socket_path(
+            root.file_name().unwrap().to_str().unwrap(),
+        ));
     }
     let output = command
         .arg(name)
@@ -98,6 +107,7 @@ fn run_binary(binary: &str, name: &str, tail: &[&str]) -> (i32, String, String) 
         .env_remove("TMUX")
         .env_remove("TMUX_PANE")
         .env_remove("RMUX")
+        .env_remove("RMUX_PANE")
         .env("RMUX_DISABLE_TMUX_FALLBACK", "1")
         .env("RMUX_DISABLE_TINY_CLI", "")
         .env("NO_COLOR", "1")

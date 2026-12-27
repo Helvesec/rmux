@@ -10,8 +10,25 @@ from unittest.mock import patch
 
 from compare import compare
 from inventory import contexts, parser_scan, scan
-from model import read_tree, validate_declarations
+from model import git, read_tree, validate_declarations
 from relocation_chain import EPOCH
+
+
+PUBLICATION_SCRIPT = 'scripts/pin_proof_publication.py'
+PUBLICATION_RELEASE_BLOB = '4035dda2e5f8eff87a10327fb3a40caa4aa95d6a'
+PUBLICATION_LOCATOR_BLOB = '11eeb0b1bb0ef7994ed8b008ac96027e4f659eb4'
+PUBLICATION_TYPED_BLOB = 'c672d155d36282a87735b06f3f08e08731081074'
+FIXTURE_UPDATE = 'fix(release): use maintainer noreply for tags and reserved addresses for fixtures'
+FIXTURE_BLOBS = {
+    'tests/pin_revisions_spec.py': '308dd2508b9f84a7459806a8af202f22f080caef',
+    'tests/pin_proof_publication_spec.py': 'd25b068ef20ab16d71048fefd7a8b6845698325f',
+}
+INTERVENING_BLOBS = {
+    'scripts/pin_revisions.py': ['8037b785a3c8b666256cec44dbac2eb0669db75a'],
+    'tests/pin_revisions_spec.py': [FIXTURE_BLOBS['tests/pin_revisions_spec.py'],
+                                    '1988279a9bf92d5d6993f811ed95e3ab36c72bce'],
+    'tests/pin_proof_publication_spec.py': [FIXTURE_BLOBS['tests/pin_proof_publication_spec.py']],
+}
 
 
 def source(*includes, modules=()):
@@ -511,7 +528,19 @@ class RepositoryClassificationTests(unittest.TestCase):
             with self.subTest(path=path):
                 row = policy['documents'][path]
                 self.assertEqual(row['source'], [path])
-                self.assertEqual(row['source_blobs'], [files[path]['blob']])
+                current = files[path]['blob']
+                if path in ('scripts/pin_revisions.py', 'tests/pin_revisions_spec.py',
+                            'benches/perf/qualification/test_population_epoch.py'):
+                    # Keep the sealed public epoch and each intervening source update.
+                    view = 'scripts/source-inventory/public-epoch-declarations.json'
+                    epoch = json.loads(tracked[view]['data'])
+                    history = epoch['documents'][path]['source_blobs']
+                    self.assertEqual(len(history), 1)
+                    self.assertNotEqual(history[0], current)
+                    self.assertEqual(row['source_blobs'],
+                                     [*history, *INTERVENING_BLOBS.get(path, []), current])
+                else:
+                    self.assertEqual(row['source_blobs'], [current])
                 self.assertTrue(row['owner'])
                 self.assertTrue(row['consumers'])
                 changed = copy.deepcopy(policy)
@@ -648,10 +677,14 @@ class RepositoryClassificationTests(unittest.TestCase):
         repo = Path(__file__).resolve().parents[2]
         head = subprocess.check_output(
             ['git', '-C', str(repo), 'rev-parse', 'HEAD'], text=True).strip()
-        raw = (repo / 'scripts/source-inventory/declarations.json').read_bytes()
-        reports = [scan(repo, revision, Path(os.environ['SOURCE_SYNTAX']).resolve(),
-                        json.loads(raw), raw)
-                   for revision in ('f54ae83954c368c5c4e3706806690e0388c5414e', head)]
+        reports = []
+        for revision in ('f54ae83954c368c5c4e3706806690e0388c5414e', head):
+            # Each tree carries its own reviewed document bindings and roles.
+            raw = subprocess.check_output(
+                ['git', '-C', str(repo), 'show',
+                 revision + ':scripts/source-inventory/declarations.json'])
+            reports.append(scan(repo, revision, Path(os.environ['SOURCE_SYNTAX']).resolve(),
+                                json.loads(raw), raw))
         for report in reports:
             self.assertEqual(report['errors'], [], '\n'.join(report['errors']))
         # The baseline predates the D161(1b) activation that HEAD descends from.
@@ -669,10 +702,12 @@ class RepositoryClassificationTests(unittest.TestCase):
                   if path.startswith('docs/benchmarks/')]
         self.assertEqual(len(assets), 5)
         policy = json.loads((repo / 'scripts/source-inventory/declarations.json').read_bytes())
-        assigned = validate_declarations(policy, files)
+        # Validate the reference against the declarations committed with it.
+        assigned = validate_declarations(historical, files)
         self.assertEqual({path: assigned.get(path) for path in assets},
                          dict.fromkeys(assets, 'generated'))
         for path in assets:
+            self.assertIn(path, policy['files']['generated'])
             self.assertEqual(policy['provenance'][path], historical['provenance'][path])
 
     def test_composed_document_declarations_bind_actual_source_blobs(self):
@@ -680,7 +715,22 @@ class RepositoryClassificationTests(unittest.TestCase):
         revision = subprocess.check_output(
             ['git', '-C', str(repo), 'rev-parse', 'HEAD'], text=True).strip()
         policy = json.loads((repo / 'scripts/source-inventory/declarations.json').read_bytes())
-        validate_declarations(policy, read_tree(repo, revision))
+        files = read_tree(repo, revision)
+        validate_declarations(policy, files)
+        path = 'benches/perf/qualification/README.md'
+        # Rejected pre-composition blob; its private commit is not required.
+        previous = '3fb27904858d1427d8c79c5ad0a1fb85ed3e33b1'
+        self.assertNotEqual(files[path]['blob'], previous)
+        error = '^stale document declaration: benches/perf/qualification/README[.]md$'
+        # Historical measurements must not widen the allowlist at HEAD.
+        with self.assertRaisesRegex(ValueError, error):
+            validate_declarations(policy, {path: {'blob': previous}})
+        stale = copy.deepcopy(policy)
+        for group in stale['document_groups']:
+            if path in group['members']:
+                group['members'][path] = [previous]
+        with self.assertRaisesRegex(ValueError, error):
+            validate_declarations(stale, files)
 
     def test_source_input_documents_bind_current_and_historical_blobs(self):
         repo = Path(__file__).resolve().parents[2]
@@ -728,16 +778,19 @@ class RepositoryClassificationTests(unittest.TestCase):
                 text=True).strip()
 
         current = blob('HEAD')
-        # S1141 changed Git path serialization, without changing the tooling role.
-        stale = blob('22b81507f6e2eb08703bfc93cda69fad3e9f1eca^')
+        # The pre-S1141 blob is recorded even in a squashed public clone.
+        stale = TrunkSourceBindingTests.STALE_BLOBS[path]
         self.assertNotEqual(current, stale)
         files = {path: {'blob': current}}
         self.assertEqual(validate_declarations(policy, files).get(path), 'tooling')
         self.assertEqual(policy['documents'][path]['source'], [path])
-        self.assertEqual(policy['documents'][path]['source_blobs'], [current])
+        epoch = json.loads((repo / 'scripts/source-inventory/public-epoch-declarations.json').read_bytes())
+        history = epoch['documents'][path]['source_blobs']
+        history = [*history, *INTERVENING_BLOBS[path]]
+        self.assertEqual(policy['documents'][path]['source_blobs'], [*history, current])
         error = '^stale document declaration: scripts/pin_revisions[.]py$'
         changed = copy.deepcopy(policy)
-        changed['documents'][path]['source_blobs'] = [stale]
+        changed['documents'][path]['source_blobs'] = history
         with self.assertRaisesRegex(ValueError, error):
             validate_declarations(changed, files)
         for substituted in (stale, '0' * 40, blob('HEAD', 'scripts/provenance_archive.py')):
@@ -756,14 +809,29 @@ class RepositoryClassificationTests(unittest.TestCase):
                 text=True).strip()
 
         current = blob('HEAD')
+        update = self.recorded_source_commit(path, FIXTURE_UPDATE)
+        self.assertEqual(blob(update + '^'), blob(self.recorded_source_commit(path, 'RMUX 0.11.0')))
+        self.assertEqual(blob(update), FIXTURE_BLOBS[path])
+        self.assertEqual(current, '39c18aac6dc4d93a8935405a2f0733853cc64135')
         # S1141 adds Windows Git path and append-only controls to the test suite.
-        stale = blob('78920104f4beb219158618bb30c21bb267044654^')
+        # Rejected pre-S1141 identity; its private commit need not be available.
+        stale = '2632294bc301a902f0fcc92633c84bf670094633'
         self.assertNotEqual(current, stale)
         files = {path: {'blob': current}}
         self.assertEqual(validate_declarations(policy, files).get(path), 'tests')
         self.assertEqual(policy['documents'][path]['source'], [path])
-        self.assertEqual(policy['documents'][path]['source_blobs'], [current])
+        accepted = policy['documents'][path]['source_blobs']
+        self.assertIn(current, accepted)
+        self.assertNotIn(stale, accepted)
+        for historical in accepted:
+            self.assertEqual(validate_declarations(policy, {path: {'blob': historical}}).get(path),
+                             'tests')
         error = '^stale document declaration: tests/pin_revisions_spec[.]py$'
+        withdrawn = copy.deepcopy(policy)
+        withdrawn['documents'][path]['source_blobs'].remove(current)
+        with self.assertRaisesRegex(ValueError, error if len(accepted) > 1 else
+                                    error.replace('stale document', 'incomplete document')):
+            validate_declarations(withdrawn, files)
         changed = copy.deepcopy(policy)
         changed['documents'][path]['source_blobs'] = [stale]
         with self.assertRaisesRegex(ValueError, error):
@@ -773,7 +841,48 @@ class RepositoryClassificationTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, error):
                     validate_declarations(policy, {path: {'blob': substituted}})
 
-    def assert_publication_binding(self, path, role, source_commit, sibling):
+    def recorded_source_commit(self, path, subject, *, repo=None):
+        """Resolve one exact subject on this path, even after a rebase."""
+        if repo is None:
+            repo = Path(__file__).resolve().parents[2]
+        rows = git(repo, 'log', '--full-history', '--format=%H%x00%s', 'HEAD', '--', path)
+        history = (row.split(b'\0', 1) for row in rows.splitlines())
+        matches = [revision for revision, title in history if title == subject.encode()]
+        self.assertEqual(len(matches), 1,
+                         f'expected one commit changing {path} with subject {subject!r}, '
+                         f'found {len(matches)}')
+        return matches[0].decode()
+
+    def test_recorded_source_commit_requires_one_exact_path_subject(self):
+        path = 'tests/pin_proof_publication_spec.py'
+        subject = 'test(pin-proof): read real originals through POSIX Git object paths'
+        with tempfile.TemporaryDirectory() as directory:
+            repo = Path(directory)
+            git(repo, 'init', '-q')
+
+            def commit(name, message):
+                source = repo / name
+                source.parent.mkdir(exist_ok=True)
+                with source.open('ab') as stream:
+                    stream.write(b'# change\n')
+                git(repo, 'add', '--', name)
+                git(repo, '-c', 'user.name=Inventory fixture',
+                    '-c', 'user.email=fixture@example.invalid', '-c', 'commit.gpgsign=false',
+                    'commit', '-qm', message)
+                return git(repo, 'rev-parse', 'HEAD').decode().strip()
+
+            commit(path, subject + ' (different)')
+            commit('tests/other.py', subject)
+            with self.assertRaisesRegex(AssertionError, 'found 0'):
+                self.recorded_source_commit(path, subject, repo=repo)
+            expected = commit(path, subject)
+            commit('tests/other.py', subject)
+            self.assertEqual(self.recorded_source_commit(path, subject, repo=repo), expected)
+            commit(path, subject)
+            with self.assertRaisesRegex(AssertionError, 'found 2'):
+                self.recorded_source_commit(path, subject, repo=repo)
+
+    def assert_publication_binding(self, path, role, stale, sibling):
         repo = Path(__file__).resolve().parents[2]
         policy = json.loads((repo / 'scripts/source-inventory/declarations.json').read_bytes())
 
@@ -782,15 +891,38 @@ class RepositoryClassificationTests(unittest.TestCase):
                 ['git', '-C', str(repo), 'rev-parse', revision + ':' + source],
                 text=True).strip()
 
-        # These integrated commits changed Git path handling and its regressions.
-        current, stale = blob('HEAD'), blob(source_commit + '^')
-        self.assertEqual(current, blob(source_commit))
+        # The public history carries the locator change in 0.11.1 and a later fixture update.
+        release = blob(self.recorded_source_commit(path, 'RMUX 0.11.0'))
+        current = blob('HEAD')
+        accepted = policy['documents'][path]['source_blobs']
+        if path == PUBLICATION_SCRIPT:
+            update = self.recorded_source_commit(path, 'RMUX 0.11.1')
+            self.assertEqual(release, PUBLICATION_RELEASE_BLOB)
+            self.assertEqual(blob(update + '^'), release)
+            self.assertEqual(blob(update), PUBLICATION_LOCATOR_BLOB)
+            self.assertEqual(current, PUBLICATION_TYPED_BLOB)
+            self.assertEqual(accepted[-3:], [release, PUBLICATION_LOCATOR_BLOB, current])
+        else:
+            update = self.recorded_source_commit(path, FIXTURE_UPDATE)
+            self.assertEqual(blob(update + '^'), release)
+            self.assertEqual(blob(update), FIXTURE_BLOBS[path])
+            self.assertEqual(current, 'f5cd37b67196abdc01992d5076f5b493a673da5c')
+            self.assertEqual(accepted[-2:], [FIXTURE_BLOBS[path], current])
         self.assertNotEqual(current, stale)
         files = {path: {'blob': current}}
         self.assertEqual(validate_declarations(policy, files).get(path), role)
         self.assertEqual(policy['documents'][path]['source'], [path])
-        self.assertEqual(policy['documents'][path]['source_blobs'], [current])
+        self.assertIn(current, accepted)
+        self.assertNotIn(stale, accepted)
+        for historical in accepted:
+            self.assertEqual(validate_declarations(policy, {path: {'blob': historical}}).get(path),
+                             role)
         error = '^stale document declaration: ' + path.replace('.', '[.]') + '$'
+        withdrawn = copy.deepcopy(policy)
+        withdrawn['documents'][path]['source_blobs'].remove(current)
+        with self.assertRaisesRegex(ValueError, error if len(accepted) > 1 else
+                                    error.replace('stale document', 'incomplete document')):
+            validate_declarations(withdrawn, files)
         changed = copy.deepcopy(policy)
         changed['documents'][path]['source_blobs'] = [stale]
         with self.assertRaisesRegex(ValueError, error):
@@ -802,30 +934,15 @@ class RepositoryClassificationTests(unittest.TestCase):
 
     def test_publication_script_binding_rejects_stale_declaration_and_source(self):
         self.assert_publication_binding(
-            'scripts/pin_proof_publication.py', 'tooling',
-            '48b4563a7647c9d7243397536d94adbf2e4da5c0',
+            PUBLICATION_SCRIPT, 'tooling',
+            '922983ba221d54759d27b0372ea44004164f9b81',
             'scripts/pin_revisions.py')
-
-    def recorded_source_commit(self, path, subject):
-        """The one commit reachable from HEAD that changed path with this subject.
-
-        A lot not yet integrated names its own commit by subject, as
-        test_d570_epochs records refreshes: a rebase keeps the subject, so the
-        pin survives the integration rebase and still proves reachability."""
-        repo = Path(__file__).resolve().parents[2]
-        rows = subprocess.check_output(
-            ['git', '-C', str(repo), 'log', '--full-history', '--format=%H%x00%s',
-             'HEAD', '--', path], text=True).splitlines()
-        matches = [row.split('\0', 1)[0] for row in rows if row.split('\0', 1)[1] == subject]
-        self.assertEqual(len(matches), 1, f'commits changing {path} with subject {subject!r}')
-        return matches[0]
 
     def test_publication_spec_binding_rejects_stale_declaration_and_source(self):
         path = 'tests/pin_proof_publication_spec.py'
         self.assert_publication_binding(
             path, 'tests',
-            self.recorded_source_commit(
-                path, 'test(pin-proof): read real originals through POSIX Git object paths'),
+            'bfb8dfb76e388262ca6f24e4c8b3f0dd5279f1ba',
             'tests/pin_revisions_spec.py')
 
     def test_composed_document_declarations_reject_altered_git_documents(self):
@@ -834,7 +951,7 @@ class RepositoryClassificationTests(unittest.TestCase):
             ['git', '-C', str(repo), 'rev-parse', 'HEAD'], text=True).strip()
         files = read_tree(repo, revision)
         policy = json.loads((repo / 'scripts/source-inventory/declarations.json').read_bytes())
-        audit = repo / '.rmux-audit'
+        audit = repo / '.test-fixtures'
         audit.mkdir(exist_ok=True)
         for path in ('README.md', 'docs/README.md', 'docs/man/rmux.1',
                      'docs/release/publication-runbook.md', 'scripts/bench/cutoff_assets.py'):
@@ -897,7 +1014,7 @@ class TrunkSourceBindingTests(unittest.TestCase):
         'tests/tmux_compat_surface_matrix/copy_viewport/fixtures/macos-bash-top.json': 'specifications',
         'scripts/pin_revisions.py': 'tooling',
         'tests/pin_revisions_spec.py': 'tests',
-        'scripts/pin_proof_publication.py': 'tooling',
+        PUBLICATION_SCRIPT: 'tooling',
         'tests/pin_proof_publication_spec.py': 'tests',
     }
     STALE_BLOBS = {
@@ -907,7 +1024,7 @@ class TrunkSourceBindingTests(unittest.TestCase):
         'scripts/test_surface_manifest_rejections.py': 'edea76603cbaefdfe6be8072be4e201fdeab1b08',
         'scripts/pin_revisions.py': '87afcc803517cc49217813931818035166bd99cc',
         'tests/pin_revisions_spec.py': '2632294bc301a902f0fcc92633c84bf670094633',
-        'scripts/pin_proof_publication.py': '922983ba221d54759d27b0372ea44004164f9b81',
+        PUBLICATION_SCRIPT: '922983ba221d54759d27b0372ea44004164f9b81',
         'tests/pin_proof_publication_spec.py': 'bfb8dfb76e388262ca6f24e4c8b3f0dd5279f1ba',
     }
 
@@ -920,6 +1037,8 @@ class TrunkSourceBindingTests(unittest.TestCase):
 
         cls.revision = git('rev-parse', 'HEAD').decode().strip()
         cls.policy = json.loads((cls.repo / 'scripts/source-inventory/declarations.json').read_bytes())
+        cls.epoch = json.loads(git('show', cls.revision +
+                                   ':scripts/source-inventory/public-epoch-declarations.json'))
         cls.files = {path: {
             'blob': git('rev-parse', cls.revision + ':' + path).decode().strip(),
             'data': git('show', cls.revision + ':' + path),
@@ -937,7 +1056,16 @@ class TrunkSourceBindingTests(unittest.TestCase):
                 self.assertEqual(validate_declarations(self.policy, files).get(path), role)
                 row = self.policy['documents'][path]
                 self.assertEqual(row['source'], [path])
-                self.assertEqual(row['source_blobs'], [files[path]['blob']])
+                history = self.epoch['documents'][path]['source_blobs']
+                if path == PUBLICATION_SCRIPT:
+                    self.assertEqual(files[path]['blob'], PUBLICATION_TYPED_BLOB)
+                    expected = [*history, PUBLICATION_RELEASE_BLOB, PUBLICATION_LOCATOR_BLOB,
+                                PUBLICATION_TYPED_BLOB]
+                elif path in INTERVENING_BLOBS:
+                    expected = [*history, *INTERVENING_BLOBS[path], files[path]['blob']]
+                else:
+                    expected = list(dict.fromkeys([*history, files[path]['blob']]))
+                self.assertEqual(row['source_blobs'], expected)
                 for field in ('owner', 'role', 'consumers', 'freshness'):
                     self.assertTrue(row[field], field)
         report = self.report(self.policy, self.files)
@@ -949,7 +1077,8 @@ class TrunkSourceBindingTests(unittest.TestCase):
     def test_trunk_sources_refuse_absent_sources_and_invalid_blobs(self):
         for path in self.EXPECTED:
             other = next(item for item in self.EXPECTED if item != path)
-            for mutation in ('absent_source', 'missing_blob', 'unknown_blob', 'exchanged_blob'):
+            for mutation in ('absent_source', 'missing_blob', 'missing_current_blob',
+                             'unknown_blob', 'exchanged_blob'):
                 with self.subTest(path=path, mutation=mutation):
                     policy = copy.deepcopy(self.policy)
                     self.assertIn(path, policy['documents'])
@@ -961,6 +1090,10 @@ class TrunkSourceBindingTests(unittest.TestCase):
                     elif mutation == 'missing_blob':
                         del row['source_blobs']
                         error = 'incomplete document declaration'
+                    elif mutation == 'missing_current_blob':
+                        row['source_blobs'].remove(files[path]['blob'])
+                        error = ('stale document declaration' if row['source_blobs']
+                                 else 'incomplete document declaration')
                     else:
                         files[path]['blob'] = ('0' * 40 if mutation == 'unknown_blob'
                                                else self.files[other]['blob'])

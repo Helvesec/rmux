@@ -1514,7 +1514,7 @@ fn ledger_active_size_matches_request_and_response_variant_count() {
         .iter()
         .filter(|entry| matches!(entry.status, FrameStatus::Active))
         .count();
-    // Active entries = 143 Request variants + 116 Response variants.
+    // Active entries = 143 Request variants (through C2S142) + 116 Response variants.
     assert_eq!(active_count, 143 + 116, "active ledger size mismatch");
 }
 

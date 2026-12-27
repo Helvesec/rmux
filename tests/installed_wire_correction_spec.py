@@ -9,7 +9,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from installed_wire_migration import Migration
-from installed_consumer_diagnostics import validate_wire_refusal
+from installed_consumer_diagnostics import validate_wire_refusal, wire_refusal_diagnostic
 
 
 class Package:
@@ -59,6 +59,42 @@ class Package:
 
 
 class CorrectionSpec(unittest.TestCase):
+    def test_installed_v9_reads_must_refuse_v8_before_explicit_restart(self):
+        reads = [["list-sessions"], ["has-session", "-t", "migration-0"],
+                 ["display-message", "-p", "#{pid}"]]
+        mutations = [(None, {}), ("list-sessions", {"returncode": 0}),
+                     ("has-session", {"stdout": "unexpected"}),
+                     ("display-message", {"stderr": "unrelated error"})]
+        for state, (broken, change) in itertools.product(("idle", "active"), mutations):
+            with self.subTest(state=state, broken=broken), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory).resolve()
+                shared = {}
+                old, new = (Package(root, wire, shared, fixture=False) for wire in (8, 9))
+                runner = Migration(old, new, root / "cells")
+                call = new.call
+                probes = []
+
+                def installed_call(args, env):
+                    record = call(args, env)
+                    endpoint = args[1]
+                    if shared.get(endpoint, {}).get("wire") == 8:
+                        probes.append(args[2:])
+                        record["stderr"] = wire_refusal_diagnostic(new.verify(), old.verify(), endpoint) + "\r\n"
+                        if args[2] == broken:
+                            record.update(change)
+                    return record
+
+                new.call = installed_call
+                if broken:
+                    with self.assertRaisesRegex(ValueError, broken):
+                        runner.cell(0, new, old, state)
+                    self.assertEqual(runner.current["status"], "fail")
+                else:
+                    runner.cell(0, new, old, state)
+                    self.assertEqual(probes, [["start-server"], *reads])
+                    self.assertEqual(runner.current["before"], runner.current["after_probe"])
+                self.assertNotIn(runner.current["endpoint"], shared)
+
     def test_migration_accepts_legacy_cli_with_only_short_version_option(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory).resolve()
@@ -135,6 +171,9 @@ class CorrectionSpec(unittest.TestCase):
                             posix = "'" + endpoint.replace("'", "'\\''") + "'"
                             full_helper['stderr'] = expected.replace('-S ' + advice, '-S ' + posix)
                             validate_wire_refusal(full_helper)
+                            for invalid in (endpoint, posix[:-1], '"wrong-pipe"'):
+                                with self.assertRaises(ValueError):
+                                    validate_wire_refusal({**record, "stderr": expected.replace(advice, invalid)})
                         for wrong in (expected.replace("wire version 9", "wire version 99") if published_client else
                                       expected.replace(f"incompatible protocol {daemon_wire}", "incompatible protocol 99"),
                                       expected.replace("8..=8", "8..=9") if published_client else

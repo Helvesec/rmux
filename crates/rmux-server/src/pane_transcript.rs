@@ -1,5 +1,4 @@
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Arc;
+use std::sync::{atomic::AtomicBool, Arc};
 use std::time::{Duration, Instant};
 
 use crate::clock_mode::ClockModeState;
@@ -38,6 +37,7 @@ pub(crate) use shared::{
 mod capture;
 mod modes;
 mod timers;
+pub(crate) use timers::{PaneGroundTimer, PaneSynchronizedOutputTimer};
 
 pub(crate) const PANE_INPUT_GROUND_TIMEOUT: Duration = Duration::from_secs(5);
 // A child cannot hold pane publication forever after a malformed write or
@@ -104,45 +104,9 @@ pub(crate) struct PaneTranscript {
     rename_owner: Option<WindowId>,
     process_exited: bool,
     foreground_group: Option<u32>,
-    foreground_transition_pending: bool,
+    publication_group_missing: bool,
     #[cfg(test)]
     utf8_config: Utf8Config,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) struct PaneGroundTimer {
-    pub(crate) deadline: Instant,
-    token: u64,
-}
-
-/// A uniquely owned, fail-open wake for one synchronized-output interval.
-///
-/// Timer ownership is the pending-job invariant: once this value leaves a
-/// transcript, exactly one append result, scheduler error, or worker job owns
-/// its claim. Dropping it returns the claim, so a discarded hand-off cannot
-/// leave the pane permanently unable to arm another wake.
-#[derive(Debug)]
-pub(crate) struct PaneSynchronizedOutputTimer {
-    pub(crate) deadline: Instant,
-    token: u64,
-    job_ownership: PaneSynchronizedOutputTimerJobOwnership,
-}
-
-/// The sole owner of a synchronized-output timer claim.
-///
-/// This guard deliberately is neither `Clone` nor `Copy`. It moves with the
-/// timer through each hand-off: append result, scheduler send, worker queue,
-/// and stale-job replacement. Any discarded result, failed send, queue
-/// shutdown, or unwinding panic drops the guard and releases the claim.
-#[derive(Debug)]
-struct PaneSynchronizedOutputTimerJobOwnership {
-    claimed: Arc<AtomicBool>,
-}
-
-impl Drop for PaneSynchronizedOutputTimerJobOwnership {
-    fn drop(&mut self) {
-        self.claimed.store(false, Ordering::Release);
-    }
 }
 
 #[derive(Debug, Default)]
@@ -185,6 +149,8 @@ impl PaneTranscript {
     pub(crate) fn new(limit: usize, size: TerminalSize) -> Self {
         let mut terminal = TerminalScreen::new(size, limit);
         terminal.enable_theme_events();
+        #[cfg(unix)]
+        terminal.screen_mut().enable_program_status_epochs();
         Self {
             terminal,
             control_colours: crate::control_colours::PaneControlColours::default(),
@@ -204,7 +170,7 @@ impl PaneTranscript {
             rename_owner: None,
             process_exited: false,
             foreground_group: None,
-            foreground_transition_pending: false,
+            publication_group_missing: false,
             #[cfg(test)]
             utf8_config: Utf8Config::default(),
         }
@@ -250,7 +216,19 @@ impl PaneTranscript {
     }
 
     pub(crate) fn append_bytes_with_effects(&mut self, bytes: &[u8]) -> PaneAppendResult {
-        let now = Instant::now();
+        self.append_bytes_with_effects_at(bytes, Instant::now())
+    }
+
+    fn append_bytes_with_effects_at(&mut self, bytes: &[u8], now: Instant) -> PaneAppendResult {
+        self.append_with_status_boundary(bytes, now, None)
+    }
+
+    fn append_with_status_boundary(
+        &mut self,
+        bytes: &[u8],
+        now: Instant,
+        status_boundary: Option<usize>,
+    ) -> PaneAppendResult {
         let ground_timer_expired = self.expire_ground_timer_if_due(now);
         let synchronized_output_expired = self.expire_synchronized_output_if_due(now);
         if !bytes.is_empty() {
@@ -260,6 +238,21 @@ impl PaneTranscript {
         let path_before = self.terminal.screen().path().to_owned();
         let alternate_before = self.terminal.screen().is_alternate();
         let query_colours = self.control_colours.query_colours();
+        // Keep one publication and one set of effects. The ambiguous prefix
+        // admits requests, but cannot clear results. Carry that rule over
+        // the end of a split OSC, never over the next independent report.
+        let bytes = if let Some(start) =
+            status_boundary.filter(|_| self.program_status_transition_pending())
+        {
+            let (old, fresh) = bytes.split_at(start);
+            if !old.is_empty() {
+                self.terminal.feed_with_query_colours(old, query_colours);
+            }
+            self.terminal.resume_program_status_reports();
+            fresh
+        } else {
+            bytes
+        };
         self.terminal.feed_with_query_colours(bytes, query_colours);
         let synchronized_output_started = self.terminal.take_synchronized_output_started();
         let recovery_rebase_required = ground_timer_expired
@@ -270,7 +263,7 @@ impl PaneTranscript {
         let path_changed = self.terminal.screen().path() != path_before;
         // Exit can be observed before the last buffered PTY bytes are drained.
         // Preserve done/error results but never resurrect an active dead process.
-        if self.process_exited || self.foreground_transition_pending {
+        if self.process_exited {
             self.terminal.screen_mut().expire_program_status();
         }
         let passthroughs = self.terminal.take_terminal_passthrough();
@@ -351,31 +344,39 @@ impl PaneTranscript {
         self.terminal.screen().program_status()
     }
 
-    /// Foreground process-group changes invalidate active reports even for
-    /// shells without OSC 133. This is a lifecycle heuristic, not writer identity.
+    /// A foreground change can follow the incoming job's first request.
+    /// Neither a read nor a format probe identifies the writer.
     pub(crate) fn observe_foreground_group(&mut self, group: Option<u32>) {
         let Some(group) = group.filter(|group| *group > 0) else {
             return;
         };
         if self.foreground_group.is_some_and(|old| old != group) {
-            // Bytes already queued (or read but not yet parsed) may still belong
-            // to the old group. Fail closed until that queue AND any fragmented
-            // sequence have drained; parsing them must not resurrect active state.
-            // Even an entire first report may still be in the reader's buffer.
-            // Absence of parsed records/fragments does not prove a clean drain.
-            self.foreground_transition_pending = true;
-            self.terminal.screen_mut().expire_program_status();
+            self.terminal
+                .screen_mut()
+                .begin_program_status_handoff(self.publication_group_missing);
         }
         self.foreground_group = Some(group);
+        self.publication_group_missing = false;
+    }
+
+    /// A failed publication probe leaves the whole batch unsampled.
+    /// An unavailable format probe publishes no bytes.
+    #[cfg(unix)]
+    pub(crate) fn observe_publication_group(&mut self, group: Option<u32>) {
+        self.observe_foreground_group(group);
+        self.publication_group_missing = group.is_none_or(|id| id == 0);
     }
 
     pub(crate) fn program_status_transition_pending(&self) -> bool {
-        self.foreground_transition_pending
+        self.terminal.screen().program_status_handoff_pending()
     }
 
     pub(crate) fn finish_program_status_drain(&mut self) {
-        if self.foreground_transition_pending && self.terminal.pending_bytes().is_empty() {
-            self.foreground_transition_pending = false;
+        if self.program_status_transition_pending() && self.terminal.pending_bytes_ref().is_empty()
+        {
+            self.terminal
+                .screen_mut()
+                .set_program_status_reports_suppressed(false);
         }
     }
 
@@ -458,6 +459,11 @@ impl PaneTranscript {
         self.terminal
             .screen_mut()
             .set_extended_key_policy(rmux_core::input::ExtendedKeyPolicy::from_option(value));
+    }
+
+    #[cfg(windows)]
+    pub(crate) fn set_system_conpty_output(&mut self, enabled: bool) {
+        self.terminal.set_system_conpty_output(enabled);
     }
 
     pub(crate) fn set_input_buffer_limit(&mut self, limit: usize) {
@@ -576,11 +582,15 @@ impl PaneTranscript {
     /// remains. Everything this server writes into a transcript itself - a dead
     /// pane's status, a diagnostic - goes through the common append and marks
     /// nothing.
-    pub(crate) fn append_pty_bytes_with_effects(&mut self, bytes: &[u8]) -> PaneAppendResult {
+    pub(crate) fn append_pty_bytes_with_effects(
+        &mut self,
+        bytes: &[u8],
+        status_boundary: Option<usize>,
+    ) -> PaneAppendResult {
         if !bytes.is_empty() && self.mode.is_some() {
             self.unseen_changes = true;
         }
-        self.append_bytes_with_effects(bytes)
+        self.append_with_status_boundary(bytes, Instant::now(), status_boundary)
     }
 
     pub(crate) fn mode(&self) -> u32 {

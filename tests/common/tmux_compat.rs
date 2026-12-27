@@ -46,7 +46,7 @@ pub(crate) struct TmuxCompatHarness {
 
 impl TmuxCompatHarness {
     pub(crate) fn new(label: &str) -> Result<Self, Box<dyn Error>> {
-        let rmux = CliHarness::new(label)?;
+        let rmux = CliHarness::for_socket_resolution(label)?;
         let tmux_socket_dir = rmux.tmpdir().join("tmux-sockets");
         fs::create_dir_all(&tmux_socket_dir)?;
         let tmux_socket_path = tmux_socket_dir.join("tmux.sock");

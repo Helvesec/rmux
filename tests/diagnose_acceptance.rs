@@ -208,3 +208,52 @@ fn diagnose_configuration_inventory_is_passive_bounded_and_private() -> Result<(
     }
     Ok(())
 }
+
+#[cfg(target_os = "linux")]
+#[test]
+fn diagnose_opens_each_direct_config_once() -> Result<(), Box<dyn Error>> {
+    use rustix::fs::inotify::{self, CreateFlags, ReadFlags, WatchFlags};
+    use std::mem::MaybeUninit;
+
+    let harness = CliHarness::new("diagnose-single-read")?;
+    let path = harness.tmpdir().join("direct.conf");
+    fs::write(&path, "set -g @example yes\n")?;
+    let watch = inotify::init(CreateFlags::NONBLOCK | CreateFlags::CLOEXEC)?;
+    // Include closes to prevent coalescing consecutive open events.
+    inotify::add_watch(&watch, &path, WatchFlags::OPEN | WatchFlags::CLOSE_NOWRITE)?;
+    let mut buf = [MaybeUninit::uninit(); 512];
+    let mut events = inotify::Reader::new(watch, &mut buf);
+    for format in ["--json", "--human"] {
+        let output = harness.run(&["-f", path.to_str().unwrap(), "diagnose", format])?;
+        assert!(output.status.success());
+        assert!(stdout(&output).contains("set-option"));
+        assert_eq!(events.next()?.events(), ReadFlags::OPEN);
+        assert_eq!(events.next()?.events(), ReadFlags::CLOSE_NOWRITE);
+        assert_eq!(events.next().unwrap_err(), rustix::io::Errno::WOULDBLOCK);
+    }
+    Ok(())
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn diagnose_reports_kernel_without_external_uname() -> Result<(), Box<dyn Error>> {
+    let harness = CliHarness::new("diagnose-kernel")?;
+    let uname = std::process::Command::new("uname").arg("-sr").output()?;
+    assert!(uname.status.success());
+    let expected = std::str::from_utf8(&uname.stdout)?.trim();
+    for format in ["--json", "--human"] {
+        let output = harness.run_with(&["diagnose", format], |command| {
+            command.env("PATH", harness.tmpdir());
+        })?;
+        assert!(output.status.success());
+        if format == "--json" {
+            let json: Value = serde_json::from_slice(&output.stdout)?;
+            assert_eq!(json["os"]["version"], expected);
+        } else {
+            assert!(stdout(&output)
+                .lines()
+                .any(|line| line == format!("os_version: {expected}")));
+        }
+    }
+    Ok(())
+}

@@ -1,4 +1,7 @@
 //! D413 startup assertions shared by the fifteen affected attach/send-keys cases.
+#[path = "private_endpoint.rs"]
+pub mod private_endpoint;
+
 use std::error::Error;
 use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
 use std::path::Path;
@@ -16,7 +19,7 @@ pub fn run_rmux_job_bound<const N: usize>(
 ) -> Result<(), Box<dyn Error>> {
     let mut command = Command::new(binary);
     command
-        .args(["-L", label])
+        .args(["-L", label, "-S", &private_endpoint::socket_path(label)])
         .args(args)
         .env_remove("RMUX_ALLOW_INTERNAL_DAEMON_IN_CALLER_JOB");
     let (tx, rx) = mpsc::channel();
@@ -30,7 +33,15 @@ pub fn run_rmux_job_bound<const N: usize>(
         "D392/D413 startup failed: {output:?}"
     );
     let pid_output = Command::new(binary)
-        .args(["-L", label, "display-message", "-p", "#{pid}"])
+        .args([
+            "-L",
+            label,
+            "-S",
+            &private_endpoint::socket_path(label),
+            "display-message",
+            "-p",
+            "#{pid}",
+        ])
         .output()?;
     assert!(pid_output.status.success(), "{pid_output:?}");
     assert!(

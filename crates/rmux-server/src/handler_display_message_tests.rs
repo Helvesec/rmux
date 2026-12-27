@@ -362,11 +362,11 @@ async fn client_less_display_session(
     })
     .await
     .expect("requester process installs its expected environment");
-    for (key, value) in &vars {
-        assert_eq!(
-            requester_environment.get(*key),
-            Some(value),
-            "requester fixture carries {key}"
+    for key in ["RMUX", "TMUX", "RMUX_PANE", "TMUX_PANE"] {
+        let expected = vars.iter().find_map(|(k, v)| (*k == key).then_some(v));
+        assert!(
+            requester_environment.get(key) == expected,
+            "unexpected requester environment for {key}"
         );
     }
 
@@ -440,6 +440,15 @@ async fn client_less_display_message_follows_tmux_pane_without_rmux() {
         format!("{detached}\n"),
         "TMUX naming this server with TMUX_PANE must name the pane"
     );
+}
+
+#[tokio::test]
+async fn client_less_display_message_treats_empty_rmux_as_unset() {
+    let (output, _attached, detached) = client_less_display_session("rmux-empty", |_, _, pane| {
+        vec![("RMUX", String::new()), ("TMUX_PANE", pane)]
+    })
+    .await;
+    assert_eq!(output, format!("{detached}\n"));
 }
 
 #[tokio::test]

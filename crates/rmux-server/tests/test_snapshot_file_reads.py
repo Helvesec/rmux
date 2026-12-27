@@ -29,7 +29,7 @@ class SnapshotFileReads(unittest.TestCase):
                         RMUX_DISABLE_TMUX_FALLBACK='1', SHELL='/bin/sh')
         self.log = (self.directory / 'daemon.log').open('wb')
         self.daemon = subprocess.Popen(
-            [str(BINARY), '--__internal-daemon', str(self.socket)], env=self.env,
+            [str(BINARY), '-S', str(self.socket), '-f', os.devnull, '-D'], env=self.env,
             stdin=subprocess.DEVNULL, stdout=self.log, stderr=self.log)
         self.addCleanup(self.close)
         deadline = time.monotonic() + 10

@@ -185,6 +185,37 @@ class TargetTests(unittest.TestCase):
     kinds = (('bin', 'src/bin'), ('example', 'examples'),
              ('test', 'tests'), ('bench', 'benches'))
 
+    def test_historical_manifest_is_bound_test_data_not_a_cargo_target(self):
+        path = 'tests/fixtures/release-history-0.11.0/Cargo.toml'
+        consumer = 'scripts/test_local_release_history.py'
+        data = (Path(__file__).resolve().parents[2] / path).read_bytes()
+        files = {path: {'data': data}, consumer: {'data': b''}}
+        p = policy()
+        p['files']['tests'] = [path]
+        p['cargo_manifest_fixtures'] = {path: {
+            'sha256': '5f699f255f2e06aae766523f829482778b6ff19990b9a302302ea74968514e66',
+            'consumer': consumer,
+            'evidence': 'Frozen manifest consumed as release-history test data',
+        }}
+        self.assertEqual(targets(files, p), ([], {}))
+        for mutation in ('bytes', 'consumer', 'classification', 'evidence'):
+            changed_files, changed_policy = copy.deepcopy(files), copy.deepcopy(p)
+            if mutation == 'bytes':
+                changed_files[path]['data'] += b'\n'
+            elif mutation == 'consumer':
+                del changed_files[consumer]
+            elif mutation == 'classification':
+                changed_policy['files']['tests'] = []
+            else:
+                changed_policy['cargo_manifest_fixtures'][path]['evidence'] = ''
+            with self.subTest(mutation=mutation), self.assertRaisesRegex(
+                    ValueError, 'invalid Cargo manifest fixture'):
+                targets(changed_files, changed_policy)
+        files['Cargo.toml'] = {'data': b'[package]\nname="live"\nversion="0.1.0"\n'
+                                       b'[[bin]]\nname="live"\npath="src/main.rs"\n'}
+        with self.assertRaisesRegex(ValueError, 'missing declared Cargo target: Cargo.toml'):
+            targets(files, p)
+
     def roots(self, kind, paths, name='keep', path=None, auto=False,
               edition='2021', role='production'):
         plural = 'benches' if kind == 'bench' else kind + 's'
@@ -280,7 +311,7 @@ class TreeTests(unittest.TestCase):
     def write(self, path, content):
         p = self.repo / path
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(content)
+        p.write_text(content, encoding='utf-8')
 
     def commit(self):
         self.git('add', '.')
@@ -498,7 +529,7 @@ class TreeTests(unittest.TestCase):
                         check_ratchets(delta)
                 directory = self.repo / '.git'
                 for name, report in (('before', before), ('after', after)):
-                    (directory / (name + '.json')).write_text(canonical(report))
+                    (directory / (name + '.json')).write_text(canonical(report), encoding='utf-8')
                 result = subprocess.run([sys.executable, str(Path(__file__).with_name('compare.py')),
                     '--repo', str(self.repo), '--before', str(directory / 'before.json'),
                     '--after', str(directory / 'after.json'),
@@ -544,7 +575,7 @@ class TreeTests(unittest.TestCase):
                         check_ratchets(delta)
                 directory = self.repo / '.git'
                 for name, report in (('before', before), ('after', after)):
-                    (directory / (name + '.json')).write_text(canonical(report))
+                    (directory / (name + '.json')).write_text(canonical(report), encoding='utf-8')
                 result = subprocess.run([sys.executable, str(Path(__file__).with_name('compare.py')),
                     '--repo', str(self.repo), '--before', str(directory / 'before.json'),
                     '--after', str(directory / 'after.json'),
@@ -556,14 +587,14 @@ class TreeTests(unittest.TestCase):
         self.write('src/lib.rs', '// #[path = and #[allow(dead_code)]\n' * 600)
         revision = self.commit()
         declaration = self.repo / 'declarations.json'
-        declaration.write_text(canonical(self.p))
+        declaration.write_text(canonical(self.p), encoding='utf-8')
         output = self.repo / 'report.json'
         result = subprocess.run([sys.executable, str(Path(__file__).with_name('inventory.py')),
             '--repo', str(self.repo), '--revision', revision, '--parser', str(parser()),
             '--declarations', str(declaration), '--output', str(output), '--check-size'],
             stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         self.assertEqual(result.returncode, 1, result.stderr)
-        after = json.loads(output.read_text())
+        after = json.loads(output.read_text(encoding='utf-8'))
         self.assertEqual(sum(r['occurrences'] for r in after['ratchets']['path_literal']), 600)
         command = [sys.executable, str(Path(__file__).with_name('compare.py')),
             '--repo', str(self.repo), '--before', str(output), '--after', str(output),
@@ -584,9 +615,9 @@ class TreeTests(unittest.TestCase):
     def test_release_linker_retention_has_exact_test_classification(self):
         path = 'tests/release_linker_retention_spec.py'
         root = Path(__file__).resolve().parents[2]
-        source = (root / path).read_text()
+        source = (root / path).read_text(encoding='utf-8')
         self.write(path, source)
-        declarations = json.loads(Path(__file__).with_name('declarations.json').read_text())
+        declarations = json.loads(Path(__file__).with_name('declarations.json').read_text(encoding='utf-8'))
 
         def consume():
             return scan(self.repo, self.commit(), parser(), declarations,
@@ -723,7 +754,7 @@ class TreeTests(unittest.TestCase):
         # and collection of owned children across all daemon threads.
         path = 'tests/options_bank_linux.py'
         blob = 'b53c0dc2e92cdc6a657baf6d4c01a3ca32f0bbcd'
-        p = json.loads(Path(__file__).with_name('declarations.json').read_text())
+        p = json.loads(Path(__file__).with_name('declarations.json').read_text(encoding='utf-8'))
         assigned = validate_declarations(p, {path: {'blob': blob}})
         self.assertEqual(assigned[path], 'tests')
         document = expand_declarations(p)['documents'][path]
@@ -758,9 +789,9 @@ class TreeTests(unittest.TestCase):
         # Exact maintained inputs in a Rust-free Git fixture: no parser execution.
         # Copy source bytes; never import canaries or execute their native effects.
         declaration = Path(__file__).with_name('declarations.json')
-        p = expand_declarations(json.loads(declaration.read_text()))
+        p = expand_declarations(json.loads(declaration.read_text(encoding='utf-8')))
         for path in expected:
-            self.write(path, (declaration.parents[2] / path).read_text())
+            self.write(path, (declaration.parents[2] / path).read_text(encoding='utf-8'))
         revision = self.commit()
 
         def consume(declarations):
@@ -820,6 +851,16 @@ class TreeTests(unittest.TestCase):
         self.assertTrue(any(c['production_ge_600'] for c in after['crates'].values()))
         delta = compare(self.repo, before, after)
         self.assertEqual(delta['maintained_added_outside_production'], 2)
+
+    def test_utf8_fixture_survives_git_and_inventory(self):
+        source = 'pub fn caf\u00e9() {} // \U0001f427'
+        self.write('src/lib.rs', source)
+        self.assertEqual((self.repo / 'src/lib.rs').read_bytes(), source.encode('utf-8'))
+        report = self.scan(self.commit())
+        self.assertEqual(report['errors'], [])
+        row = next(row for row in report['files'] if row['path'] == 'src/lib.rs')
+        self.assertEqual(row['counts'], {'production': 1})
+        self.assertEqual(row['physical_lines'], 1)
 
     def test_checkout_path_and_ignored_output_do_not_change_report(self):
         self.write('src/lib.rs', '#[cfg(test)] fn t() {}\npub fn p() {}')

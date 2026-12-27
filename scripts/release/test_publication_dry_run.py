@@ -27,8 +27,10 @@ class PublicationDryRunTest(unittest.TestCase):
             root = Path(directory).resolve()
             source = root / "source"
             source.mkdir()
-            for version, release_ref in [("0.10.0", "v0.10.0"),
-                                         ("1.2.3", "v1.2.3-rc.2")]:
+            for version, release_ref, failed_step in [
+                ("0.10.0", "v0.10.0", "package"),
+                ("1.2.3", "v1.2.3-rc.2", "publish"),
+            ]:
                 target = root / version
                 args = argparse.Namespace(source_sha=SHA, source_dir=source,
                     version=version, release_ref=release_ref, target_dir=target,
@@ -45,6 +47,10 @@ class PublicationDryRunTest(unittest.TestCase):
                 ]
                 metadata = {"workspace_members": [p["id"] for p in packages],
                             "packages": packages}
+                selection = ["--workspace", "--exclude", "xtask", "--locked"]
+                expected = [["package", *selection], ["publish", "--dry-run", *selection]]
+                if failed_step == "package":
+                    expected = expected[:1]
                 calls = []
 
                 def cargo(command, **kwargs):
@@ -61,11 +67,9 @@ class PublicationDryRunTest(unittest.TestCase):
                     if command[1] == "metadata":
                         self.assertIn("--locked", command)
                         return subprocess.CompletedProcess(command, 0, json.dumps(metadata), "")
-                    self.assertEqual(command[1:], ["publish", "--dry-run", "--locked",
-                                                   "--package", command[-1]])
-                    calls.append(command[-1])
-                    code = 1 if command[-1] == "rmux-bootstrap" else 0
-                    return subprocess.CompletedProcess(command, code, "", "unpublished dependency" if code else "")
+                    calls.append(command[1:])
+                    code = 1 if command[1] == failed_step else 0
+                    return subprocess.CompletedProcess(command, code, "", "verification failed" if code else "")
 
                 with patch.dict(os.environ, {"CARGO_REGISTRY_TOKEN": "fixture-secret",
                         "GITHUB_TOKEN": "fixture-secret", "SSH_AUTH_SOCK": "/identity",
@@ -75,20 +79,28 @@ class PublicationDryRunTest(unittest.TestCase):
                      patch.object(module.publisher, "registry_bytes", side_effect=AssertionError("remote access")), \
                      patch.object(module.publisher, "run_cargo", side_effect=AssertionError("live publisher")):
                     report = module.execute(args)
-                self.assertEqual(calls, ["rmux-types", "rmux-bootstrap", "rmux"])
+                self.assertEqual(calls, expected)
                 self.assertEqual(report["source_git_sha"], SHA)
                 self.assertEqual(report["release_ref"], release_ref)
                 self.assertEqual(report["version"], version)
-                self.assertEqual(report["publish_order"], calls)
+                self.assertEqual(report["publish_order"], ["rmux-types", "rmux-bootstrap", "rmux"])
                 self.assertEqual(report["workspace_dependencies"]["rmux-bootstrap"], ["rmux-types"])
-                self.assertEqual([p["exit_code"] for p in report["results"]], [0, 1, 0])
+                steps = report["workspace_steps"]
+                self.assertEqual([step["command"][1:] for step in steps], expected)
+                self.assertEqual([step["exit_code"] for step in steps], [0] * (len(expected) - 1) + [1])
+                self.assertEqual((target / steps[-1]["log"]).read_text(), "verification failed")
+                self.assertEqual([p["name"] for p in report["results"]], report["publish_order"])
+                for result in report["results"]:
+                    self.assertEqual(result["scope"], "workspace")
+                    self.assertEqual(result["exit_code"], 1)
+                    self.assertEqual(result["log"], steps[-1]["log"])
                 self.assertEqual(report["status"], "failed")
                 self.assertEqual(json.loads((target / "publication-dry-run.json").read_text()), report)
                 with patch.object(module.publisher, "validate_source_checkout", return_value=source), \
                      patch.object(module.subprocess, "run", side_effect=cargo):
                     with self.assertRaisesRegex(ValueError, "absent"):
                         module.execute(args)
-                self.assertEqual(len(calls), 3)
+                self.assertEqual(calls, expected)
 
 
 if __name__ == "__main__":

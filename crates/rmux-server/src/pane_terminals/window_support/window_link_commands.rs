@@ -295,6 +295,7 @@ impl HandlerState {
                         }
                         let mut removed_outputs =
                             self.remove_pane_outputs(runtime_session_name, pane_ids);
+                        removed_outputs.retire_memory();
                         removed_outputs.abort_output_readers();
                         self.remove_pane_lifecycles(pane_ids);
                     }

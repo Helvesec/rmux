@@ -194,14 +194,17 @@ use crate::renderer::{PaneRenderDelta, PaneRenderDeltaFrame};
 #[cfg(test)]
 pub(crate) use attach_control::release_attach_control_backlog;
 #[cfg_attr(windows, allow(unused_imports))]
-pub(crate) use attach_control::{AttachControl, AttachControlSender};
+pub(crate) use attach_control::{
+    AttachControl, AttachControlSendError, AttachControlSender, ClientExecOrderLatch,
+};
 #[cfg(any(unix, windows))]
 use attach_output_batch::{
     collect_attach_output_batch, collect_attach_output_batch_metadata, AttachOutputBatch,
 };
 #[cfg(all(any(unix, windows), feature = "web"))]
 pub(crate) use attach_transport::in_process_attach_pair;
-use attach_transport::{AttachTransport, TryAttachRead};
+pub(crate) use attach_transport::AttachTransport;
+use attach_transport::TryAttachRead;
 #[cfg(any(unix, windows))]
 use control::{
     apply_pending_attach_controls, coalesce_render_switches, preserves_live_output,
@@ -271,8 +274,10 @@ use wire::{
 
 #[cfg(any(unix, windows))]
 mod forward;
+#[cfg(all(any(unix, windows), any(all(test, unix), feature = "web")))]
+pub(crate) use forward::forward_attach;
 #[cfg(any(unix, windows))]
-pub(crate) use forward::{forward_attach, forward_attach_with_opt_ins, AttachStreamOptIns};
+pub(crate) use forward::{forward_attach_with_opt_ins, AttachStreamOptIns};
 #[cfg(any(unix, windows))]
 mod input;
 #[cfg(any(unix, windows))]
@@ -311,3 +316,5 @@ use render::{
 
 #[cfg(all(test, unix))]
 mod tests;
+
+pub(crate) mod terminal_recovery;

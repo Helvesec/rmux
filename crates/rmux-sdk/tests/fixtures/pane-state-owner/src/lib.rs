@@ -40,6 +40,32 @@ pub fn closed(pane_id: PaneId, reason: PaneStateClosedReason) -> PaneStateEvent 
     }
 }
 
+pub fn exited(
+    pane_id: PaneId,
+    reason: PaneStateClosedReason,
+    exit_status: Option<i32>,
+    exit_signal: Option<i32>,
+) -> PaneStateEvent {
+    PaneStateEvent::Exited {
+        revision: 19,
+        pane_id,
+        reason,
+        exit_status,
+        exit_signal,
+    }
+}
+
+pub fn exit_details(event: &PaneStateEvent) -> Option<(Option<i32>, Option<i32>)> {
+    match event {
+        PaneStateEvent::Exited {
+            exit_status,
+            exit_signal,
+            ..
+        } => Some((*exit_status, *exit_signal)),
+        _ => None,
+    }
+}
+
 pub fn close_label(event: &PaneStateEvent) -> Option<&'static str> {
     match event {
         PaneStateEvent::Closed { reason, .. } => Some(match reason {
@@ -88,6 +114,23 @@ mod tests {
         assert_eq!(
             source_label(foreground(ForegroundSource::Osc7).sources.pid.unwrap()),
             "OSC 7"
+        );
+    }
+
+    #[test]
+    fn exited_keeps_0_11_0_fields_and_types() {
+        for reason in [
+            PaneStateClosedReason::Exited,
+            PaneStateClosedReason::DiedKept,
+        ] {
+            for (status, signal) in [(Some(37), None), (None, Some(15)), (None, None)] {
+                let event = exited(PaneId::new(42), reason, status, signal);
+                assert_eq!(exit_details(&event), Some((status, signal)));
+            }
+        }
+        assert_eq!(
+            exit_details(&closed(PaneId::new(42), PaneStateClosedReason::Killed)),
+            None
         );
     }
 

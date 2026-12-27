@@ -17,7 +17,9 @@ mod split;
 mod split_key;
 mod transfer;
 
-use super::json_output::{list_panes_json_format, write_list_panes_json};
+use super::json_output::{
+    length_prefixed_filter_format, list_panes_json_format, write_list_panes_json,
+};
 use super::{
     cli_target_actions_enabled, expect_command_output, expect_command_success, list_session_names,
     listed_pane_index_matches_target, resolve_current_pane_target, resolve_pane_target_or_current,
@@ -78,6 +80,22 @@ pub(super) fn run_respawn_pane(
     socket_path: &Path,
 ) -> Result<i32, ExitFailure> {
     run_command_resolved(socket_path, "respawn-pane", move |connection| {
+        if let Some(target) = args.isolated {
+            use rmux_proto::{Response, RmuxError};
+
+            let request = target.respawn(args.start_directory, args.environment, args.command);
+            let response = connection
+                .roundtrip(&request)
+                .map_err(ExitFailure::from_client)?;
+            if matches!(&response, Response::Error(error) if matches!(error.error, RmuxError::ProcessStillRunning))
+            {
+                return Err(ExitFailure::new(
+                    1,
+                    "isolated launch requires an exited pane",
+                ));
+            }
+            return Ok(response);
+        }
         let target =
             resolve_pane_target_or_current(connection, args.target.as_ref(), "respawn-pane")?;
         connection
@@ -99,8 +117,11 @@ pub(super) fn run_list_panes(args: ListPanesArgs, socket_path: &Path) -> Result<
     let json = args.json;
     let default_format = list_panes_default_format(args.all_sessions, args.session_scope);
     let format = if json {
-        // ListPanesRequest applies the filter before rendering the row.
-        Some(list_panes_json_format())
+        let fields = list_panes_json_format();
+        Some(match args.filter.as_deref() {
+            Some(filter) => length_prefixed_filter_format(filter, &fields),
+            None => fields,
+        })
     } else {
         Some(list_panes_server_format(
             args.format.as_deref(),
@@ -152,7 +173,10 @@ pub(super) fn run_list_panes(args: ListPanesArgs, socket_path: &Path) -> Result<
         }
     }
     if json {
-        return write_list_panes_json(&CommandOutput::from_stdout(json_stdout));
+        return write_list_panes_json(
+            &CommandOutput::from_stdout(json_stdout),
+            args.filter.is_some(),
+        );
     }
     write_lines_output(&lines)
 }

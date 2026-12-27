@@ -279,6 +279,7 @@ impl CoalescedPopupOverlay {
             // Transfer, rather than release, the reservation: the actual attach
             // writer may remain blocked while the sender replaces the next frame.
             overlay.backlog_reservation = Some(super::AttachControlBacklogReservation {
+                oversize_clipboard: None,
                 backlog: Arc::clone(&self.backlog),
                 units,
             });

@@ -15,9 +15,9 @@ import re
 from typing import Any
 
 PROFILE = 'premerge-rehearsal-v1'
-REF = 'refs/heads/release/0.11.0'
+REF = 'refs/heads/release/0.11.1'
 REPOSITORY_ID = 1239918790
-RC_REFS = ('v0.11.0-rc.1', 'v0.11.0-rc.2')
+RC_REFS = ('v0.11.1-rc.1', 'v0.11.1-rc.2')
 PERMIT_KEYS = {
     'schema_version', 'profile', 'repository_id', 'source_git_sha',
     'source_ref', 'release_intent_id', 'allowed_release_refs',
@@ -56,7 +56,7 @@ def permit_from_text(raw: str) -> dict[str, Any]:
         if not isinstance(value[field], str) or not re.fullmatch(pattern, value[field]):
             raise ValueError(f'invalid rehearsal permit {field}')
     if value['allowed_release_refs'] != list(RC_REFS):
-        raise ValueError('rehearsal is bounded to the first two 0.11.0 RC intents')
+        raise ValueError('rehearsal is bounded to the first two 0.11.1 RC intents')
     return value
 
 
@@ -160,13 +160,13 @@ def validate_contract(root: Path) -> None:
     value = json.loads((root / '.github/release/premerge-rehearsal-contract.json').read_text())
     expected = {
         'schema_version': 1, 'profile': PROFILE, 'repository_id': REPOSITORY_ID,
-        'source_ref': REF, 'package_version': '0.11.0',
+        'source_ref': REF, 'package_version': '0.11.1',
         'allowed_release_refs': list(RC_REFS),
         'permit_repository_variable': 'RMUX_PREMERGE_REHEARSAL_PERMIT',
         'permit_requires': ['exact-squash-sha', 'automatic-scrub-report-sha256',
                             'independent-scrub-review-sha256'],
         'public_main_parent_required': True, 'run_attempt': 1, 'proof_schema_version': 2,
-        'fast_run_event': 'push', 'fast_run_branch': 'release/0.11.0',
+        'fast_run_event': 'push', 'fast_run_branch': 'release/0.11.1',
         'entry_workflows': ['.github/workflows/ci.yml', '.github/workflows/release-shadow.yml',
                             '.github/workflows/release-promotion-simulation.yml'],
         'verification_workflow': '.github/workflows/premerge-rehearsal.yml',

@@ -24,6 +24,13 @@ use windows_sys::Win32::Security::{
 #[cfg(windows)]
 use windows_sys::Win32::System::Threading::{GetCurrentProcess, OpenProcessToken};
 
+#[cfg(windows)]
+mod windows_discovery;
+#[cfg(windows)]
+pub use windows_discovery::discover_default_endpoint;
+#[cfg(windows)]
+use windows_discovery::windows_endpoint_identity;
+
 const DEFAULT_SOCKET_LABEL: &str = "default";
 #[cfg(unix)]
 const FALLBACK_SOCKET_ROOT: &str = "/tmp";
@@ -140,6 +147,20 @@ pub fn default_endpoint() -> io::Result<LocalEndpoint> {
     endpoint_for_label(DEFAULT_SOCKET_LABEL)
 }
 
+/// Checks the current default endpoint without creating or rotating discovery state.
+///
+/// Diagnostics must use this check instead of resolving the default label.
+pub fn is_default_endpoint(path: &Path) -> io::Result<bool> {
+    #[cfg(unix)]
+    {
+        Ok(default_endpoint()?.as_path() == path)
+    }
+    #[cfg(windows)]
+    {
+        crate::windows_endpoint_state::is_endpoint_for_label(path, OsStr::new(DEFAULT_SOCKET_LABEL))
+    }
+}
+
 /// Computes an RMUX endpoint for a top-level `-L` socket name.
 pub fn endpoint_for_label(label: impl AsRef<OsStr>) -> io::Result<LocalEndpoint> {
     endpoint_for_label_impl(label.as_ref())
@@ -164,15 +185,8 @@ fn non_empty_env(name: &str) -> Option<OsString> {
 
 #[cfg(windows)]
 fn endpoint_for_label_impl(label: &OsStr) -> io::Result<LocalEndpoint> {
-    let identity = IdentityResolver::current()?;
-    let UserIdentity::Sid(sid) = identity else {
-        return Err(io::Error::other(
-            "Windows identity resolver returned a non-SID identity",
-        ));
-    };
+    let (sid, integrity) = windows_endpoint_identity()?;
     let label = canonical_pipe_label_component(label);
-    let sid = pipe_component(OsStr::new(sid.as_ref()));
-    let integrity = current_integrity_label()?;
     crate::windows_endpoint_state::endpoint_for_label(OsStr::new(&label), &sid, integrity)
 }
 

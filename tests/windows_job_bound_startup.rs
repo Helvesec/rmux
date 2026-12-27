@@ -1,6 +1,9 @@
 #![cfg(windows)]
 //! D413: run unchanged in SSH's nested job and the /IT non-breakaway job.
 //! Only an actually detached daemon promises independence from enclosing jobs.
+#[path = "support/private_endpoint.rs"]
+mod private_endpoint;
+
 use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
 use std::process::{Command, Stdio};
 use std::sync::mpsc;
@@ -20,6 +23,8 @@ fn windows_job_bound_cli_capture_declares_actual_lifetime() {
         .args([
             "-L",
             &label,
+            "-S",
+            &private_endpoint::socket_path(&label),
             "-f",
             "NUL",
             "new-session",
@@ -39,7 +44,13 @@ fn windows_job_bound_cli_capture_declares_actual_lifetime() {
     let result = rx.recv_timeout(Duration::from_secs(20));
     if result.is_err() {
         let _ = Command::new(binary())
-            .args(["-L", &label, "kill-server"])
+            .args([
+                "-L",
+                &label,
+                "-S",
+                &private_endpoint::socket_path(&label),
+                "kill-server",
+            ])
             .output();
         panic!("D413 launcher capture did not finish within 20 seconds");
     }
@@ -51,7 +62,15 @@ fn windows_job_bound_cli_capture_declares_actual_lifetime() {
     );
     assert!(started.elapsed() < Duration::from_secs(20));
     let pid_output = Command::new(binary())
-        .args(["-L", &label, "display-message", "-p", "#{pid}"])
+        .args([
+            "-L",
+            &label,
+            "-S",
+            &private_endpoint::socket_path(&label),
+            "display-message",
+            "-p",
+            "#{pid}",
+        ])
         .output()
         .unwrap();
     assert!(pid_output.status.success(), "{pid_output:?}");
@@ -67,7 +86,13 @@ fn windows_job_bound_cli_capture_declares_actual_lifetime() {
     let queried =
         unsafe { IsProcessInJob(process.as_raw_handle(), std::ptr::null_mut(), &mut bound) };
     let cleanup = Command::new(binary())
-        .args(["-L", &label, "kill-server"])
+        .args([
+            "-L",
+            &label,
+            "-S",
+            &private_endpoint::socket_path(&label),
+            "kill-server",
+        ])
         .output()
         .unwrap();
     assert!(cleanup.status.success(), "{cleanup:?}");
@@ -124,7 +149,13 @@ fn windows_job_bound_readiness_declares_actual_membership() {
         unsafe { IsProcessInJob(daemon.as_raw_handle(), std::ptr::null_mut(), &mut bound) };
     let observed = unsafe { WaitForSingleObject(marker.as_raw_handle(), 0) };
     let cleanup = Command::new(binary())
-        .args(["-L", &label, "kill-server"])
+        .args([
+            "-L",
+            &label,
+            "-S",
+            &private_endpoint::socket_path(&label),
+            "kill-server",
+        ])
         .output()
         .unwrap();
     assert!(cleanup.status.success(), "{cleanup:?}");

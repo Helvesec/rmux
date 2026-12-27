@@ -12,6 +12,9 @@ import unittest
 from pathlib import Path
 from release_docs_allowlist import BENCHMARK_ASSETS
 
+from test_release_docs_neighbors import (assert_historical_guide_gate,
+                                        copy_public_guide_witnesses)
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -72,6 +75,7 @@ class ReleaseDocsAllowlist(unittest.TestCase):
                 target = repo / path
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(ROOT / path, target)
+            copy_public_guide_witnesses(repo)
             (repo / ".github/release/docs-allowlist.json").write_text(json.dumps(policy))
             for name in ("no-network-in-runtime.sh", "check-platform-neutrality.sh",
                          "no-debug-assert-side-effects.sh"):
@@ -184,9 +188,18 @@ class ReleaseDocsAllowlist(unittest.TestCase):
             head = git("rev-parse", "HEAD").stdout.strip()
             self.assertEqual(git("rev-parse", "--is-shallow-repository").stdout.strip(), "true")
             self.assertNotEqual(git("cat-file", "-t", source).returncode, 0)
+            # Public commit/tree witnesses bind the exact historical guide
+            # bytes even when checkout has no historical objects.
+            public = gate()
+            self.assertEqual(public.returncode, 0, public.stdout + public.stderr)
+            self.assertIn("release-docs-allowlist=ok", public.stdout)
+            manifest_path = repo / "public-archive/manifest.json"
+            manifest_bytes = manifest_path.read_bytes()
+            manifest = json.loads(manifest_bytes)
+            del manifest["guide_source_objects"]
+            manifest_path.write_text(json.dumps(manifest))
             red = gate()
-            self.assertEqual(red.returncode, 1, red.stdout + red.stderr)
-            self.assertIn(source, red.stderr)
+            assert_historical_guide_gate(self, red, repo, source, present=False)
 
             depths = {}
             for workflow, job in checkouts:
@@ -205,10 +218,18 @@ class ReleaseDocsAllowlist(unittest.TestCase):
             recovered = git("fetch", "--quiet", "--unshallow", "--tags", "origin", tested)
             self.assertEqual(recovered.returncode, 0, recovered.stderr)
             self.assertEqual(git("rev-parse", "HEAD").stdout.strip(), head)
-            self.assertEqual(git("cat-file", "-t", source).stdout.strip(), "commit")
-            green = gate()
-            self.assertEqual(green.returncode, 0, green.stdout + green.stderr)
-            self.assertIn("release-docs-allowlist=ok", green.stdout)
+            historical = git("cat-file", "-t", source)
+            if historical.returncode == 0:
+                self.assertEqual(historical.stdout, "commit\n")
+                assert_historical_guide_gate(self, gate(), repo, source, present=True)
+            else:
+                self.assertEqual(historical.returncode, 128, historical.stderr)
+                self.assertEqual(historical.stdout, "")
+                self.assertEqual(historical.stderr,
+                                 "fatal: git cat-file: could not get object info\n")
+                assert_historical_guide_gate(self, gate(), repo, source, present=False)
+            manifest_path.write_bytes(manifest_bytes)
+            assert_historical_guide_gate(self, gate(), repo, source, present=True)
 
     def test_existing_hygiene_gate_rejects_unqualified_release_claims(self):
         audit = ROOT / ".rmux-audit" / "s3-113"
@@ -404,6 +425,7 @@ with patch.object(candidate_identity, "source_identity"), \\
                                 "README.md", "docs/README.md", "docs/benchmarks.md",
                                 "docs/benchmarks", "docs/windows.md", "docs/terminal-graphics.md", ".github"],
                                check=True)
+                copy_public_guide_witnesses(repo)
                 shutil.copy2(ROOT / "scripts/qualification_recipe.py", repo / "scripts")
                 bin_dir = repo / ".rmux-audit/bin"
                 bin_dir.mkdir(parents=True)

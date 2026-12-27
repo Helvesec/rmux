@@ -73,59 +73,10 @@
       }
     },
     {
-      "members": {
-        "docs/scope/v28/README.md": [
-          "1081127f41d1357b08bd19d6029b01ecc2510a41"
-        ],
-        "docs/scope/v28/acquisitions.json": [
-          "ba867ab54a87151ef673af343e0d7f1ed5c0de58",
-          "d7695541ad63a6293901022429a398917cfc4280"
-        ],
-        "docs/scope/v28/architecture.json": [
-          "b7968e81057d16ce06548069a3283882343eb960"
-        ],
-        "scripts/source-inventory/budgets.json": [
-          "cbf726a52e18525c71293bf01ebd0c17599a6843",
-          "631967ed6ed1e74f0d6398b3bcc0bde0a4501529"
-        ],
-        "docs/scope/v28/contracts.json": [
-          "37b9c27623ac44ee491a5c573747e9de01f2b01f",
-          "82853f43443a8c1fd3a72dfaecf34fc58c3aeed5"
-        ],
-        "docs/scope/v28/github-current.json": [
-          "a6219d3fa0977e72065d5f67a60c66b1de1a2483"
-        ],
-        "docs/scope/v28/github/2026-09-27/RECEIPTS.json": [
-          "bd388141a9171cd6d9884f05a4648a978d96d83f"
-        ],
-        "docs/scope/v28/github/2026-09-27/page-01.json": [
-          "d2c10acf772179fff871b29c04d30983ee25fbdd"
-        ],
-        "docs/scope/v28/github/2026-09-27/page-02.json": [
-          "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
-        ],
-        "docs/scope/v28/historical-issues-2026-08-25.json": [
-          "17a34145d9c24316c3dc59ec6642d9fd222213d9",
-          "97ee555160a959bf6a35211ab909fb119d4633be"
-        ],
-        "docs/scope/v28/issues.json": [
-          "ce1262a50c5cf5634514d3d3c24534e2b44548bf"
-        ],
-        "docs/scope/v28/ledger.json": [
-          "8c82713b9153379f27fd25c62830cf472ec53df8",
-          "ab47d321c0fbe81c46683b0748de7ba1c086298c"
-        ],
-        "docs/scope/v28/rubric-source.json": [
-          "1f64ed4b56e1e40f7c4e4c078e6bf6bc7a70c35b",
-          "56db6c6661467339e84a950fe8b644f506d002df"
-        ]
-      },
+      "members": {},
       "responsibility": {
         "basis": "maintained declaration",
-        "consumers": [
-          "docs/scope/v28/README.md",
-          "docs/scope/v28/ledger.json"
-        ],
+        "consumers": [],
         "freshness": "Exact22bc6ef blob; dated reference; semantic maintenance duty remains manual",
         "owner": "L3 scope maintainer; accepted R1-063 static dossier",
         "role": "Dated static scope/issue/archive/contract reference. Validator deliberately not integrated; no executable gate inferred."
@@ -182,62 +133,6 @@
     },
     {
       "members": {
-        "scripts/source-inventory/budget/README.md": [
-          "85c3d09a6ac3a1e0e2da10fda134591a395a86a9"
-        ],
-        "scripts/source-inventory/budget/accounting.py": [
-          "3f072e44741151051cf075c06f36b8b47718a3b6"
-        ],
-        "scripts/source-inventory/budget/common.py": [
-          "51edd28aaca25ce1683a343bc4ea8574ddae932d"
-        ],
-        "scripts/source-inventory/budget/input-contract.json": [
-          "cae0f8288ff7b995e71f2dc2d293d51085178dab"
-        ],
-        "scripts/source-inventory/budget/linux_common.py": [
-          "1f8623196e09895aabb21f5d94be084ef50795e1",
-          "e02bdade236780c35d03364ca9fbc10e20406ace",
-          "8fca1a925792df36c336aa2f20238a9ff86f2849"
-        ],
-        "scripts/source-inventory/budget/maintenance-policy.json": [
-          "8334dd762d707c89c8a3a7403832b4ab162fabb7"
-        ],
-        "scripts/source-inventory/budget/measure.py": [
-          "7e637081d90ead444415390758e44f2729a74861"
-        ],
-        "scripts/source-inventory/budget/metrics.rs": [
-          "6652209a3f5bac700b022dafb51111f9492fc652"
-        ],
-        "scripts/source-inventory/budget/population.py": [
-          "b733d38c0592d4dabcb8e79122120987eef46817"
-        ],
-        "scripts/source-inventory/budget/prepare_run.py": [
-          "affdcff794fc2b3d8230165b982089e180bcde66",
-          "2fd954b3411310fa28365cf551e6a648a9c610b6"
-        ],
-        "scripts/source-inventory/budget/projection.py": [
-          "d015f6ea49955e9a9a7d18abb3ec40ff63cf58dc"
-        ],
-        "scripts/source-inventory/budget/qualify_metrics.py": [
-          "121fe65f98083316fdfc77d35b1167752d0a0909"
-        ],
-        "scripts/source-inventory/budget/qualify_parser.py": [
-          "f45b3bb754473980f4a60235aea0ada96fe52700"
-        ],
-        "scripts/source-inventory/budget/ratchet.py": [
-          "48fcde1b0be289e0165f28fb0840e8027b82955d"
-        ],
-        "scripts/source-inventory/budget/recipes.py": [
-          "52a2375349f4423a248747a5413d59217ed2ad8c"
-        ],
-        "scripts/source-inventory/budget/remote_static.py": [
-          "7d31ba77b8335ff4c70d13ed8762dad5543f78d2",
-          "03b79db761c04a9632f0e1f6ba1f38850a44539c"
-        ],
-        "scripts/source-inventory/budget/test_budget.py": [
-          "9a7928f74284aacc59ba694dc6166727606cb4ca",
-          "cb46b6b99954300eb74fba37835a8e0631427beb"
-        ],
         "scripts/source-inventory/src/template.rs": [
           "398d5d3001f42548d221cf26d07a628a9d42d297"
         ]
@@ -245,8 +140,6 @@
       "responsibility": {
         "basis": "maintained declaration",
         "consumers": [
-          "scripts/source-inventory/budget/prepare_run.py",
-          "scripts/source-inventory/budget/measure.py",
           "canonical budget accounting, build recipes and qualification tests"
         ],
         "freshness": "Exact Git blob at this policy version; semantic review remains manual and candidate acceptance remains independent",
@@ -1321,6 +1214,22 @@
         "1946aa6fe58ac261893ef213e664563b2582b0c2"
       ]
     },
+    "docs/release/0.11.1.md": {
+      "basis": "maintained declaration",
+      "consumers": [
+        "docs/migration/0.10-to-0.11.md",
+        "scripts/test_release_migration_docs.py"
+      ],
+      "freshness": "Handwritten 0.11.1 candidate notes compared with published 0.11.0 sources. inventory.py checks this exact source blob. Release and migration documentation maintainers review scope, compatibility warnings and qualification limits manually; no final qualification or publication is certified.",
+      "owner": "RMUX release and migration documentation maintainers",
+      "role": "Maintained draft 0.11.1 release notes: upgrade break, proposed scope, qualification limits, channels, signatures, known Windows issues and deferred work; no final release or qualification claim.",
+      "source": [
+        "docs/release/0.11.1.md"
+      ],
+      "source_blobs": [
+        "405cb6ccf681f8376fbe477f238392f182b86398"
+      ]
+    },
     "docs/scripting-sdk.md": {
       "basis": "maintained declaration",
       "consumers": [
@@ -1733,7 +1642,7 @@
       ],
       "freshness": "D562/S1174 active common pair declaration only: before f402ccf18e46eeaec22a33111124a91d171d4b8c (path absent), after 0e5ec4a677f0b7ff30a3c3136f95e2c33546d68f (exact source_blobs below); identical files assignments on both sides; independent non-author review and policy landing required before measurement.",
       "owner": "RMUX surface tooling maintainers",
-      "role": "D562 ACTIVE \u2014 Tooling : reconna\u00eet les cas de conformit\u00e9 dans les sources pour le contr\u00f4le de surface, sans ex\u00e9cuter ces cas.",
+      "role": "D562 ACTIVE — Tooling : reconnaît les cas de conformité dans les sources pour le contrôle de surface, sans exécuter ces cas.",
       "source": [
         "scripts/surface_conformance.py"
       ],
@@ -1750,7 +1659,7 @@
       ],
       "freshness": "D562/S1174 active common pair declaration only: before f402ccf18e46eeaec22a33111124a91d171d4b8c (path absent), after 0e5ec4a677f0b7ff30a3c3136f95e2c33546d68f (exact source_blobs below); identical files assignments on both sides; independent non-author review and policy landing required before measurement.",
       "owner": "RMUX surface tooling maintainers",
-      "role": "D562 ACTIVE \u2014 Tooling : exporte et valide la projection des registres de surface, sans participer au runtime RMUX.",
+      "role": "D562 ACTIVE — Tooling : exporte et valide la projection des registres de surface, sans participer au runtime RMUX.",
       "source": [
         "scripts/surface_manifest.py"
       ],
@@ -1766,7 +1675,7 @@
       ],
       "freshness": "D562/S1174 active common pair declaration only: before f402ccf18e46eeaec22a33111124a91d171d4b8c (path absent), after 0e5ec4a677f0b7ff30a3c3136f95e2c33546d68f (exact source_blobs below); identical files assignments on both sides; independent non-author review and policy landing required before measurement.",
       "owner": "RMUX surface tooling maintainers",
-      "role": "D562 ACTIVE \u2014 Tooling : lit les registres propri\u00e9taires et projette leurs identit\u00e9s et m\u00e9tadonn\u00e9es pour la validation.",
+      "role": "D562 ACTIVE — Tooling : lit les registres propriétaires et projette leurs identités et métadonnées pour la validation.",
       "source": [
         "scripts/surface_sources.py"
       ],
@@ -1783,7 +1692,7 @@
       ],
       "freshness": "D562/S1174 active common pair declaration only: before f402ccf18e46eeaec22a33111124a91d171d4b8c (path absent), after 0e5ec4a677f0b7ff30a3c3136f95e2c33546d68f (exact source_blobs below); identical files assignments on both sides; independent non-author review and policy landing required before measurement.",
       "owner": "RMUX surface tooling maintainers",
-      "role": "D562 ACTIVE \u2014 Tooling : analyse la grammaire litt\u00e9rale ferm\u00e9e des registres utilis\u00e9e par les lecteurs de surface.",
+      "role": "D562 ACTIVE — Tooling : analyse la grammaire littérale fermée des registres utilisée par les lecteurs de surface.",
       "source": [
         "scripts/surface_syntax.py"
       ],
@@ -1893,7 +1802,7 @@
       ],
       "freshness": "D562/S1174 active common pair declaration only: before f402ccf18e46eeaec22a33111124a91d171d4b8c (path absent), after 0e5ec4a677f0b7ff30a3c3136f95e2c33546d68f (exact source_blobs below); identical files assignments on both sides; independent non-author review and policy landing required before measurement.",
       "owner": "RMUX surface test maintainers",
-      "role": "D562 ACTIVE \u2014 Tests : v\u00e9rifie les liens de conformit\u00e9 et le rejet des t\u00e9moins Rust ou Python d\u00e9sactiv\u00e9s.",
+      "role": "D562 ACTIVE — Tests : vérifie les liens de conformité et le rejet des témoins Rust ou Python désactivés.",
       "source": [
         "scripts/test_surface_conformance.py"
       ],
@@ -1908,7 +1817,7 @@
       ],
       "freshness": "D562/S1174 active common pair declaration only: before f402ccf18e46eeaec22a33111124a91d171d4b8c (path absent), after 0e5ec4a677f0b7ff30a3c3136f95e2c33546d68f (exact source_blobs below); identical files assignments on both sides; independent non-author review and policy landing required before measurement.",
       "owner": "RMUX surface test maintainers",
-      "role": "D562 ACTIVE \u2014 Tests : v\u00e9rifie que les fixtures de conformit\u00e9 initialisent leurs parents dans une source fra\u00eeche.",
+      "role": "D562 ACTIVE — Tests : vérifie que les fixtures de conformité initialisent leurs parents dans une source fraîche.",
       "source": [
         "scripts/test_surface_fresh_fixtures.py"
       ],
@@ -1923,7 +1832,7 @@
       ],
       "freshness": "D562/S1174 active common pair declaration only: before f402ccf18e46eeaec22a33111124a91d171d4b8c (path absent), after 0e5ec4a677f0b7ff30a3c3136f95e2c33546d68f (exact source_blobs below); identical files assignments on both sides; independent non-author review and policy landing required before measurement.",
       "owner": "RMUX surface test maintainers",
-      "role": "D562 ACTIVE \u2014 Tests : contr\u00f4le la projection d\u00e9terministe des huit registres et la validation des exports conserv\u00e9s.",
+      "role": "D562 ACTIVE — Tests : contrôle la projection déterministe des huit registres et la validation des exports conservés.",
       "source": [
         "scripts/test_surface_manifest.py"
       ],
@@ -1938,7 +1847,7 @@
       ],
       "freshness": "D562/S1174 active common pair declaration only: before f402ccf18e46eeaec22a33111124a91d171d4b8c (path absent), after 0e5ec4a677f0b7ff30a3c3136f95e2c33546d68f (exact source_blobs below); identical files assignments on both sides; independent non-author review and policy landing required before measurement.",
       "owner": "RMUX surface test maintainers",
-      "role": "D562 ACTIVE \u2014 Tests : exerce les mutations adverses des sources et exports que la projection doit refuser.",
+      "role": "D562 ACTIVE — Tests : exerce les mutations adverses des sources et exports que la projection doit refuser.",
       "source": [
         "scripts/test_surface_manifest_rejections.py"
       ],
@@ -2388,7 +2297,7 @@
       ],
       "freshness": "D562/S1174 active common pair only: f402ccf18e46eeaec22a33111124a91d171d4b8c -> bfb8dfb76e388262ca6f24e4c8b3f0dd5279f1ba; 0e5ec4a677f0b7ff30a3c3136f95e2c33546d68f -> 2a1c302e312d2860daa540233ef0406f0e301be2. These exact historical/current bindings are pair inputs, not the trunk default. Independent review and policy landing precede measurement; semantic responsibility remains manual.",
       "owner": "RMUX maintainers",
-      "role": "Exercise byte-exact R2 archival, publication attribution, history and locator mutations, including each revision\u2019s own path regressions.",
+      "role": "Exercise byte-exact R2 archival, publication attribution, history and locator mutations, including each revision’s own path regressions.",
       "source": [
         "tests/pin_proof_publication_spec.py"
       ],
@@ -2419,7 +2328,7 @@
       ],
       "freshness": "D562/S1174 active common pair only: f402ccf18e46eeaec22a33111124a91d171d4b8c -> 2632294bc301a902f0fcc92633c84bf670094633; 0e5ec4a677f0b7ff30a3c3136f95e2c33546d68f -> c2905020001cbb0c3276f972e0a7c631c9112d44. These exact historical/current bindings are pair inputs, not the trunk default. Independent review and policy landing precede measurement; semantic responsibility remains manual.",
       "owner": "RMUX benchmark provenance test maintainers",
-      "role": "Exercise D155/D157 pin-chain regressions, real-chain ancestry and historical AST controls, including each revision\u2019s own path regressions.",
+      "role": "Exercise D155/D157 pin-chain regressions, real-chain ancestry and historical AST controls, including each revision’s own path regressions.",
       "source": [
         "tests/pin_revisions_spec.py"
       ],
@@ -2497,7 +2406,7 @@
       ],
       "freshness": "D562/S1174 active common pair declaration only: before f402ccf18e46eeaec22a33111124a91d171d4b8c (path absent), after 0e5ec4a677f0b7ff30a3c3136f95e2c33546d68f (exact source_blobs below); identical files assignments on both sides; independent non-author review and policy landing required before measurement.",
       "owner": "RMUX startup test maintainers",
-      "role": "D562 ACTIVE \u2014 Tests : ex\u00e9cute sur des Output synth\u00e9tiques les assertions des appelants Windows, sans preuve native.",
+      "role": "D562 ACTIVE — Tests : exécute sur des Output synthétiques les assertions des appelants Windows, sans preuve native.",
       "source": [
         "tests/startup_stderr_order_spec.py"
       ],
@@ -2512,7 +2421,7 @@
       ],
       "freshness": "D562/S1174 active common pair declaration only: before f402ccf18e46eeaec22a33111124a91d171d4b8c (path absent), after 0e5ec4a677f0b7ff30a3c3136f95e2c33546d68f (exact source_blobs below); identical files assignments on both sides; independent non-author review and policy landing required before measurement.",
       "owner": "RMUX copy viewport test maintainers",
-      "role": "D562 ACTIVE \u2014 Specifications : conserve les lignes attendues de l\u2019oracle tmux 3.7b macOS bash pour le test copy-viewport.",
+      "role": "D562 ACTIVE — Specifications : conserve les lignes attendues de l’oracle tmux 3.7b macOS bash pour le test copy-viewport.",
       "source": [
         "tests/tmux_compat_surface_matrix/copy_viewport/fixtures/macos-bash-top.json"
       ],
@@ -3057,19 +2966,7 @@
       "docs/platform-neutrality-budget.md",
       "docs/program-status.md",
       "docs/release/0.11.0.md",
-      "docs/scope/v28/README.md",
-      "docs/scope/v28/acquisitions.json",
-      "docs/scope/v28/architecture.json",
-      "scripts/source-inventory/budgets.json",
-      "docs/scope/v28/contracts.json",
-      "docs/scope/v28/github-current.json",
-      "docs/scope/v28/github/2026-09-27/RECEIPTS.json",
-      "docs/scope/v28/github/2026-09-27/page-01.json",
-      "docs/scope/v28/github/2026-09-27/page-02.json",
-      "docs/scope/v28/historical-issues-2026-08-25.json",
-      "docs/scope/v28/issues.json",
-      "docs/scope/v28/ledger.json",
-      "docs/scope/v28/rubric-source.json",
+      "docs/release/0.11.1.md",
       "docs/scripting-sdk.md",
       "docs/tmux-compat-decisions.md",
       "docs/validation/reference-contracts.md",
@@ -3078,7 +2975,6 @@
       "scripts/bench/INSTRUMENTATION-MIGRATION.md",
       "scripts/public-api-gate.md",
       "scripts/source-inventory/README.md",
-      "scripts/source-inventory/budget/README.md",
       "tests/OPTIONS-BANK.md",
       "tests/input_paste_escape_darwin.md",
       "docs/release/publication-runbook.md"
@@ -3437,7 +3333,6 @@
       "crates/rmux-sdk/tests/fixtures/web-theme-owner/Cargo.toml",
       "crates/rmux-server/src/pane_terminals/native_resize_child.py",
       "scripts/bench/test_cutoff_consumers.py",
-      "scripts/source-inventory/budget/test_budget.py",
       "scripts/source-inventory/test_inventory.py",
       "scripts/source-inventory/test_parser_environment.py",
       "scripts/source-inventory/test_core_ratchets.py",
@@ -3590,7 +3485,6 @@
       "tests/renumber_windows_darwin_checks.py",
       "tests/renumber_windows_reference.py",
       "tests/sbom_contracts_python_floor_spec.py",
-      "tests/scope_contract_spec.py",
       "tests/security_support_policy_spec.py",
       "tests/shell_marks_reference.py",
       "tests/synchronize_panes_darwin.py",
@@ -3617,7 +3511,6 @@
       "scripts/check_candidate_cleanup.py",
       "scripts/check_candidate_direct.py",
       "scripts/check_candidate_override.py",
-      "scripts/fixtures/external_harness_environment_regression.py",
       "scripts/fixtures/native_input_windows_missing_loads.json",
       "scripts/fixtures/native_input_windows_reused_pid.json",
       "scripts/test_candidate_authenticated_generation.py",
@@ -3637,8 +3530,6 @@
       "scripts/test_candidate_depinfo_paths.py",
       "scripts/test_candidate_doctest_runner.py",
       "scripts/test_candidate_empty_metadata.py",
-      "scripts/test_candidate_external_fixture.py",
-      "scripts/test_candidate_external_harness_gate.py",
       "scripts/test_candidate_gate_fixtures.py",
       "scripts/test_candidate_generated_retention.py",
       "scripts/test_candidate_identity.py",
@@ -4107,20 +3998,6 @@
       "scripts/smoke-unix-deep.sh",
       "scripts/smoke-unix.sh",
       "scripts/source-inventory/Cargo.toml",
-      "scripts/source-inventory/budget/accounting.py",
-      "scripts/source-inventory/budget/common.py",
-      "scripts/source-inventory/budget/input-contract.json",
-      "scripts/source-inventory/budget/linux_common.py",
-      "scripts/source-inventory/budget/maintenance-policy.json",
-      "scripts/source-inventory/budget/measure.py",
-      "scripts/source-inventory/budget/population.py",
-      "scripts/source-inventory/budget/prepare_run.py",
-      "scripts/source-inventory/budget/projection.py",
-      "scripts/source-inventory/budget/qualify_metrics.py",
-      "scripts/source-inventory/budget/qualify_parser.py",
-      "scripts/source-inventory/budget/ratchet.py",
-      "scripts/source-inventory/budget/recipes.py",
-      "scripts/source-inventory/budget/remote_static.py",
       "scripts/source-inventory/compare.py",
       "scripts/source-inventory/markdown-decisions.json",
       "scripts/source-inventory/declarations.json",
@@ -4132,7 +4009,6 @@
       "scripts/tmux-compat-linux-check.py",
       "scripts/toml_reader.py",
       "scripts/unsafe-check.sh",
-      "scripts/validate-scope.py",
       "scripts/validate-winget-manifest.ps1",
       "scripts/validation/contracts.py",
       "scripts/validation/poison.py",
@@ -4452,10 +4328,6 @@
     "scripts/fixtures/web_no_listener_sdk.rs": {
       "evidence": "Maintained standalone SDK acceptance fixture for direct source-qualified compilation; frozen no-listener list/lookup/stop/stop-all proof, SHA256 c971615ada42d004e931bd38da94f2b4d8f73c4d31ec7dece65d2a4fee0f04d0; no Cargo auto-target or native result asserted.",
       "role": "tests"
-    },
-    "scripts/source-inventory/budget/metrics.rs": {
-      "evidence": "scripts/source-inventory/budget/recipes.py metrics operation copies this explicit entry point into the locked standalone tooling package",
-      "role": "tooling"
     },
     "tests/fixtures/installed-consumers/ratatui.rs": {
       "evidence": "scripts/installed_consumer_checks.py creates isolated fixture package",

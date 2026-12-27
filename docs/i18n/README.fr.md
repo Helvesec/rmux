@@ -113,7 +113,7 @@ Utilisez `rmux -V` pour connaître la version installée.
 
 | Plateforme / gestionnaire | Commande |
 | :--- | :--- |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="../install/apple.svg"><img src="../install/apple-light.svg" width="28" alt="macOS"></picture> / Homebrew | `brew install Helvesec/rmux/rmux` |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="../install/apple.svg"><img src="../install/apple-light.svg" width="28" alt="macOS"></picture> / [Homebrew Core](https://formulae.brew.sh/formula/rmux) (0.11.0) | `brew install rmux` |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/windows.svg"><img src="../install/windows-light.svg" width="28" alt="Windows"></picture> / WinGet (0.11 en attente) | `winget install rmux` |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/windows.svg"><img src="../install/windows-light.svg" width="28" alt="Windows"></picture> / Scoop | `scoop bucket add rmux https://github.com/Helvesec/scoop-rmux && scoop install rmux` |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/windows.svg"><img src="../install/windows-light.svg" width="28" alt="Windows"></picture> / Chocolatey | `choco install rmux` |
@@ -128,9 +128,8 @@ Conservez l'archive complète et lancez son `install.sh` ou son `install.ps1`.
 
 Le tap Homebrew, APT, DNF, Scoop, Cargo et
 [Chocolatey](https://community.chocolatey.org/packages/rmux/0.11.0) fournissent la 0.11.0.
-[WinGet](https://github.com/microsoft/winget-pkgs/pull/494018) et
-[Homebrew Core](https://github.com/Homebrew/homebrew-core/pull/329023) sont
-encore en 0.10.0. En attendant, utilisez le tap ou le téléchargement direct.
+[WinGet](https://github.com/microsoft/winget-pkgs/pull/494018) propose encore la 0.10.0.
+Pour installer la 0.11.0 sous Windows, utilisez Scoop, Chocolatey ou le téléchargement direct.
 Le [guide Windows](../windows.md) couvre l'installation et la suppression du ZIP.
 
 <a id="claude-teammate-mode"></a>

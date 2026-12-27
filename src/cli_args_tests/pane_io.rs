@@ -56,6 +56,50 @@ fn respawn_pane_accepts_kill_directory_environment_and_command() {
 }
 
 #[test]
+fn isolated_respawn_requires_a_stable_pane_and_explicit_command() {
+    use rmux_proto::{PaneId, PaneTargetRef, Request, SessionName};
+
+    let cli = parse_args(&[
+        "respawn-pane",
+        "--isolated",
+        "alpha:%0",
+        "--",
+        "program name",
+        "-k",
+        "$HOME",
+    ])
+    .unwrap();
+    let Some(super::super::Command::RespawnPane(args)) = cli.command else {
+        panic!("expected RespawnPane");
+    };
+    assert!(!args.kill);
+    assert_eq!(args.command, ["program name", "-k", "$HOME"]);
+    let Request::PaneRespawn(request) = args.isolated.unwrap().respawn(None, vec![], args.command)
+    else {
+        panic!("expected stable-ID request");
+    };
+    assert_eq!(
+        request.target,
+        PaneTargetRef::by_id(SessionName::new("alpha").unwrap(), PaneId::new(0))
+    );
+
+    for tail in [
+        &["alpha:%0"][..],
+        &["alpha:%0", "-k", "true"],
+        &["alpha:%0", "-t", "other", "true"],
+        &["alpha:0.0", "true"],
+        &["alpha:1.%0", "true"],
+        &[":%0", "true"],
+        &["alpha:%+1", "true"],
+        &["alpha:%4294967296", "true"],
+    ] {
+        let mut arguments = vec!["respawn-pane", "--isolated"];
+        arguments.extend_from_slice(tail);
+        assert!(parse_args(&arguments).is_err(), "{tail:?}");
+    }
+}
+
+#[test]
 fn display_panes_accepts_duration_no_command_and_template_flags() {
     let cli = parse_args(&[
         "display-panes",

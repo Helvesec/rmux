@@ -49,6 +49,7 @@ impl RequestHandler {
             detached_event: None,
             session_name,
             client_name,
+            detach_exec_refused: false,
         }
     }
 

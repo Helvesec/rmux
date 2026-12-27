@@ -5,7 +5,7 @@ use crate::input::{CellState, InputEndType, ScreenWriter};
 use crate::kitty_keyboard::{Control, Effect};
 use crate::TerminalPassthrough;
 
-use super::Screen;
+use super::{ProgramStatusPolicy, Screen};
 
 mod alternate;
 mod metadata;
@@ -538,16 +538,16 @@ impl ScreenWriter for Screen {
     fn osc_reset_bg(&mut self) {}
     fn osc_reset_cursor(&mut self) {}
     fn osc_shell_integration(&mut self, data: &str) {
-        // tmux 3.7b consumes A/C as line marks. B/D carry no public state.
-        // Accept extension parameters, but require a complete command token.
-        let output = match crate::input::ShellMark::parse(data) {
-            Some(crate::input::ShellMark::Prompt) => {
-                // OSC 7501: a new prompt expires active and idle reports.
-                self.expire_program_status();
-                false
-            }
-            Some(crate::input::ShellMark::Output) => true,
-            _ => return,
+        use crate::input::ShellMark;
+        let Some(mark) = ShellMark::parse(data) else {
+            return;
+        };
+        self.advance_program_status_epoch(mark);
+        // Only A/C carry line metadata. D affects program status alone.
+        let output = match mark {
+            ShellMark::Prompt => false,
+            ShellMark::Output => true,
+            ShellMark::Finished => return,
         };
         if let Some(line) = self.grid.visible_line_mut(self.cursor_y) {
             line.mark_shell_line(output);
@@ -557,7 +557,19 @@ impl ScreenWriter for Screen {
         true
     }
     fn osc_program_status(&mut self, data: &str, end: InputEndType) {
-        self.program_status.report(data, end == InputEndType::Bel);
+        match self.program_status_policy {
+            ProgramStatusPolicy::Accept => {
+                self.program_status.report(data, end == InputEndType::Bel)
+            }
+            ProgramStatusPolicy::RequestsOnly => self.osc_ambiguous_program_status(data, end),
+            ProgramStatusPolicy::Suppress => {}
+        }
+    }
+    fn osc_ambiguous_program_status(&mut self, data: &str, end: InputEndType) {
+        if self.program_status_policy != ProgramStatusPolicy::Suppress {
+            self.program_status
+                .report_request(data, end == InputEndType::Bel);
+        }
     }
 }
 

@@ -2,6 +2,8 @@
 
 use rmux_types::TerminalSize;
 
+pub mod recovery;
+
 /// Returns the current terminal size, when the platform exposes it.
 #[must_use]
 pub fn current_size() -> Option<TerminalSize> {

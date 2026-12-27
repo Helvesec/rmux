@@ -12,6 +12,45 @@ from unittest.mock import patch
 
 import public_cut as cut
 import public_cut_registry as registry
+import source_inventory_replay as inventory
+
+
+class InventoryRouting(unittest.TestCase):
+    def test_relocation_guard_is_an_exact_pair(self):
+        before = '6d289e0597ec493c823cc6d682b08eb514af5f17'
+        name = 'relocation_chain.py'
+        path = 'scripts/source-inventory/' + name
+        current = (inventory.ROOT / path).read_bytes()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / path).parent.mkdir(parents=True)
+            (root / path).write_bytes(current)
+            with patch.object(inventory, 'ROOT', root), patch.object(
+                    inventory, 'PUBLIC_HISTORY', {}), patch.object(
+                    inventory, 'HISTORY_TOOL_PAIRS', {name: inventory.HISTORY_TOOL_PAIRS[name]}), \
+                    patch.object(inventory, 'git', return_value=before.encode()) as read:
+                inventory.verify_public_history(root)
+                read.assert_called_once_with(root, 'rev-parse', inventory.HISTORY + ':' + path)
+                read.return_value = b'0' * 40
+                with self.assertRaisesRegex(cut.ProjectionError, 'wrong archived history input'):
+                    inventory.verify_public_history(root)
+                read.return_value = before.encode()
+                (root / path).write_bytes(current + b'\n')
+                with self.assertRaisesRegex(cut.ProjectionError, 'unreviewed public history'):
+                    inventory.verify_public_history(root)
+
+    def test_only_exact_head_checks_leave_descendant_history(self):
+        prefix = 'test_descendant_transport.DeclaredPopulationTests.'
+        for name in ('test_declared_and_assembled_paths_exist_in_head',
+                     'test_declared_test_moves_match_their_introductions'):
+            with self.subTest(name=name):
+                self.assertFalse(inventory.historical(prefix + name))
+                self.assertTrue(inventory.historical(prefix + name + '_other'))
+                self.assertTrue(inventory.historical('test_descendant_transport.Other.' + name))
+        self.assertTrue(inventory.historical(prefix + 'test_declared_rows_are_new_unique_paths'))
+        self.assertTrue(inventory.historical(
+            'test_descendant_transport.DescendantRatchetTests.'
+            'test_diagnostic_fixture_counts_include_activated_module_allowances'))
 
 
 class PublicProjection(unittest.TestCase):

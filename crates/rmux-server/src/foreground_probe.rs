@@ -2,6 +2,8 @@
 
 use rmux_core::PaneId;
 use rmux_os::process;
+#[cfg(unix)]
+use rmux_os::process::unix::ForegroundCommand;
 use rmux_proto::{
     ForegroundFieldSource, ForegroundSourcesDto, ForegroundStateDto, PaneTarget, RmuxError,
 };
@@ -9,13 +11,15 @@ use rmux_proto::{
 use crate::format_runtime::pane_path_from_osc7;
 use crate::pane_terminals::HandlerState;
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub(crate) struct ForegroundProbeSeed {
     pane_id: PaneId,
     generation: u64,
     root_pid: Option<u32>,
     foreground_pid: Option<u32>,
     runtime_name: Option<String>,
+    #[cfg(unix)]
+    launch_script: Option<String>,
     shell_path: Option<String>,
     shell_name: Option<String>,
     profile_cwd: Option<String>,
@@ -107,6 +111,8 @@ pub(crate) fn capture_foreground_probe_seed(
         root_pid,
         foreground_pid,
         runtime_name,
+        #[cfg(unix)]
+        launch_script: launch_script(state, pane_id, foreground_pid).map(str::to_owned),
         shell_path,
         shell_name,
         profile_cwd,
@@ -179,19 +185,55 @@ fn foreground_pid(seed: &ForegroundProbeSeed) -> Option<(u32, ForegroundFieldSou
 }
 
 #[cfg(unix)]
+pub(crate) fn launch_script(
+    state: &HandlerState,
+    pane_id: PaneId,
+    pid: Option<u32>,
+) -> Option<&str> {
+    if !process::unix::USES_LAUNCH_SCRIPT {
+        return None;
+    }
+    let pid = pid?;
+    state.pane_lifecycle(pane_id)?.shell_launch_script(pid)
+}
+
+#[cfg(unix)]
 fn foreground_command(seed: &ForegroundProbeSeed) -> Option<(String, ForegroundFieldSource)> {
-    let foreground_name = seed.foreground_pid.and_then(process::command_name);
-    match (
-        foreground_name,
+    unix_foreground_command(
+        seed.foreground_pid,
         seed.runtime_name.clone(),
         seed.shell_name.clone(),
-    ) {
-        (Some(foreground), Some(runtime), Some(shell))
-            if foreground == shell && runtime != shell =>
-        {
+        seed.launch_script.as_deref(),
+    )
+}
+
+#[cfg(unix)]
+pub(crate) fn unix_foreground_command(
+    pid: Option<u32>,
+    runtime: Option<String>,
+    shell: Option<String>,
+    launch_script: Option<&str>,
+) -> Option<(String, ForegroundFieldSource)> {
+    let foreground =
+        pid.and_then(|pid| process::unix::foreground_command(pid, shell.as_deref(), launch_script));
+    select_command(foreground, runtime, shell)
+}
+
+#[cfg(unix)]
+fn select_command(
+    foreground: Option<ForegroundCommand>,
+    runtime: Option<String>,
+    shell: Option<String>,
+) -> Option<(String, ForegroundFieldSource)> {
+    use ForegroundCommand::{Identified, PossibleLauncher};
+
+    match (foreground, runtime, shell) {
+        (Some(PossibleLauncher(name)), Some(runtime), _) if runtime != name => {
             Some((runtime, ForegroundFieldSource::RuntimeName))
         }
-        (Some(foreground), _, _) => Some((foreground, ForegroundFieldSource::Process)),
+        (Some(Identified(name) | PossibleLauncher(name)), _, _) => {
+            Some((name, ForegroundFieldSource::Process))
+        }
         (None, Some(runtime), _) => Some((runtime, ForegroundFieldSource::RuntimeName)),
         (None, None, Some(shell)) => Some((shell, ForegroundFieldSource::Profile)),
         (None, None, None) => None,
@@ -297,6 +339,35 @@ fn foreground_cwd(seed: &ForegroundProbeSeed) -> Option<(String, ForegroundField
 mod tests {
     use super::*;
 
+    #[cfg(unix)]
+    #[test]
+    fn shell_exec_and_possible_launcher_have_distinct_command_sources() {
+        use ForegroundCommand::{Identified, PossibleLauncher};
+        use ForegroundFieldSource::{Process, Profile, RuntimeName};
+
+        let select = |command, runtime: Option<&str>| {
+            select_command(command, runtime.map(str::to_owned), Some("bash".into()))
+        };
+        assert_eq!(
+            select(Some(Identified("bash".into())), Some("unset")),
+            Some(("bash".into(), Process))
+        );
+        assert_eq!(
+            select(Some(PossibleLauncher("bash".into())), Some("unset")),
+            Some(("unset".into(), RuntimeName))
+        );
+        assert_eq!(
+            select(Some(PossibleLauncher("bash".into())), Some("bash")),
+            Some(("bash".into(), Process))
+        );
+        assert_eq!(
+            select(None, Some("unset")),
+            Some(("unset".into(), RuntimeName))
+        );
+        assert_eq!(select(None, None), Some(("bash".into(), Profile)));
+        assert_eq!(select_command(None, None, None), None);
+    }
+
     fn seed_with_profile_shell(shell_path: &str) -> ForegroundProbeSeed {
         ForegroundProbeSeed {
             pane_id: PaneId::new(1),
@@ -304,6 +375,8 @@ mod tests {
             root_pid: None,
             foreground_pid: None,
             runtime_name: None,
+            #[cfg(unix)]
+            launch_script: None,
             shell_path: Some(shell_path.to_owned()),
             shell_name: Some("pwsh.exe".to_owned()),
             profile_cwd: None,

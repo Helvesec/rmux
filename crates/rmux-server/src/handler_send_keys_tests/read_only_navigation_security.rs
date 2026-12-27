@@ -18,7 +18,7 @@ async fn register_read_only_attach(
         .get_mut(&requester_pid)
         .expect("read-only attach is active");
     active.can_write = false;
-    active.flags = active.flags.with_read_only();
+    active.flags.replace(active.flags.with_read_only());
     control_rx
 }
 

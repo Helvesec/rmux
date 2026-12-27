@@ -251,31 +251,36 @@ async fn retained_values_are_bounded_without_storing_overflow_baseline() {
     assert!(subscriptions.entries[0].last_value.is_none());
 }
 
-#[tokio::test]
-async fn wildcard_target_cache_is_bounded_without_storing_overflow_target() {
-    let handler = RequestHandler::new();
+#[test]
+fn wildcard_target_cache_is_bounded_without_storing_overflow_target() {
+    use crate::session_fixture::SessionSetupExt as _;
+
+    // Cache capacity depends on live model targets, not a child shell's lifetime.
+    let mut state = HandlerState::default();
     let name = SessionName::new("target-cache-bound").unwrap();
-    crate::session_fixture::assert_new_session(
-        &handler
-            .handle(Request::NewSession(NewSessionRequest {
-                session_name: name.clone(),
-                detached: true,
-                size: None,
-                environment: None,
-            }))
-            .await,
+    state
+        .sessions
+        .create_session(
+            name.clone(),
+            rmux_proto::TerminalSize { cols: 80, rows: 24 },
+        )
+        .expect("model session exists without a process");
+    state
+        .sessions
+        .session_setup(&name)
+        .unwrap()
+        .split_active_pane()
+        .expect("second model pane exists without a process");
+    assert_eq!(
+        state
+            .sessions
+            .session(&name)
+            .unwrap()
+            .window()
+            .panes()
+            .len(),
+        2
     );
-    assert!(matches!(
-        handler
-            .handle(Request::SplitWindow(rmux_proto::SplitWindowRequest {
-                target: rmux_proto::SplitWindowTarget::Session(name.clone()),
-                direction: rmux_proto::SplitDirection::Vertical,
-                before: false,
-                environment: None,
-            }))
-            .await,
-        Response::SplitWindow(_)
-    ));
     let limits = ControlFormatLimits {
         max_definition_batch: 4,
         max_definition_batch_bytes: 128,
@@ -291,17 +296,135 @@ async fn wildcard_target_cache_is_bounded_without_storing_overflow_target() {
         .apply_definitions(vec!["panes:%*:#{pane_id}".into()])
         .expect("wildcard definition applies");
 
-    let err = handler
-        .changed_control_format_subscription_notifications(Some(&name), &mut subscriptions)
-        .await
-        .expect_err("second pane must exceed target cache");
+    let subscriber = Default::default();
+    let context = Some(SubscriptionContext {
+        session: state.sessions.session(&name).unwrap(),
+        subscriber: &subscriber,
+        clients: &[],
+    });
+
+    // Retrying must still fail: overflow must never become a hidden baseline.
+    for _ in 0..2 {
+        let err = subscriptions
+            .changed_notifications(&state, context)
+            .expect_err("second pane must exceed target cache");
+        assert_eq!(
+            err.message(),
+            "control format subscription target cache exceeds 1 entries"
+        );
+        assert_eq!(
+            subscriptions.entries[0].target_values.len(),
+            1,
+            "overflowing target must not be inserted as a hidden baseline"
+        );
+    }
+
+    // Once admitted, only the previously rejected target needs a first value.
+    subscriptions.limits.max_target_cache_entries = 2;
     assert_eq!(
-        err.message(),
-        "control format subscription target cache exceeds 1 entries"
+        subscriptions
+            .changed_notifications(&state, context)
+            .expect("both targets now fit")
+            .into_lines(),
+        ["%subscription-changed panes $0 @0 0 %1 : %1"]
     );
+    assert_eq!(subscriptions.entries[0].target_values.len(), 2);
+    assert!(subscriptions
+        .changed_notifications(&state, context)
+        .expect("unchanged targets evaluate")
+        .into_lines()
+        .is_empty());
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn wildcard_targets_follow_native_split_exit() {
+    use rmux_proto::{PaneTarget, ProcessCommand, SendKeysRequest, SplitWindowExtRequest};
+    use tokio::time::{sleep, timeout, Duration};
+
+    let handler = RequestHandler::new();
+    let name = SessionName::new("wildcard-split-exit").unwrap();
+    crate::session_fixture::assert_new_session(
+        &handler
+            .handle(Request::NewSession(NewSessionRequest {
+                session_name: name.clone(),
+                detached: true,
+                size: None,
+                environment: None,
+            }))
+            .await,
+    );
+    // Wait for input instead of racing an interactive shell's startup or exit.
+    let response = handler
+        .handle(Request::SplitWindowExt(Box::new(SplitWindowExtRequest {
+            target: rmux_proto::SplitWindowTarget::Session(name.clone()),
+            direction: rmux_proto::SplitDirection::Vertical,
+            before: false,
+            environment: None,
+            command: None,
+            process_command: Some(ProcessCommand::Argv(vec![
+                "/bin/sh".into(),
+                "-c".into(),
+                "read -r release".into(),
+            ])),
+            start_directory: None,
+            keep_alive_on_exit: Some(false),
+            detached: true,
+            size: None,
+            preserve_zoom: false,
+            full_size: false,
+            stdin_payload: None,
+        })))
+        .await;
+    assert!(matches!(response, Response::SplitWindow(_)), "{response:?}");
+    let mut subscriptions = ControlFormatSubscriptions::default();
+    subscriptions
+        .apply_definitions(vec!["panes:%*:#{pane_id}".into()])
+        .unwrap();
     assert_eq!(
-        subscriptions.entries[0].target_values.len(),
-        1,
-        "overflowing target must not be inserted as a hidden baseline"
+        handler
+            .changed_control_format_subscription_notifications(Some(&name), &mut subscriptions)
+            .await
+            .unwrap()
+            .into_lines(),
+        [
+            "%subscription-changed panes $0 @0 0 %0 : %0",
+            "%subscription-changed panes $0 @0 0 %1 : %1",
+        ]
+    );
+    let response = handler
+        .handle(Request::SendKeys(SendKeysRequest {
+            target: PaneTarget::with_window(name.clone(), 0, 1),
+            keys: vec!["Enter".into()],
+        }))
+        .await;
+    assert!(matches!(response, Response::SendKeys(_)), "{response:?}");
+    timeout(Duration::from_secs(5), async {
+        loop {
+            assert!(handler
+                .changed_control_format_subscription_notifications(Some(&name), &mut subscriptions)
+                .await
+                .unwrap()
+                .into_lines()
+                .is_empty());
+            if subscriptions.entries[0].target_values.len() == 1 {
+                break;
+            }
+            sleep(Duration::from_millis(10)).await;
+        }
+    })
+    .await
+    .expect("native shell exit removes the split target and prunes its baseline");
+    // A fresh registry proves that %0, rather than the exiting %1, survived.
+    subscriptions
+        .apply_definitions(vec!["panes:%*:#{pane_id}".into()])
+        .unwrap();
+    assert_eq!(
+        handler
+            .changed_control_format_subscription_notifications(Some(&name), &mut subscriptions)
+            .await
+            .unwrap()
+            .into_lines(),
+        ["%subscription-changed panes $0 @0 0 %0 : %0"]
     );
 }

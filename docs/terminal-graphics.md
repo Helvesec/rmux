@@ -72,6 +72,10 @@ feature declaration.
 
 ## Kitty Keyboard
 
-Kitty Keyboard is disabled by default. It requires the optional
-`kitty-keyboard` build feature. Keep the default keyboard mode unless you are
-testing that feature; this is separate from Kitty graphics passthrough.
+Kitty Keyboard is disabled by default. RMUX ignores Kitty keyboard
+negotiation and keeps legacy and xterm extended keys. Kitty graphics is
+independent.
+
+To try experimental Kitty Keyboard support, run
+`cargo build --release --features kitty-keyboard` and restart the daemon
+with the new binary. Full protocol support has not been verified.

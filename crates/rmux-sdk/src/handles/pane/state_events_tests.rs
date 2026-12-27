@@ -177,12 +177,22 @@ async fn next_keeps_waiting_after_empty_long_poll_response() {
 
 #[tokio::test]
 async fn closed_event_discards_trailing_same_batch_events() {
-    for report_exit in [false, true] {
-        assert_terminal_event_ends_stream(report_exit).await;
+    for (report_exit, exit_status, exit_signal) in [
+        (false, None, None),
+        (true, Some(3), None),
+        (true, None, Some(15)),
+        (true, None, None),
+        (true, Some(-1073741510), None),
+    ] {
+        assert_terminal_event_ends_stream(report_exit, exit_status, exit_signal).await;
     }
 }
 
-async fn assert_terminal_event_ends_stream(report_exit: bool) {
+async fn assert_terminal_event_ends_stream(
+    report_exit: bool,
+    exit_status: Option<i32>,
+    exit_signal: Option<i32>,
+) {
     let mut supported = state_event_capabilities();
     if report_exit {
         supported.push(rmux_proto::CAPABILITY_SDK_PANE_STATE_EXIT_EVENTS.to_owned());
@@ -256,8 +266,8 @@ async fn assert_terminal_event_ends_stream(report_exit: bool) {
                             revision: 1,
                             pane_id,
                             reason: PaneStateClosedReason::DiedKept,
-                            exit_status: Some(3),
-                            exit_signal: None,
+                            exit_status,
+                            exit_signal,
                         }
                     } else {
                         PaneStateEventDto::Closed {
@@ -292,16 +302,16 @@ async fn assert_terminal_event_ends_stream(report_exit: bool) {
     ));
     let terminal = stream.next().await.expect("terminal event");
     if report_exit {
-        assert!(matches!(
+        assert_eq!(
             terminal,
             Some(PaneStateEvent::Exited {
                 revision: 1,
+                pane_id,
                 reason: super::state_events::PaneStateClosedReason::DiedKept,
-                exit_status: Some(3),
-                exit_signal: None,
-                ..
+                exit_status,
+                exit_signal,
             })
-        ));
+        );
     } else {
         assert!(matches!(
             terminal,

@@ -135,7 +135,7 @@ mod tests {
                 claimed,
             },
         );
-        let (stream, _client) = tokio::net::UnixStream::pair().unwrap();
+        let (stream, _client) = rmux_ipc::LocalStream::pair().unwrap();
         let mut conn = Connection::new(stream);
         let (_stop, mut shutdown) = watch::channel(());
         registry

@@ -498,3 +498,11 @@ inventory = "bounded"
 evidence = ["crates/rmux-core/src/command_parser/argument_check.rs", "crates/rmux-server/src/handler/config_support.rs", "crates/rmux-server/src/handler_show_tests/hook_display.rs"]
 tests = ["crates/rmux-core/src/command_parser/argument_check/tests.rs::a_leading_dash_positional_keeps_its_terminator_product_divergence"]
 limitations = ["tmux 3.7b prints a hook through args_print, which drops the -- terminator even before a first positional that starts with -: set-hook -g after-new-window with display-message -- -x, display-message -p -- -- and send-keys -t alpha -l -- -x shows display-message -x, display-message -p -- and send-keys -l -t alpha -x, which read back as a flag or as a bare terminator; RMUX keeps -- there and shows display-message -- -x, display-message -p -- -- and send-keys -l -t alpha -- -x, so the shown command reads back as the command the hook runs", "Every other hook command is shown as tmux 3.7b cmd_list_print shows it, in show-hooks with or without -g and in the hook lines of show-options -g, -v and -H: the terminator consumed, boolean flags grouped in flag order, value flags in flag order, then the positionals, nested blocks included; hook storage and execution and list-keys are unchanged"]
+
+[[entry]]
+id = "C-D99"
+summary = "Application OSC 52 writes are enabled by default and can also use a local backend"
+inventory = "bounded"
+evidence = ["crates/rmux-core/src/options/registry/table/server.rs", "crates/rmux-server/src/handler/application_clipboard.rs"]
+tests = ["crates/rmux-server/src/handler_alert_tests/application_clipboard.rs::admitted_osc52_writes_to_local_clipboard_once_by_default", "crates/rmux-server/src/handler_clipboard_query_tests.rs::osc52_reads_are_silent_by_default_with_a_buffer_and_client"]
+limitations = ["tmux 3.7b defaults set-clipboard to external; RMUX defaults to on with application-clipboard auto; explicit external and off retain tmux behavior", "get-clipboard defaults to off as measured in tmux 3.7b; buffer, request and both remain explicit opt-ins under set-clipboard on", "Private Linux PTY, real mate-terminal/kitty on isolated X11 and prior Wayland backend evidence do not qualify real SSH, Ghostty, Apple Terminal, Neovim, macOS or Windows; native request/both routing is an open gap, not an accepted divergence"]

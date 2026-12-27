@@ -9,7 +9,8 @@ use rmux_core::command_parser::{
     CommandArgument, CommandParser, ParsedCommands, SOURCE_FILE_MAX_COMMAND_BYTES,
 };
 use rmux_server::config_paths::{
-    ConfigLoadOutcome, ConfigPathExpansionError, ConfigPathMatchBudget, ResolvedConfigPaths,
+    ConfigInspection, ConfigLoadOutcome, ConfigPathExpansionError, ConfigPathMatchBudget,
+    ResolvedConfigPaths,
 };
 
 use super::{redact_path, render_feature_list};
@@ -138,8 +139,22 @@ fn inspect_selection(
     budget: &mut usize,
     matches: &mut ConfigPathMatchBudget,
 ) -> Vec<FileDiagnostic> {
-    match matches.expand(path) {
-        Ok(paths) => paths.iter().map(|path| inspect(path, budget)).collect(),
+    match matches.expand_for_inspection(path) {
+        Ok(ConfigInspection::Direct(bytes)) => {
+            // Strict source admission permits larger files than passive inspection.
+            let contents = if bytes.len() > SOURCE_FILE_MAX_COMMAND_BYTES {
+                Err(FileStatus::TooLarge)
+            } else if *budget == 0 {
+                Err(FileStatus::BudgetExhausted)
+            } else {
+                decode_contents(bytes, budget)
+            };
+            vec![inspect(path, contents)]
+        }
+        Ok(ConfigInspection::Paths(paths)) => paths
+            .iter()
+            .map(|path| inspect(path, read_regular_file(path, budget)))
+            .collect(),
         Err(error) => vec![FileDiagnostic {
             path: redact_path(path),
             status: match error {
@@ -152,13 +167,13 @@ fn inspect_selection(
     }
 }
 
-fn inspect(path: &Path, budget: &mut usize) -> FileDiagnostic {
+fn inspect(path: &Path, contents: Result<String, FileStatus>) -> FileDiagnostic {
     let mut diagnostic = FileDiagnostic {
         path: redact_path(path),
         status: FileStatus::StaticOnly,
         commands: Vec::new(),
     };
-    let contents = match read_regular_file(path, budget) {
+    let contents = match contents {
         Ok(contents) => contents,
         Err(status) => {
             diagnostic.status = status;
@@ -208,6 +223,11 @@ fn read_regular_file(path: &Path, budget: &mut usize) -> Result<String, FileStat
     file.take(limit as u64 + 1)
         .read_to_end(&mut bytes)
         .map_err(read_status)?;
+    decode_contents(bytes, budget)
+}
+
+fn decode_contents(bytes: Vec<u8>, budget: &mut usize) -> Result<String, FileStatus> {
+    let limit = (*budget).min(SOURCE_FILE_MAX_COMMAND_BYTES);
     *budget = budget.saturating_sub(bytes.len());
     if bytes.len() > limit {
         return Err(FileStatus::TooLarge);

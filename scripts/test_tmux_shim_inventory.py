@@ -2,6 +2,7 @@
 import copy
 import hashlib
 from pathlib import Path
+import re
 import subprocess
 import unittest
 
@@ -43,10 +44,28 @@ class ShimInventory(unittest.TestCase):
         for path in ('crates/rmux-server/src/handler_overlay_tests/popup_status.rs',
                      'crates/rmux-server/src/pane_io/tests/graphics_restore.rs',
                      'crates/rmux-core/src/input/graphics_query.rs',
-                     'crates/rmux-server/src/handler_prompt_tests/completion.rs'):
+                     'crates/rmux-server/src/completion.rs'):
             with self.subTest(path=path):
                 self.assertEqual(population.get(path), extract.reference(ROOT, path))
                 self.assertIn(path, sources)
+
+    def test_runtime_alias_probes_remain_static_sources(self):
+        path = 'src/tiny_main/tests/runtime_alias_perf.rs'
+        raw = extract.read(ROOT, path)
+        tests = set(re.findall(r'#\[test\]\s+fn\s+(\w+)\s*\(',
+                               extract.rust_code(raw.decode())))
+        for name in ('previous_wire_refusal_during_alias_preflight_keeps_full_helper',
+                     'exiting_daemon_keeps_startup_fallback_without_retrying_ordinary_commands',
+                     'nested_attach_delegates_without_connecting_to_the_daemon'):
+            with self.subTest(test=name):
+                self.assertIn(name, tests)
+
+        # An unmarked file still has a population hash, but loses its source link.
+        matches = [row for row in self.catalogue['sources'] if row['path'] == path]
+        self.assertEqual(len(matches), 1, path)
+        source = matches[0]
+        self.assertEqual(source['sha256'], hashlib.sha256(raw).hexdigest())
+        self.assertTrue(any('tmux' in site['markers'] for site in source['witnesses']))
 
     def test_c_d70_normal_output_canary_resolves_exactly(self):
         locator = ('crates/rmux-core/src/screen/tests.rs::'

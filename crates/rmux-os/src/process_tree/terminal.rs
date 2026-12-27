@@ -159,7 +159,7 @@ struct SigttouMaskGuard {
 )))]
 impl SigttouMaskGuard {
     fn block() -> io::Result<Self> {
-        let mut blocked = std::mem::MaybeUninit::<libc::sigset_t>::uninit();
+        let mut blocked = std::mem::MaybeUninit::<libc::sigset_t>::zeroed();
         let empty_result = unsafe {
             // SAFETY: `blocked` points to writable storage for one sigset_t.
             libc::sigemptyset(blocked.as_mut_ptr())
@@ -168,7 +168,7 @@ impl SigttouMaskGuard {
             return Err(io::Error::last_os_error());
         }
         let mut blocked = unsafe {
-            // SAFETY: sigemptyset initialized the complete sigset_t on success.
+            // SAFETY: Zeroing covers words that sigemptyset leaves untouched.
             blocked.assume_init()
         };
         let add_result = unsafe {
@@ -179,7 +179,7 @@ impl SigttouMaskGuard {
             return Err(io::Error::last_os_error());
         }
 
-        let mut previous = std::mem::MaybeUninit::<libc::sigset_t>::uninit();
+        let mut previous = std::mem::MaybeUninit::<libc::sigset_t>::zeroed();
         let mask_result = unsafe {
             // SAFETY: Both signal sets point to valid storage. pthread_sigmask
             // copies their values and does not retain either pointer.
@@ -189,7 +189,7 @@ impl SigttouMaskGuard {
             return Err(io::Error::from_raw_os_error(mask_result));
         }
         let previous = unsafe {
-            // SAFETY: pthread_sigmask initialized the previous mask on success.
+            // SAFETY: Zeroing also covers words outside the kernel signal mask.
             previous.assume_init()
         };
         Ok(Self {
@@ -230,4 +230,36 @@ impl Drop for SigttouMaskGuard {
     fn drop(&mut self) {
         let _ = self.restore_inner();
     }
+}
+
+#[cfg(all(test, target_os = "linux", target_env = "gnu"))]
+#[test]
+fn sigttou_guard_initializes_and_restores_the_whole_mask() {
+    fn current_mask() -> libc::sigset_t {
+        // SAFETY: A null input only queries the thread mask into zeroed storage.
+        unsafe {
+            let mut mask = std::mem::zeroed();
+            assert_eq!(
+                libc::pthread_sigmask(libc::SIG_BLOCK, std::ptr::null(), &mut mask),
+                0
+            );
+            mask
+        }
+    }
+
+    fn bytes(mask: &libc::sigset_t) -> [u8; std::mem::size_of::<libc::sigset_t>()] {
+        // SAFETY: On GNU/Linux sigset_t contains only integer words, without padding.
+        unsafe { std::mem::transmute_copy(mask) }
+    }
+
+    let before = current_mask();
+    let guard = SigttouMaskGuard::block().expect("block SIGTTOU");
+    assert!(bytes(&guard.previous) == bytes(&before));
+    // SAFETY: The current mask is initialized and SIGTTOU is a valid signal.
+    assert_eq!(
+        unsafe { libc::sigismember(&current_mask(), libc::SIGTTOU) },
+        1
+    );
+    guard.restore().expect("restore signal mask");
+    assert!(bytes(&current_mask()) == bytes(&before));
 }

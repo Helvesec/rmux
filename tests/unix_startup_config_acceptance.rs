@@ -2,8 +2,10 @@
 
 use std::error::Error;
 use std::fs;
+use std::os::unix::{ffi::OsStrExt, fs::DirBuilderExt};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 #[test]
@@ -565,28 +567,34 @@ fn assert_startup_rename_continuation(
 }
 
 struct StartupHarness {
-    label: String,
+    socket_path: PathBuf,
     tmpdir: PathBuf,
     home: PathBuf,
     xdg: PathBuf,
 }
 
 impl StartupHarness {
-    fn new(label: &str) -> Result<Self, Box<dyn Error>> {
-        let unique = unique_id(label);
-        let tmpdir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(&unique);
-        let _ = fs::remove_dir_all(&tmpdir);
-        let home = tmpdir.join("home");
-        let xdg = tmpdir.join("xdg");
-        fs::create_dir_all(&home)?;
-        fs::create_dir_all(&xdg)?;
+    fn new(_label: &str) -> Result<Self, Box<dyn Error>> {
+        // Descriptive case names must not determine an AF_UNIX address length.
+        let tmpdir = std::env::temp_dir().join(unique_id(SystemTime::now()));
+        let socket_path = tmpdir.join("s");
+        if socket_path.as_os_str().as_bytes().len() > 100 {
+            return Err(format!(
+                "startup socket exceeds 100 bytes; use a shorter private TMPDIR: {}",
+                socket_path.display()
+            )
+            .into());
+        }
+        // Exclusive creation: never remove or reuse another case's endpoint.
+        fs::DirBuilder::new().mode(0o700).create(&tmpdir)?;
         let harness = Self {
-            label: unique,
+            socket_path,
+            home: tmpdir.join("home"),
+            xdg: tmpdir.join("xdg"),
             tmpdir,
-            home,
-            xdg,
         };
-        let _ = harness.run(["kill-server"]);
+        fs::create_dir_all(&harness.home)?;
+        fs::create_dir_all(&harness.xdg)?;
         Ok(harness)
     }
 
@@ -626,13 +634,21 @@ impl StartupHarness {
         I: IntoIterator<Item = S>,
         S: AsRef<std::ffi::OsStr>,
     {
-        Ok(Command::new(rmux_binary())
+        Ok(self.command().args(args).output()?)
+    }
+
+    // Startup, ordinary commands and Drop use the same isolated endpoint.
+    fn command(&self) -> Command {
+        let mut command = Command::new(rmux_binary());
+        for name in ["RMUX", "RMUX_PANE", "TMUX", "TMUX_PANE"] {
+            command.env_remove(name);
+        }
+        command
             .env("HOME", &self.home)
             .env("XDG_CONFIG_HOME", &self.xdg)
-            .arg("-L")
-            .arg(&self.label)
-            .args(args)
-            .output()?)
+            .arg("-S")
+            .arg(&self.socket_path);
+        command
     }
 }
 
@@ -666,19 +682,64 @@ fn assert_success(output: &Output) -> Result<(), Box<dyn Error>> {
     .into())
 }
 
-fn unique_id(label: &str) -> String {
-    let nanos = SystemTime::now()
+fn unique_id(now: SystemTime) -> String {
+    // Parallel cases can read the same clock tick. Keep time for PID reuse.
+    static NEXT: AtomicUsize = AtomicUsize::new(0);
+    let serial = NEXT.fetch_add(1, Ordering::Relaxed);
+    let nanos = now
         .duration_since(UNIX_EPOCH)
         .expect("system clock before epoch")
         .as_nanos();
-    format!("rx-{label}-{}-{}", std::process::id(), nanos % 1_000_000)
-        .chars()
-        .map(|ch| {
-            if ch.is_ascii_alphanumeric() || ch == '-' {
-                ch
-            } else {
-                '-'
-            }
-        })
-        .collect()
+    format!("rx-s-{:x}-{nanos:x}-{serial:x}", std::process::id())
+}
+
+#[test]
+fn startup_ids_are_distinct_within_one_clock_tick() {
+    let now = SystemTime::now();
+    assert_ne!(unique_id(now), unique_id(now));
+}
+
+#[test]
+fn startup_harness_uses_private_short_sockets_and_an_isolated_environment(
+) -> Result<(), Box<dyn Error>> {
+    use std::ffi::OsStr;
+    use std::os::unix::fs::PermissionsExt;
+
+    let label = "long-startup-case-".repeat(20);
+    let first = StartupHarness::new(&label)?;
+    let second = StartupHarness::new(&label)?;
+    assert_ne!(first.socket_path, second.socket_path);
+    for harness in [&first, &second] {
+        assert_eq!(harness.socket_path, harness.tmpdir.join("s"));
+        assert!(harness.socket_path.as_os_str().as_bytes().len() <= 100);
+        assert_eq!(
+            fs::metadata(&harness.tmpdir)?.permissions().mode() & 0o777,
+            0o700
+        );
+        let command = harness.command();
+        assert_eq!(
+            command.get_args().collect::<Vec<_>>(),
+            vec![OsStr::new("-S"), harness.socket_path.as_os_str()]
+        );
+        let changes: std::collections::BTreeMap<_, _> = command.get_envs().collect();
+        for name in ["RMUX", "RMUX_PANE", "TMUX", "TMUX_PANE"] {
+            assert_eq!(changes.get(OsStr::new(name)), Some(&None));
+        }
+        assert_eq!(changes[OsStr::new("HOME")], Some(harness.home.as_os_str()));
+        assert_eq!(
+            changes[OsStr::new("XDG_CONFIG_HOME")],
+            Some(harness.xdg.as_os_str())
+        );
+        harness.success(["new-session", "-d", "-s", "private"])?;
+        assert!(harness.socket_path.exists());
+        assert_eq!(
+            harness.stdout(["list-sessions", "-F", "#{session_name}"])?,
+            "private\n"
+        );
+    }
+    let roots = [first.tmpdir.clone(), second.tmpdir.clone()];
+    drop(first);
+    drop(second);
+    assert!(roots.iter().all(|root| !root.exists()));
+    Ok(())
 }

@@ -223,6 +223,20 @@ class RegistryReferenceContract(unittest.TestCase):
     def test_real_registry_references_resolve(self):
         LEDGER.load_entries()
 
+    def test_clipboard_policy_cites_code_and_tests_as_evidence(self):
+        entry = self.entries()["C-D99"]
+        self.assertEqual(entry["evidence"], [
+            "crates/rmux-core/src/options/registry/table/server.rs",
+            "crates/rmux-server/src/handler/application_clipboard.rs",
+        ])
+        self.assertTrue(entry["tests"])
+        for reference in entry["evidence"] + entry["tests"]:
+            LEDGER.validate_reference(reference)
+
+    def test_documentation_is_not_a_tracked_evidence_prefix(self):
+        with self.assertRaisesRegex(ValueError, "tracked evidence prefix"):
+            LEDGER.validate_reference("docs/tmux-compat-decisions.md")
+
     def test_retired_trailing_hash_evidence_remains_tracked(self):
         for reference in self.entries()["C-D36"]["evidence"]:
             with self.subTest(reference=reference):

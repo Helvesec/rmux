@@ -31,6 +31,48 @@ pub(super) fn inherited_fd_scan_limit() -> io::Result<RawFd> {
     inherited_fd_scan_limit_with(kernel_fd_limit()?, "/dev/fd")
 }
 
+/// Narrows the parent-prepared bound in the forked child, before exec.
+///
+/// Darwin's null-buffer PROC_PIDLISTFDS query returns storage for the child's
+/// allocated descriptor table (fd_nfiles plus slack), so every open descriptor,
+/// including one above a lowered RLIMIT_NOFILE or opened after configuration,
+/// lies below it. Scanning that table instead of up to kern.maxfilesperproc
+/// (245,760 on the measured Mac mini) removes most `fcntl` calls from each
+/// daemon launch. If the query fails, the complete parent-prepared bound applies.
+#[cfg(target_os = "macos")]
+pub(super) fn child_fd_scan_limit(prepared: Result<RawFd, i32>) -> Result<RawFd, i32> {
+    allocated_fd_table_len().map_or(prepared, Ok)
+}
+
+/// Other non-Linux Unix targets have no table-size query; keep the full bound.
+#[cfg(not(any(target_os = "macos", target_os = "linux")))]
+pub(super) fn child_fd_scan_limit(prepared: Result<RawFd, i32>) -> Result<RawFd, i32> {
+    prepared
+}
+
+#[cfg(target_os = "macos")]
+fn allocated_fd_table_len() -> Option<RawFd> {
+    loop {
+        // SAFETY: this libproc wrapper is a direct syscall with no allocation;
+        // a null buffer and zero length request only the required storage size.
+        let bytes = unsafe {
+            libc::proc_pidinfo(
+                libc::getpid(),
+                libc::PROC_PIDLISTFDS,
+                0,
+                std::ptr::null_mut(),
+                0,
+            )
+        };
+        if bytes > 0 {
+            return Some(bytes / libc::PROC_PIDLISTFD_SIZE);
+        }
+        if io::Error::last_os_error().raw_os_error() != Some(libc::EINTR) {
+            return None;
+        }
+    }
+}
+
 #[cfg(target_os = "macos")]
 fn kernel_fd_limit() -> io::Result<RawFd> {
     let mut mib = [libc::CTL_KERN, libc::KERN_MAXFILESPERPROC];

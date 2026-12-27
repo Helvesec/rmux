@@ -118,6 +118,8 @@ struct PaneOutputInner {
     reader_wake: Arc<PaneOutputReadWake>,
     #[cfg(test)]
     fast_send_pause: Mutex<Option<Arc<FastSendPause>>>,
+    // Last field: output ring and retained payloads must die before relief.
+    heap_relief: std::sync::OnceLock<Arc<crate::pane_memory::DestroyedPaneMemory>>,
 }
 
 #[cfg(test)]

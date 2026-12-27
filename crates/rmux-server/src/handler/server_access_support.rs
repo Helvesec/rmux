@@ -213,13 +213,15 @@ impl RequestHandler {
                     continue;
                 }
                 active.can_write = can_write;
+                let mut flags = active.flags.get();
                 if can_write {
-                    active.flags.remove(ClientFlags::READONLY);
-                    active.flags.remove(ClientFlags::IGNORESIZE);
+                    flags.remove(ClientFlags::READONLY);
+                    flags.remove(ClientFlags::IGNORESIZE);
                 } else {
-                    active.flags.insert(ClientFlags::READONLY);
-                    active.flags.insert(ClientFlags::IGNORESIZE);
+                    flags.insert(ClientFlags::READONLY);
+                    flags.insert(ClientFlags::IGNORESIZE);
                 }
+                active.flags.replace(flags);
                 sessions.push(active.session_name.clone());
             }
         }

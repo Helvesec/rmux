@@ -225,8 +225,7 @@ impl ClientPromptState {
             completion_menu: self
                 .completion_menu
                 .as_ref()
-                .map(|menu| menu.rendered_items())
-                .unwrap_or_default(),
+                .map(CommandCompletionMenu::rendered_menu),
         }
     }
 

@@ -1,3 +1,6 @@
+#[path = "support/private_endpoint.rs"]
+mod private_endpoint;
+
 use std::ffi::OsString;
 use std::process::{Command, Output, Stdio};
 
@@ -6,8 +9,21 @@ fn run(args: &[OsString], tmux: bool) -> Output {
         .unwrap_or_else(|| env!("CARGO_BIN_EXE_rmux").into());
     let binary = rmux_os::build_identity::resolve(&binary).expect("candidate executable identity");
     let mut command = Command::new(binary);
-    command.args(args).stdin(Stdio::null());
-    for name in ["TMUX", "TMUX_PANE", "RMUX", "RMUX_INTERNAL_INVOKED_AS_TMUX"] {
+    command
+        .arg("-S")
+        .arg(private_endpoint::socket_path(&format!(
+            "dropin-prefix-{}",
+            std::process::id()
+        )))
+        .args(args)
+        .stdin(Stdio::null());
+    for name in [
+        "TMUX",
+        "TMUX_PANE",
+        "RMUX",
+        "RMUX_PANE",
+        "RMUX_INTERNAL_INVOKED_AS_TMUX",
+    ] {
         command.env_remove(name);
     }
     if tmux {

@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import subprocess
 
-from provenance_archive import SCHEMA as ARCHIVE_SCHEMA, archived_bytes
+from provenance_archive import SCHEMA as ARCHIVE_SCHEMA, archived_bytes, same_projection
 
 ATTRIBUTION = "R2-D155-PIN-SCOPE-INDEPENDENT-PROOF-223"
 DIRECTORY = Path("benches/perf/qualification/pin-revision-proofs") / ATTRIBUTION
@@ -35,15 +35,24 @@ def locator(name):
     return {"schema": ARCHIVE_SCHEMA, **SOURCES[name]}
 
 
-def publication(name):
-    """Publish coordinates, never a rewritten or encoded copy of sealed evidence."""
+def publication(name, *, public=False):
+    """Render public coordinates or reproduce the exact D161 text for its digest."""
     if name == "PROOF.json":
         return encode(locator(name))
+    if not public:
+        availability = "The original sealed document remains byte-exact in Git history and private audit."
+        verification = "Verify the source bytes with this size- and SHA-256-bound locator:"
+    else:
+        availability = ("The original sealed document was retained in the historical private audit.\n"
+                        "Its commit and blob are absent from the squashed public history; this locator\n"
+                        "is historical metadata, not independently retrievable evidence from this checkout.")
+        verification = ("If the historical source is available, verify its bytes with this size- and\n"
+                        "SHA-256-bound locator:")
     return ("# Archived independent R2 evidence\n\n"
             "This is an S1 publication locator under D161, not a new R2 verdict.\n"
-            "The original sealed document remains byte-exact in Git history and private audit.\n\n"
+            f"{availability}\n\n"
             f"Source: `{ORIGIN}:{(DIRECTORY / name).as_posix()}`.\n"
-            "Verify the source bytes with this size- and SHA-256-bound locator:\n\n"
+            f"{verification}\n\n"
             "```json\n" + encode(locator(name)).decode() + "```\n\n"
             "Publication chain: [publications.json](publications.json).\n").encode()
 
@@ -73,6 +82,8 @@ def _git(repository, *args):
                                 check=False, timeout=10)
     except (OSError, subprocess.TimeoutExpired) as error:
         raise ValueError("R2 publication history unavailable") from error
+    if type(result.returncode) is not int:
+        raise ValueError("invalid R2 Git status")
     if result.returncode:
         raise ValueError("R2 publication history unavailable")
     return result.stdout
@@ -96,6 +107,16 @@ def _history(repository):
                 "--", CHAIN.as_posix()).splitlines()
 
 
+def _validate_locators(repository):
+    # D161 binds the historical rendering. Only the availability notice and
+    # verification instructions differ in the public set. Never mix editions.
+    actual = {name: _local(repository, DIRECTORY / name) for name in SOURCES}
+    for public in (False, True):
+        if actual == {name: publication(name, public=public) for name in SOURCES}:
+            return
+    raise ValueError("R2 publication differs from declared locator")
+
+
 def validate(repository):
     expected = document()
     raw = _local(repository, CHAIN, 65536)
@@ -103,7 +124,7 @@ def validate(repository):
         actual = json.loads(raw, object_pairs_hook=_unique)
     except (ValueError, UnicodeDecodeError) as error:
         raise ValueError("invalid R2 publication chain") from error
-    if actual != expected:
+    if not same_projection(actual, expected):
         raise ValueError("R2 publication chain altered or removed")
     history = _history(repository)
     if len(history) > 16:
@@ -111,16 +132,16 @@ def validate(repository):
     for commit in history:
         prior = json.loads(_git(repository, "show", commit.decode() + ":" + CHAIN.as_posix()),
                            object_pairs_hook=_unique)
-        if prior != expected:
+        if not same_projection(prior, expected):
             raise ValueError("R2 publication history rewritten or removed")
+    # A missing origin must not mask a change to the published files.
+    _validate_locators(repository)
     # Bind each original to the introducing commit as well as its blob and SHA.
     for name, source in SOURCES.items():
         blob = _git(repository, "rev-parse", ORIGIN + ":" + (DIRECTORY / name).as_posix()).strip()
         if blob.decode() != source["git_blob"]:
             raise ValueError("R2 publication source commit differs")
         archived_bytes(locator(name), repository)
-        if _local(repository, DIRECTORY / name) != publication(name):
-            raise ValueError("R2 publication differs from declared locator")
     return expected
 
 

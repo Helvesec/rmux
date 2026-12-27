@@ -283,8 +283,7 @@ fn queued_server_command_nonzero_exit(
         .filter(|output| source_stdout_may_be_diagnostic && !output.stdout().is_empty())
     {
         let rendered = String::from_utf8_lossy(output.stdout());
-        if let Some(message) = super::alias_fallback::strip_source_file_stdin_line_prefix(&rendered)
-        {
+        if let Some(message) = strip_source_file_stdin_line_prefix(&rendered) {
             let mut message = message.to_owned();
             while message.ends_with("\n\n") {
                 message.pop();
@@ -399,7 +398,18 @@ fn normalize_queued_direct_error(command_name: &str, error: ExitFailure) -> Exit
     if command_name == "source-file" {
         return error;
     }
-    super::alias_fallback::normalize_alias_fallback_error(error)
+    let Some(message) = strip_source_file_stdin_line_prefix(error.message()) else {
+        return error;
+    };
+    ExitFailure::new(error.exit_code(), message.to_owned())
+}
+
+fn strip_source_file_stdin_line_prefix(message: &str) -> Option<&str> {
+    let rest = message.strip_prefix("-:")?;
+    let (line, message) = rest.split_once(": ")?;
+    line.bytes()
+        .all(|byte| byte.is_ascii_digit())
+        .then_some(message)
 }
 
 pub(super) fn unexpected_response(command_name: &str, response: &Response) -> ExitFailure {

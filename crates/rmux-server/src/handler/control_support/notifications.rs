@@ -269,7 +269,21 @@ impl RequestHandler {
             );
             return;
         }
-        let mut control_clients = control_clients_snapshot_locked(&state, &active_control);
+        // The extension is global. Include the just-retired session's controls
+        // until SessionClosed queues their %exit, without resolving a reused name.
+        let mut control_clients = if matches!(event.event, LifecycleEvent::PaneExited { .. }) {
+            active_control
+                .by_pid
+                .iter()
+                .map(|(&pid, active)| ControlClientSnapshot {
+                    pid,
+                    session_name: None,
+                    pane_exited: active.flags.pane_exited,
+                })
+                .collect()
+        } else {
+            control_clients_snapshot_locked(&state, &active_control)
+        };
         if let LifecycleEvent::SessionClosed {
             session_id: Some(session_id),
             ..
@@ -285,6 +299,7 @@ impl RequestHandler {
                     control_clients.push(ControlClientSnapshot {
                         pid,
                         session_name: None,
+                        pane_exited: active.flags.pane_exited,
                     });
                 }
             }
@@ -298,6 +313,7 @@ impl RequestHandler {
             &event.event,
             event.control_session_identity,
             event.control_window_identity,
+            event.control_pane_exit,
             &control_clients,
         );
         #[cfg(test)]

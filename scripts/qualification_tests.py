@@ -37,6 +37,11 @@ def default_selection(prefix, flags):
     return selected, expected
 
 
+def reject_skips(text):
+    if re.search(r'(?im)^\s*skip(?:ped|ping)?\b|\bskipped=[1-9]|\b[1-9][0-9]* ignored\b', text):
+        raise ValueError('skip is not qualification PASS')
+
+
 def qualification_output(text):
     """Read only outer libtest reports; parent-owned subprocesses stay in raw logs.
 
@@ -45,15 +50,31 @@ def qualification_output(text):
     progress-line regexes alone cannot account for the executed population.
     """
     depth, frame, reports = 0, [], []
+    captured = child_started = False
     for line in text.splitlines():
-        if re.fullmatch(r'running \d+ tests?', line):
+        # Between the two successes headers, --show-output replays captured
+        # stdout. A panic diagnostic can quote a child with multiple summaries.
+        # These are not live harnesses. Still reject explicit skip diagnostics.
+        if depth == 1 and line == 'successes:':
+            captured = False
+        elif depth == 1 and re.fullmatch(r'---- .+ stdout ----', line) and 'successes:' in frame:
+            captured = True
+            child_started = False
+        running = re.fullmatch(r'running \d+ tests?', line)
+        summary = re.match(
+            r'test result: (ok|FAILED)\. (\d+) passed; (\d+) failed; (\d+) ignored;', line)
+        if captured:
+            if running:
+                child_started = True
+            reject_skips(line[summary.end():] if child_started and summary else line)
+            continue
+        reject_skips(line)
+        if running:
             if depth == 0:
                 frame = []
             depth += 1
         if depth:
             frame.append(line)
-        summary = re.fullmatch(
-            r'test result: (ok|FAILED)\. (\d+) passed; (\d+) failed; (\d+) ignored;.*', line)
         if summary:
             if not depth:
                 raise ValueError('unmatched libtest result')

@@ -5,7 +5,6 @@ use rmux_proto::{NewSessionRequest, Request, Response, RmuxError, SessionName, T
 use tokio::sync::mpsc;
 use tokio::time::{timeout, Duration};
 
-#[path = "handler_prompt_tests/completion.rs"]
 mod completion;
 
 fn session_name(value: &str) -> SessionName {

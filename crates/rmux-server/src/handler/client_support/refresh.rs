@@ -98,7 +98,7 @@ impl RequestHandler {
             let ignored_size_before = active.flags.contains(super::ClientFlags::IGNORESIZE);
             let raw_flag = request.flags.as_deref().or(request.flags_alias.as_deref());
             if let Some(raw) = raw_flag {
-                let mut merged_flags = active.flags;
+                let mut merged_flags = active.flags.get();
                 for token in raw.split(',').filter(|t| !t.is_empty()) {
                     if let Err(error) = merged_flags.apply_named(token) {
                         return Response::Error(ErrorResponse { error });
@@ -107,7 +107,7 @@ impl RequestHandler {
                 if !active.can_write {
                     merged_flags = merged_flags.with_read_only();
                 }
-                active.flags = merged_flags;
+                active.flags.replace(merged_flags);
             }
             if !clipboard_query {
                 if let Some(report) = request
@@ -495,7 +495,7 @@ fn validate_control_client_flags(request: &RefreshClientRequest) -> Result<(), R
             let token = token.strip_prefix('!').unwrap_or(token);
             match token {
                 "ignore-size" | "ignoresize" | "no-output" | "wait-exit" | "pause-after"
-                | "read-only" | "readonly" => {}
+                | "read-only" | "readonly" | "pane-exited" => {}
                 token
                     if token
                         .strip_prefix("pause-after=")

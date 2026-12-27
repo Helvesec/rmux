@@ -11,6 +11,7 @@
 //! public binary a small dispatcher for hot detached commands while complex
 //! commands exec the private full `rmux` helper installed under libexec.
 
+mod attach_policy;
 #[cfg(any(not(feature = "tiny-cli"), debug_assertions))]
 mod cli;
 mod cli_args;

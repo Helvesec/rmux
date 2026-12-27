@@ -120,8 +120,15 @@ fn resolve_user_error(error: std::io::Error) -> RmuxError {
     RmuxError::Server(format!("failed to resolve user: {error}"))
 }
 
+#[cfg(all(test, unix))]
+thread_local! {
+    pub(crate) static USER_NAME_LOOKUPS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
 #[must_use]
 pub(crate) fn user_name_for_uid(uid: u32) -> String {
+    #[cfg(all(test, unix))]
+    USER_NAME_LOOKUPS.set(USER_NAME_LOOKUPS.get() + 1);
     #[cfg(unix)]
     {
         IdentityResolver::unix_user_by_uid(uid)

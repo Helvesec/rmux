@@ -7,6 +7,7 @@
 
 #[doc(hidden)]
 pub mod build_identity;
+pub mod clipboard;
 #[cfg(windows)]
 pub mod command;
 pub mod daemon;

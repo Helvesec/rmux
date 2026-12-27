@@ -49,6 +49,10 @@ class CollectorFixture:
             path = self.source / 'crates/rmux-proto/tests' / (name + '.rs')
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text('// fixture\n')
+        self.coordination = [root / 'external' / name for name in ('slot', 'pools.json')]
+        for path in self.coordination:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text('fixture\n')
         self.tool = root / 'tool'
         self.tool.write_text('fixture tool\n')
         self.calls, self.snapshot = [], None
@@ -105,6 +109,8 @@ class CollectorFixture:
         env = dict(NATIVE_INPUT_SOURCE=str(self.source), NATIVE_INPUT_HOME=str(self.home),
                    NATIVE_INPUT_AUDIT=str(self.audit), NATIVE_INPUT_HEAD='a' * 40,
                    NATIVE_INPUT_TOOLCHAIN=str(self.toolchain),
+                   NATIVE_INPUT_BUILD_SLOT=str(self.coordination[0]),
+                   NATIVE_INPUT_POOLS=str(self.coordination[1]),
                    NATIVE_INPUT_OBSERVED_OPEN_PROFILE=str(self.profile))
         with ExitStack() as stack:
             stack.enter_context(patch.object(collector, 'Path', side_effect=self.physical))

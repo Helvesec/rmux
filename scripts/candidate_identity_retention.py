@@ -183,10 +183,9 @@ def exec_action(g, args, mode):
 
 def launch(g, args, replace=False, argv0=None):
     source, head, target = g.context()
-    selected = Path(args[0])
-    if os.name != 'nt':
-        # Cargo's Unix runner passes paths relative to the package checkout.
-        selected = selected.absolute()
+    # Cargo can pass a checkout-relative executable on either platform.
+    # Qualify it against the caller's cwd before the strict identity predicate.
+    selected = Path(args[0]).absolute()
     record = g.verify_built(selected, source, head, target)
     if os.name == 'nt':
         g.record_launch([record])

@@ -27,6 +27,33 @@ async fn send_keys_writes_resolved_bytes_to_the_correct_pane() {
     );
 }
 
+#[cfg(unix)]
+#[tokio::test]
+async fn send_keys_standard_shift_enter_preserves_rmux_line_feed() {
+    let handler = RequestHandler::new();
+    let session = session_name("send-keys-shift-enter");
+    create_send_keys_test_session(&handler, &session).await;
+
+    // RMUX #39 deliberately differs from tmux 3.7b at the pane write.
+    let expected = b"\n\r\r\n";
+    let capture = RawPaneInputProbe::start(&handler, &session, "shift-enter", expected.len()).await;
+    let response = handler
+        .handle(Request::SendKeys(SendKeysRequest {
+            target: PaneTarget::new(session.clone(), 0),
+            keys: ["S-Enter", "Enter", "C-m", "C-j"]
+                .into_iter()
+                .map(String::from)
+                .collect(),
+        }))
+        .await;
+    assert_eq!(
+        response,
+        Response::SendKeys(SendKeysResponse { key_count: 4 })
+    );
+    capture.finish(&handler, &session).await;
+    capture.assert_contents(&handler, expected).await;
+}
+
 #[tokio::test]
 async fn send_keys_uses_configured_backspace_byte() {
     let handler = RequestHandler::new();

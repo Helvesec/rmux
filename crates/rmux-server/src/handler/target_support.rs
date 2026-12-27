@@ -218,7 +218,7 @@ fn requester_environment_context_from_map(
     environment: &HashMap<String, String>,
     server_socket_path: &Path,
 ) -> RequesterEnvironmentContext {
-    if !environment.contains_key("RMUX") {
+    if environment.get("RMUX").is_none_or(String::is_empty) {
         return tmux_only_environment_context(environment, server_socket_path);
     }
     if !environment_rmux_socket_matches(environment, server_socket_path) {
@@ -311,7 +311,7 @@ fn environment_rmux_socket_matches(
     rmux_os::path::socket_paths_match(&inherited_socket, server_socket_path)
 }
 
-/// Without `RMUX`, a requester outside any pane names its pane through
+/// With `RMUX` unset or empty, a requester outside any pane names its pane through
 /// `TMUX_PANE` alone, as tmux 3.7b reads it in `cmd_find_inside_pane`. tmux
 /// ignores the socket in `TMUX`; rmux refuses a `TMUX` that names another
 /// server, because there the pane id belongs to that server (rmux run inside

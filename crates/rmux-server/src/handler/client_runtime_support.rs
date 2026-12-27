@@ -243,9 +243,12 @@ pub(in crate::handler) fn format_client_user(_uid: u32, user: &UserIdentity) -> 
     }
 }
 
-#[cfg(not(windows))]
-pub(in crate::handler) fn format_client_user(uid: u32, _user: &UserIdentity) -> String {
-    crate::server_access::user_name_for_uid(uid)
+#[cfg(unix)]
+pub(in crate::handler) fn format_client_user(
+    uid: u32,
+    _user: &UserIdentity,
+) -> crate::client_format::ClientUser {
+    crate::client_format::ClientUser::from_uid(uid)
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -336,7 +339,7 @@ pub(in crate::handler) fn format_attached_client_flags(
     active: &attach_support::ActiveAttach,
 ) -> String {
     attached_client_flags(
-        active.flags,
+        active.flags.get(),
         active.reported_focused,
         active.suspended,
         active.terminal_context.utf8(),
@@ -389,7 +392,7 @@ pub(in crate::handler) fn format_control_client_flags(
             .map(|pause_after_millis| format!("pause-after={}", pause_after_millis / 1000)),
         client_flag(active.flags.read_only, "read-only"),
         None,
-        None,
+        client_flag(active.flags.pane_exited, "pane-exited"),
         client_flag(attached && active.terminal_context.utf8(), "UTF-8"),
     ])
 }
@@ -836,7 +839,7 @@ mod tests {
 
         assert_eq!(format_client_uid(1234), "1234");
         assert_eq!(format_requester_uid(1234), "1234");
-        assert!(!format_client_user(1234, &identity).is_empty());
+        assert!(!format_client_user(1234, &identity).as_str().is_empty());
     }
 }
 

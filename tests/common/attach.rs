@@ -80,9 +80,8 @@ impl AttachedSession {
         let terminal = File::from(pty.slave().try_clone()?.into_owned_fd());
         let original_termios = prepare_canonical_termios(&terminal)?;
 
-        let mut attach = harness.base_command();
+        let mut attach = harness.command(args);
         attach
-            .args(args)
             .stdin(Stdio::from(pty.slave().try_clone()?.into_owned_fd()))
             .stdout(Stdio::from(pty.slave().try_clone()?.into_owned_fd()))
             .stderr(Stdio::from(pty.slave().try_clone()?.into_owned_fd()));

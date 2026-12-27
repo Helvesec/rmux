@@ -1,7 +1,6 @@
 use std::ffi::OsString;
 use std::io::{self, ErrorKind, Write};
 use std::path::{Path, PathBuf};
-use std::process::Command as ProcessCommand;
 
 use rmux_client::{connect, resolve_socket_path};
 use rmux_proto::Response;
@@ -401,6 +400,28 @@ fn detected_shell() -> String {
     }
 }
 
+#[cfg(target_os = "linux")]
+fn os_version() -> String {
+    use std::ffi::CStr;
+
+    // Avoid starting an external uname for every cold diagnostic.
+    let mut info = std::mem::MaybeUninit::<libc::utsname>::uninit();
+    // SAFETY: uname writes one utsname into the supplied storage on success.
+    if unsafe { libc::uname(info.as_mut_ptr()) } != 0 {
+        return "unknown".to_owned();
+    }
+    // SAFETY: Linux uname succeeded and NUL-terminates both fields.
+    let (system, release) = unsafe {
+        let info = info.assume_init_ref();
+        (
+            CStr::from_ptr(info.sysname.as_ptr()),
+            CStr::from_ptr(info.release.as_ptr()),
+        )
+    };
+    format!("{} {}", system.to_string_lossy(), release.to_string_lossy())
+}
+
+#[cfg(not(target_os = "linux"))]
 fn os_version() -> String {
     #[cfg(windows)]
     {
@@ -412,8 +433,9 @@ fn os_version() -> String {
     }
 }
 
+#[cfg(not(target_os = "linux"))]
 fn command_output(program: &str, args: &[&str]) -> String {
-    ProcessCommand::new(program)
+    std::process::Command::new(program)
         .args(args)
         .output()
         .ok()

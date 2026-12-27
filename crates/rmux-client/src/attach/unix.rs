@@ -19,7 +19,8 @@ use rustix::event::{poll, PollFd, PollFlags, Timespec};
 use crate::attach_lock_state::AttachLockState;
 use crate::ClientError;
 
-use super::{screen, terminal_cleanup};
+use super::{policy, screen, terminal_cleanup};
+use policy::{AttachTerminalOptions, AttachTerminalPolicy};
 
 mod actions;
 mod output;
@@ -30,7 +31,7 @@ mod termination;
 
 #[cfg(test)]
 use actions::{handle_attach_action, write_attach_unlock, ClientAttachAction};
-use actions::{wait_for_output_thread, ClientAttachEvent};
+use actions::{wait_for_output_thread, AttachActionContext, ClientAttachEvent};
 #[cfg(test)]
 use output::output_loop;
 use output::output_loop_with_termination;
@@ -61,7 +62,7 @@ pub fn attach_terminal_with_initial_bytes(
     stream: UnixStream,
     initial_bytes: Vec<u8>,
 ) -> std::result::Result<(), ClientError> {
-    attach_terminal_with_initial_bytes_and_geometry_flag(stream, initial_bytes, false)
+    attach_terminal_with_options(stream, initial_bytes, AttachTerminalOptions::new())
 }
 
 /// Runs the attach loop and sends resize events with pixel geometry.
@@ -73,13 +74,21 @@ pub fn attach_terminal_with_initial_bytes_and_resize_geometry(
     stream: UnixStream,
     initial_bytes: Vec<u8>,
 ) -> std::result::Result<(), ClientError> {
-    attach_terminal_with_initial_bytes_and_geometry_flag(stream, initial_bytes, true)
+    attach_terminal_with_options(
+        stream,
+        initial_bytes,
+        AttachTerminalOptions::new().with_resize_geometry(true),
+    )
 }
 
-fn attach_terminal_with_initial_bytes_and_geometry_flag(
+/// Runs the attach loop on process stdin/stdout with explicit options.
+///
+/// `options` selects the local [`AttachTerminalPolicy`] for server orders and
+/// the attach-stream capabilities the daemon has advertised.
+pub fn attach_terminal_with_options(
     stream: UnixStream,
     initial_bytes: Vec<u8>,
-    resize_geometry_enabled: bool,
+    options: AttachTerminalOptions,
 ) -> std::result::Result<(), ClientError> {
     let terminal = io::stdin();
     let input = io::stdin();
@@ -96,7 +105,7 @@ fn attach_terminal_with_initial_bytes_and_geometry_flag(
         &terminal,
         input,
         output,
-        resize_geometry_enabled,
+        options,
     )
 }
 
@@ -115,7 +124,14 @@ where
     Input: Read + AsFd + Send + 'static,
     Output: Write + Send + 'static,
 {
-    attach_with_terminal_with_initial_bytes(stream, Vec::new(), terminal, input, output, false)
+    attach_with_terminal_with_initial_bytes(
+        stream,
+        Vec::new(),
+        terminal,
+        input,
+        output,
+        AttachTerminalOptions::new(),
+    )
 }
 
 fn attach_with_terminal_with_initial_bytes<Terminal, Input, Output>(
@@ -124,7 +140,7 @@ fn attach_with_terminal_with_initial_bytes<Terminal, Input, Output>(
     terminal: &Terminal,
     input: Input,
     output: Output,
-    resize_geometry_enabled: bool,
+    options: AttachTerminalOptions,
 ) -> std::result::Result<(), ClientError>
 where
     Terminal: AsFd,
@@ -141,7 +157,8 @@ where
         terminal,
         raw_terminal: &raw_terminal,
         screen_tracker: &screen_tracker,
-        resize_geometry_enabled,
+        resize_geometry_enabled: options.resize_geometry(),
+        policy: options.policy(),
         termination_signals_enabled: true,
     };
     let result = drive_attach_with_terminal_state(attach_state, input, output);
@@ -165,6 +182,7 @@ struct AttachTerminalState<'a, Terminal> {
     raw_terminal: &'a RawTerminal,
     screen_tracker: &'a AttachScreenTracker,
     resize_geometry_enabled: bool,
+    policy: AttachTerminalPolicy,
     termination_signals_enabled: bool,
 }
 
@@ -175,6 +193,7 @@ struct AttachStreamState<'a> {
     screen_tracker: AttachScreenTracker,
     resize_events: mpsc::Receiver<TerminalGeometry>,
     resize_geometry_enabled: bool,
+    policy: AttachTerminalPolicy,
     termination_signals_enabled: bool,
 }
 
@@ -231,6 +250,7 @@ where
         screen_tracker: state.screen_tracker.clone(),
         resize_events: resize_rx,
         resize_geometry_enabled: state.resize_geometry_enabled,
+        policy: state.policy,
         termination_signals_enabled: state.termination_signals_enabled,
     };
     let attach_result = drive_attach_stream_inner(stream_state, input, output);
@@ -257,6 +277,7 @@ where
         screen_tracker: AttachScreenTracker::default(),
         resize_events,
         resize_geometry_enabled: false,
+        policy: AttachTerminalPolicy::ordinary(),
         termination_signals_enabled: false,
     };
     drive_attach_stream_inner(stream_state, input, output)
@@ -311,12 +332,16 @@ where
         result
     });
 
+    let action_context = AttachActionContext {
+        raw_terminal: state.raw_terminal,
+        locked: &locked,
+        screen_tracker: &action_screen_tracker,
+        policy: state.policy,
+    };
     let output_result = wait_for_output_thread(
         output_thread,
-        state.raw_terminal,
+        action_context,
         &mut lock_stream,
-        &locked,
-        &action_screen_tracker,
         event_rx,
         state.termination_signals_enabled,
     );
@@ -443,7 +468,7 @@ fn drain_resize_events(
 }
 
 fn write_attach_message(
-    stream: &mut UnixStream,
+    stream: &mut impl Write,
     message: AttachMessage,
 ) -> std::result::Result<(), ClientError> {
     let frame = encode_attach_message(&message).map_err(ClientError::from)?;
@@ -483,3 +508,6 @@ fn shutdown_attach_writes(stream: &UnixStream) -> std::result::Result<(), Client
 #[cfg(test)]
 #[path = "tests.rs"]
 mod tests;
+
+#[cfg(test)]
+mod hardened_policy_tests;

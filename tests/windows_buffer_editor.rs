@@ -18,6 +18,8 @@ use windows_sys::Win32::System::Threading::{
     OpenProcess, WaitForSingleObject, SYNCHRONIZATION_SYNCHRONIZE,
 };
 
+#[path = "support/private_endpoint.rs"]
+mod private_endpoint;
 #[path = "support/windows_cli_serial.rs"]
 mod windows_cli_serial;
 
@@ -191,7 +193,9 @@ impl EditorCase {
             "INF_UNDEFINED",
             RECEIPT_ENV,
             "TMUX",
+            "TMUX_PANE",
             "RMUX",
+            "RMUX_PANE",
             "RMUX_ALLOW_INTERNAL_DAEMON_IN_CALLER_JOB",
             "RMUX_DISABLE_TMUX_FALLBACK",
         ];
@@ -255,7 +259,14 @@ impl EditorCase {
     fn command(&self, args: &[&str]) -> Command {
         let mut command = Command::new(&self.binary);
         command
-            .args(["-L", &self.label, "-f", "NUL"])
+            .args([
+                "-L",
+                &self.label,
+                "-S",
+                &private_endpoint::socket_path(&self.label),
+                "-f",
+                "NUL",
+            ])
             .args(args)
             .env_clear()
             .envs(self.environment.iter().cloned())
@@ -304,6 +315,8 @@ impl AttachedClient {
             .args([
                 "-L",
                 &case.label,
+                "-S",
+                &private_endpoint::socket_path(&case.label),
                 "-f",
                 "NUL",
                 "attach-session",

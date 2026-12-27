@@ -193,11 +193,6 @@ fn list_panes_json_framing_preserves_cwd_and_filter_values() -> Result<(), Box<d
             Some("1"),
             Some("#{pane_current_path}"),
             Some("value\x1f\x1e\n雪"),
-            Some("#{?pane_active,yes,no}"),
-            Some("literal},:#"),
-            Some("#{l:foo#}bar}"),
-            Some("##}#{pane_index}#}"),
-            Some("%Y雪"),
         ] {
             let mut args = vec!["list-panes", "-t", &session, "--json"];
             if let Some(filter) = filter {

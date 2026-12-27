@@ -142,9 +142,11 @@ fn assert_startup_exit_empty(explicit_config: Option<&str>) -> Result<(), Box<dy
     let config = harness
         .tmpdir()
         .join(explicit_config.unwrap_or("home/.rmux.conf"));
-    fs::write(&config, "set-option -s exit-empty on\n")?;
+    fs::write(
+        &config,
+        "set-option -s exit-empty on\nset-option -g @loaded yes\n",
+    )?;
     let mut create = harness.base_command();
-    create.arg("-S").arg(harness.socket_path());
     if explicit_config.is_some() {
         create.arg("-f").arg(&config);
     }
@@ -156,7 +158,81 @@ fn assert_startup_exit_empty(explicit_config: Option<&str>) -> Result<(), Box<dy
     let listed = harness.run(&["list-sessions", "-F", "#{session_name}"])?;
     assert_eq!(listed.status.code(), Some(0), "{}", stderr(&listed));
     assert_eq!(stdout(&listed), "temoin\n");
+    let loaded = harness.run(&["show-options", "-gv", "@loaded"])?;
+    assert!(loaded.status.success(), "{}", stderr(&loaded));
+    assert_eq!(stdout(&loaded), "yes\n");
     common::wait_for_socket_directory_empty(harness.socket_path(), Duration::from_secs(10))
+}
+
+#[cfg(target_os = "linux")]
+#[tokio::test]
+async fn pane_current_command_tracks_bash_after_exec() -> Result<(), Box<dyn Error>> {
+    use rmux_sdk::{ForegroundSource, Rmux, SessionName};
+
+    let harness = CliHarness::new("pane-exec")?;
+    let cwd = harness.tmpdir().canonicalize()?;
+    let launch = "unset TMUX TMUX_PANE; exec /bin/bash --noprofile --norc";
+    let target = "control:0.0";
+    assert_success(&harness.run_with(
+        &[
+            "new-session",
+            "-d",
+            "-s",
+            "control",
+            "-c",
+            cwd.to_str().unwrap(),
+            launch,
+        ],
+        |command| {
+            command.env("SHELL", "/bin/bash");
+        },
+    )?);
+    let sdk = Rmux::builder()
+        .unix_socket(harness.socket_path())
+        .connect()
+        .await?;
+    let pane = sdk.session(SessionName::new("control")?).await?.pane(0, 0);
+
+    // Synchronize with interactive Bash independently of the format under test.
+    let ready = cwd.join("ready");
+    let wait_for_shell = |marker: &str| -> Result<(), Box<dyn Error>> {
+        let command = format!("printf {marker} > ready");
+        assert_success(&harness.run(&["send-keys", "-t", target, &command, "Enter"])?);
+        wait_for_file_contents(&ready, marker, ATTACH_TIMEOUT)
+    };
+    let state = || -> Result<String, Box<dyn Error>> {
+        let output = harness.run(&[
+            "display-message", "-p", "-t", target,
+            "#{pane_pid}|#{pane_current_command}|#{pane_current_path}|#{pane_start_command}|#{pane_dead}",
+        ])?;
+        assert!(output.status.success(), "{}", stderr(&output));
+        Ok(stdout(&output))
+    };
+
+    wait_for_shell("before")?;
+    let before = state()?;
+    let pid = before.split('|').next().unwrap().parse::<u32>()?;
+    let expected = |name: &str| format!("{pid}|{name}|{}|\"{launch}\"|0\n", cwd.display());
+    assert_success(&harness.run(&["send-keys", "-t", target, "sleep 1", "Enter"])?);
+    let deadline = Instant::now() + ATTACH_TIMEOUT;
+    loop {
+        let current = state()?;
+        if current == expected("sleep") {
+            break;
+        }
+        assert!(
+            Instant::now() < deadline,
+            "sleep never observed: {current:?}"
+        );
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    wait_for_shell("after")?;
+    let after = state()?;
+    let foreground = pane.foreground_state().await?.expect("live pane");
+    assert_eq!([before, after], [expected("bash"), expected("bash")]);
+    assert_eq!(foreground.command.as_deref(), Some("bash"));
+    assert_eq!(foreground.sources.command, Some(ForegroundSource::Process));
+    Ok(())
 }
 
 /// Killing the last session makes an `exit-empty` daemon stop accepting while
@@ -580,7 +656,6 @@ fn list_sessions_supports_filter_sort_order_surface_and_reverse() -> Result<(), 
 #[test]
 fn next_session_id_targets_the_next_named_session() -> Result<(), Box<dyn Error>> {
     let harness = CliHarness::new("next-session-id")?;
-    let _daemon = harness.start_hidden_daemon()?;
     assert_success(&harness.run(&["new-session", "-d", "-s", "first"])?);
 
     let predicted = harness.run(&["display-message", "-p", "#{next_session_id}"])?;

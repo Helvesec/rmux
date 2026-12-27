@@ -12,7 +12,8 @@ use rmux_proto::{
     DisplayMessageRequest, HookLifecycle, HookName, KillSessionRequest, KillWindowRequest,
     NewSessionRequest, NewWindowRequest, RenameSessionRequest, RenameWindowRequest, Request,
     Response, ScopeSelector, SelectWindowRequest, SessionName, SetBufferRequest, SetHookRequest,
-    ShowOptionsRequest, SwitchClientRequest, Target, TerminalSize, WindowTarget,
+    ShowOptionsRequest, SplitDirection, SplitWindowRequest, SplitWindowTarget, SwitchClientRequest,
+    Target, TerminalSize, WindowTarget,
 };
 use tokio::sync::mpsc;
 
@@ -1528,4 +1529,342 @@ async fn control_notification_delivery_cannot_jump_to_reused_pid_registration() 
         )
     }));
     assert!(drain_control_notifications(&mut replacement_rx).is_empty());
+}
+
+#[tokio::test]
+async fn a_pane_process_exit_notifies_control_clients_with_pane_exited() {
+    let handler = RequestHandler::new();
+    let session = session_name("pane-exited-control");
+    new_session(&handler, &session).await;
+    let split = handler
+        .handle(Request::SplitWindow(SplitWindowRequest {
+            target: SplitWindowTarget::Session(session.clone()),
+            direction: SplitDirection::Vertical,
+            before: false,
+            environment: None,
+        }))
+        .await;
+    let Response::SplitWindow(split) = split else {
+        panic!("split-window failed: {split:?}");
+    };
+    let mut rx = register_control_client(&handler, 71_005, Some(session.clone())).await;
+    handler
+        .active_control
+        .lock()
+        .await
+        .by_pid
+        .get_mut(&71_005)
+        .unwrap()
+        .flags
+        .apply_flag_string("pane-exited");
+    let _ = drain_control_notifications(&mut rx);
+
+    let pane_id = {
+        let state = handler.state.lock().await;
+        state
+            .sessions
+            .session(&session)
+            .and_then(|session| session.window_at(0))
+            .and_then(|window| window.pane(split.pane.pane_index()))
+            .map(|pane| pane.id())
+            .expect("split pane exists")
+    };
+    let generation = {
+        let mut state = handler.state.lock().await;
+        state
+            .mark_pane_dead_for_test(
+                &split.pane,
+                crate::pane_terminals::PaneExitMetadata {
+                    status: Some(37),
+                    signal: None,
+                    time: None,
+                },
+            )
+            .expect("mark pane dead");
+        state.pane_output_generation_for_target(&split.pane, pane_id)
+    };
+    handler
+        .handle_pane_exit_event(crate::pane_io::PaneExitEvent::eof_published(
+            session.clone(),
+            pane_id,
+            Some(generation),
+        ))
+        .await;
+
+    let lines = drain_control_notifications(&mut rx);
+    assert_eq!(
+        lines
+            .into_iter()
+            .filter(|line| line.starts_with("%pane-exited "))
+            .collect::<Vec<_>>(),
+        [format!("%pane-exited %{} 37 -", pane_id.as_u32())],
+    );
+}
+
+mod pane_exited_contract {
+    use super::*;
+    use rmux_proto::{PaneTarget, SplitDirection, SplitWindowRequest, SplitWindowTarget};
+
+    fn exit_event(session: &SessionName) -> LifecycleEvent {
+        LifecycleEvent::PaneExited {
+            target: PaneTarget::with_window(session.clone(), 0, 0),
+            pane_id: Some(42),
+            window_id: Some(0),
+            window_name: None,
+        }
+    }
+
+    async fn emit_contract(
+        handler: &RequestHandler,
+        event: &LifecycleEvent,
+        status: Option<i32>,
+        signal: Option<i32>,
+    ) {
+        let mut queued = {
+            let mut state = handler.state.lock().await;
+            crate::handler::prepare_lifecycle_event(&mut state, event)
+        };
+        if matches!(event, LifecycleEvent::PaneExited { .. }) {
+            queued.control_pane_exit = Some(crate::pane_terminals::PaneExitMetadata {
+                status,
+                signal,
+                time: None,
+            });
+        }
+        handler.dispatch_control_notifications(&queued).await;
+    }
+
+    async fn flags(handler: &RequestHandler, pid: u32, value: &str) {
+        handler
+            .active_control
+            .lock()
+            .await
+            .by_pid
+            .get_mut(&pid)
+            .unwrap()
+            .flags
+            .apply_flag_string(value);
+    }
+
+    fn parse_exit(line: &str) -> (u32, Option<i32>, Option<i32>) {
+        let fields: Vec<_> = line.split(' ').collect();
+        assert_eq!(fields.len(), 4, "fixed status and signal positions: {line}");
+        assert_eq!(fields[0], "%pane-exited");
+        let value = |s: &str| {
+            if s == "-" {
+                None
+            } else {
+                Some(s.parse::<i32>().unwrap())
+            }
+        };
+        (
+            fields[1].strip_prefix('%').unwrap().parse().unwrap(),
+            value(fields[2]),
+            value(fields[3]),
+        )
+    }
+
+    #[tokio::test]
+    async fn pane_exited_contract_default_and_inverse_subscriptions_do_not_leak() {
+        let handler = RequestHandler::new();
+        let session = session_name("pane-exit-contract-flags");
+        new_session(&handler, &session).await;
+        let mut a = register_control_client(&handler, 72_001, Some(session.clone())).await;
+        let mut b = register_control_client(&handler, 72_002, None).await;
+        drain_control_notifications(&mut a);
+        drain_control_notifications(&mut b);
+        let event = exit_event(&session);
+        for (fa, fb, ea, eb) in [
+            ("", "", false, false),
+            ("", "pane-exited", false, true),
+            ("pane-exited", "!pane-exited", true, false),
+            ("!pane-exited", "pane-exited", false, true),
+            ("pane-exited", "pane-exited", true, true),
+            ("!pane-exited", "!pane-exited", false, false),
+        ] {
+            flags(&handler, 72_001, fa).await;
+            flags(&handler, 72_002, fb).await;
+            emit_contract(&handler, &event, Some(7), None).await;
+            for (rx, enabled) in [(&mut a, ea), (&mut b, eb)] {
+                assert_eq!(
+                    drain_control_notifications(rx),
+                    if enabled {
+                        vec!["%pane-exited %42 7 -"]
+                    } else {
+                        vec![]
+                    }
+                );
+            }
+            emit_contract(
+                &handler,
+                &LifecycleEvent::PasteBufferChanged {
+                    buffer_name: "neighbor".into(),
+                },
+                None,
+                None,
+            )
+            .await;
+            assert_eq!(
+                drain_control_notifications(&mut a),
+                ["%paste-buffer-changed neighbor"]
+            );
+            assert_eq!(
+                drain_control_notifications(&mut b),
+                ["%paste-buffer-changed neighbor"]
+            );
+        }
+    }
+
+    #[tokio::test]
+    async fn pane_exited_contract_status_signal_round_trip_has_fixed_positions() {
+        let handler = RequestHandler::new();
+        let session = session_name("pane-exit-contract-grammar");
+        new_session(&handler, &session).await;
+        let mut rx = register_control_client(&handler, 72_003, Some(session.clone())).await;
+        flags(&handler, 72_003, "pane-exited").await;
+        drain_control_notifications(&mut rx);
+        for (status, signal, suffix) in [
+            (None, None, "- -"),
+            (Some(7), None, "7 -"),
+            (Some(15), None, "15 -"),
+            (None, Some(15), "- 15"),
+            (Some(7), Some(15), "7 15"),
+        ] {
+            emit_contract(&handler, &exit_event(&session), status, signal).await;
+            let lines = drain_control_notifications(&mut rx);
+            assert_eq!(lines, [format!("%pane-exited %42 {suffix}")]);
+            assert_eq!(parse_exit(&lines[0]), (42, status, signal));
+        }
+        let mut missing_id = exit_event(&session);
+        if let LifecycleEvent::PaneExited { pane_id, .. } = &mut missing_id {
+            *pane_id = None;
+        }
+        emit_contract(&handler, &missing_id, Some(7), None).await;
+        assert!(drain_control_notifications(&mut rx).is_empty());
+        emit_contract(
+            &handler,
+            &LifecycleEvent::PaneDied {
+                target: PaneTarget::with_window(session, 0, 0),
+                pane_id: Some(42),
+                window_id: Some(0),
+                window_name: None,
+            },
+            None,
+            None,
+        )
+        .await;
+        assert!(drain_control_notifications(&mut rx).is_empty());
+    }
+
+    #[tokio::test]
+    async fn pane_exited_contract_reregistration_with_same_pid_resets_consent() {
+        let handler = RequestHandler::new();
+        let session = session_name("pane-exit-contract-reconnect");
+        new_session(&handler, &session).await;
+        let mut old = register_control_client(&handler, 72_004, Some(session.clone())).await;
+        flags(&handler, 72_004, "pane-exited").await;
+        emit_contract(&handler, &exit_event(&session), Some(7), None).await;
+        assert_eq!(
+            drain_control_notifications(&mut old),
+            ["%pane-exited %42 7 -"]
+        );
+        let mut replacement =
+            register_control_client(&handler, 72_004, Some(session.clone())).await;
+        drain_control_notifications(&mut replacement);
+        emit_contract(&handler, &exit_event(&session), None, Some(15)).await;
+        let old_events = collect_control_events(&mut old);
+        assert_eq!(old_events.len(), 1, "the replaced connection only closes");
+        assert!(matches!(old_events[0], ControlServerEvent::Exit(None)));
+        assert!(drain_control_notifications(&mut replacement).is_empty());
+        flags(&handler, 72_004, "pane-exited").await;
+        emit_contract(&handler, &exit_event(&session), None, Some(15)).await;
+        assert_eq!(
+            drain_control_notifications(&mut replacement),
+            ["%pane-exited %42 - 15"]
+        );
+    }
+
+    #[tokio::test]
+    async fn pane_exited_contract_duplicate_eof_and_stale_generation_emit_once() {
+        let handler = RequestHandler::new();
+        let session = session_name("pane-exit-contract-eof");
+        new_session(&handler, &session).await;
+        let Response::SplitWindow(split) = handler
+            .handle(Request::SplitWindow(SplitWindowRequest {
+                target: SplitWindowTarget::Session(session.clone()),
+                direction: SplitDirection::Vertical,
+                before: false,
+                environment: None,
+            }))
+            .await
+        else {
+            panic!("split failed");
+        };
+        let (pane_id, generation) = {
+            let mut state = handler.state.lock().await;
+            let pane_id = state
+                .sessions
+                .session(&session)
+                .unwrap()
+                .window_at(0)
+                .unwrap()
+                .pane(split.pane.pane_index())
+                .unwrap()
+                .id();
+            state
+                .mark_pane_dead_without_exit_details(&split.pane)
+                .unwrap();
+            (
+                pane_id,
+                state.pane_output_generation_for_target(&split.pane, pane_id),
+            )
+        };
+        let mut rx = register_control_client(&handler, 72_005, Some(session.clone())).await;
+        flags(&handler, 72_005, "pane-exited").await;
+        drain_control_notifications(&mut rx);
+        handler
+            .handle_pane_exit_event(crate::pane_io::PaneExitEvent::eof_published(
+                session.clone(),
+                pane_id,
+                Some(generation.wrapping_add(1)),
+            ))
+            .await;
+        assert!(drain_control_notifications(&mut rx).is_empty());
+        for _ in 0..2 {
+            handler
+                .handle_pane_exit_event(crate::pane_io::PaneExitEvent::eof_published(
+                    session.clone(),
+                    pane_id,
+                    Some(generation),
+                ))
+                .await;
+        }
+        let lines = drain_control_notifications(&mut rx);
+        assert_eq!(
+            lines
+                .iter()
+                .filter(|l| l.starts_with("%pane-exited "))
+                .cloned()
+                .collect::<Vec<_>>(),
+            [format!("%pane-exited %{} - -", pane_id.as_u32())]
+        );
+    }
+
+    #[test]
+    fn pane_exited_contract_flag_is_control_only_and_defaults_off() {
+        assert!(!crate::control::ControlClientFlags::default().pane_exited);
+        for token in ["pane-exited", "!pane-exited"] {
+            let flags = vec![token.to_owned()];
+            assert!(crate::handler::parse_client_flags(Some(&flags), false).is_err());
+        }
+        let mut flags = crate::control::ControlClientFlags::default();
+        flags.apply_flag_string("pane-exited,no-output");
+        assert!(flags.pane_exited && flags.no_output);
+        flags.apply_flag_string("!pane-exited");
+        assert!(!flags.pane_exited && flags.no_output);
+        flags.apply_flag_string("pane-exited,!pane-exited");
+        assert!(!flags.pane_exited && flags.no_output);
+        flags.apply_flag_string("!pane-exited,pane-exited");
+        assert!(flags.pane_exited && flags.no_output);
+    }
 }

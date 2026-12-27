@@ -1,6 +1,9 @@
+use std::ffi::OsString;
 use std::io;
 use std::mem::MaybeUninit;
 use std::os::fd::{AsFd, BorrowedFd, OwnedFd};
+use std::os::unix::ffi::OsStringExt;
+use std::path::PathBuf;
 use std::sync::Mutex;
 use std::time::Duration;
 
@@ -93,6 +96,20 @@ fn open_pty_pair_once() -> std::result::Result<(OwnedFd, OwnedFd), AttemptFailur
     let slave_name = ptsname(&master, Vec::new())?;
     let slave = open(slave_name.as_c_str(), PTY_OPEN_FLAGS, Mode::empty())?;
     Ok((master, slave))
+}
+
+/// The name of the slave of the pair `master` belongs to, which the caller
+/// still holds.
+///
+/// Darwin answers it from the master with `TIOCPTYGNAME`, the same query the
+/// allocation used to open that slave. `ttyname` on the slave would reach the
+/// same name through `devname_r`, which `lstat`s every entry of `/dev`: about
+/// 1.5 ms per pane, growing with `/dev`. A failure leaves the name unknown
+/// rather than guessed.
+pub(crate) fn slave_path(master: BorrowedFd<'_>, _slave: BorrowedFd<'_>) -> Option<PathBuf> {
+    ptsname(master, Vec::new())
+        .ok()
+        .map(|name| PathBuf::from(OsString::from_vec(name.into_bytes())))
 }
 
 pub(crate) fn query_size(fd: BorrowedFd<'_>) -> Result<TerminalSize> {

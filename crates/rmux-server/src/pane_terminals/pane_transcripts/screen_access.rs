@@ -1,6 +1,8 @@
 //! Read access to a pane's transcript screens, copy-mode views and mode state.
 
-use rmux_core::{GridRenderOptions, PaneId, Screen, ScreenCaptureRange};
+#[cfg(any(test, feature = "web"))]
+use rmux_core::Screen;
+use rmux_core::{GridRenderOptions, PaneId, ScreenCaptureRange};
 use rmux_proto::{PaneTarget, RmuxError, SessionName};
 
 use crate::pane_screen_state::PaneScreenState;
@@ -218,6 +220,7 @@ impl HandlerState {
     /// rendering was its first caller; the runtime formats are a second one, and
     /// two integers are not worth the `pane_screen` clone below. A client
     /// render read: a poisoned transcript lends nothing.
+    #[cfg(feature = "web")]
     pub(crate) fn with_pane_screen<R>(
         &self,
         session_name: &SessionName,

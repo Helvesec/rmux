@@ -852,7 +852,15 @@ async fn run_registered_initial_control_batch(
     input: Vec<u8>,
     initial_command_count: usize,
 ) -> String {
-    run_registered_control_batch(handler, requester_pid, input, initial_command_count, false).await
+    run_registered_control_batch(
+        handler,
+        requester_pid,
+        input,
+        initial_command_count,
+        false,
+        None,
+    )
+    .await
 }
 
 async fn attach_message_test_client(
@@ -877,7 +885,15 @@ async fn run_registered_message_control_batch(
     input: Vec<u8>,
     initial_command_count: usize,
 ) -> String {
-    run_registered_control_batch(handler, requester_pid, input, initial_command_count, true).await
+    run_registered_control_batch(
+        handler,
+        requester_pid,
+        input,
+        initial_command_count,
+        true,
+        None,
+    )
+    .await
 }
 
 async fn run_registered_control_batch(
@@ -886,6 +902,7 @@ async fn run_registered_control_batch(
     input: Vec<u8>,
     initial_command_count: usize,
     message_recipient: bool,
+    expected_frames_before_eof: Option<usize>,
 ) -> String {
     let (server_stream, mut client_stream) = UnixStream::pair().expect("unix stream pair");
     let (_shutdown_tx, shutdown_rx) = watch::channel(());
@@ -940,13 +957,30 @@ async fn run_registered_control_batch(
         .await
     });
 
+    let mut rendered = Vec::new();
+    if let Some(expected_frames) = expected_frames_before_eof {
+        // Measure FIFO delivery on an open transport. Immediate input EOF arms
+        // the independent 250 ms grace and may end replies before this batch.
+        tokio::time::timeout(CONTROL_TEST_TIMEOUT, async {
+            let mut buffer = [0_u8; 4096];
+            while closed_control_frame_count(&rendered) < expected_frames {
+                let read = client_stream.read(&mut buffer).await.expect("control read");
+                assert_ne!(
+                    read, 0,
+                    "control closed before all FIFO frames: {rendered:?}"
+                );
+                rendered.extend_from_slice(&buffer[..read]);
+            }
+        })
+        .await
+        .expect("all FIFO frames arrive while input stays open");
+    }
     if message_recipient {
         client_stream
             .shutdown()
             .await
             .expect("message fixture input EOF");
     }
-    let mut rendered = Vec::new();
     read_control_to_end(&mut client_stream, &mut rendered).await;
     control_task
         .await
@@ -1695,7 +1729,7 @@ async fn conditional_runtime_error_stays_in_its_child_guard_after_prior_message(
 
 #[tokio::test]
 async fn inserted_child_frames_exceed_channel_capacity_without_fifo_loss() {
-    // Ready response frames must drain without a scheduler turn per protocol line.
+    // More response events than channel slots must retain every child in FIFO order.
     const CHILD_COUNT: usize = CONTROL_SERVER_EVENT_CAPACITY / 2;
 
     let contents = (0..CHILD_COUNT)
@@ -1704,8 +1738,15 @@ async fn inserted_child_frames_exceed_channel_capacity_without_fifo_loss() {
     let source = control_message_test_config("source-child-fifo", &contents);
     let handler = Arc::new(RequestHandler::new());
     let input = format!("source-file {}\n", source.display()).into_bytes();
-    let rendered =
-        run_registered_message_control_batch(Arc::clone(&handler), 42_439, input, 1).await;
+    let rendered = run_registered_control_batch(
+        Arc::clone(&handler),
+        42_439,
+        input,
+        1,
+        true,
+        Some(CHILD_COUNT + 1),
+    )
+    .await;
     let transcript = parse_strict_control_transcript(&rendered);
 
     assert_eq!(transcript.frames.len(), CHILD_COUNT + 1, "{rendered:?}");
@@ -1729,6 +1770,42 @@ async fn inserted_child_frames_exceed_channel_capacity_without_fifo_loss() {
     );
 
     std::fs::remove_file(source).expect("remove source FIFO config");
+}
+
+// EOF may close replies before the inserted batch finishes, but it must not
+// discard finite mutations. A virtual delay forces that transition independently
+// of host speed; the helper joins the server task after reading %exit.
+#[tokio::test(start_paused = true)]
+async fn inserted_source_children_finish_after_eof_without_reply_guarantee() {
+    const CHILD_COUNT: usize = CONTROL_SERVER_EVENT_CAPACITY / 2;
+    let contents = format!(
+        "run-shell -d {} ''\n{}",
+        ACTIVE_FRAME_HOLD.as_secs(),
+        (0..CHILD_COUNT)
+            .map(|index| format!("set-buffer -b eof-source-{index:03} done\n"))
+            .collect::<String>()
+    );
+    let source = control_message_test_config("source-child-eof", &contents);
+    let handler = Arc::new(RequestHandler::new());
+    let input = format!("source-file {}\n", source.display()).into_bytes();
+    let rendered =
+        run_registered_message_control_batch(Arc::clone(&handler), 42_441, input, 1).await;
+    let transcript = parse_strict_control_transcript(&rendered);
+    assert!(rendered.ends_with("%exit\n"), "{rendered:?}");
+    assert!(
+        transcript.frames.len() < CHILD_COUNT + 2,
+        "EOF must close replies before the delayed batch finishes: {rendered:?}"
+    );
+    for index in 0..CHILD_COUNT {
+        assert_eq!(
+            show_buffer(&handler, &format!("eof-source-{index:03}"))
+                .await
+                .as_deref(),
+            Some(b"done".as_slice()),
+            "finite source child {index} must execute even after EOF"
+        );
+    }
+    std::fs::remove_file(source).expect("remove source EOF config");
 }
 
 #[tokio::test]
@@ -3765,50 +3842,62 @@ async fn control_control_eof_reconciles_ready_session_change_before_exit() {
     );
 }
 
-#[tokio::test]
+#[tokio::test(start_paused = true)]
 async fn pane_output_waits_for_run_shell_guard() {
+    assert_output_after_guard(&format!("run-shell -d{}", ACTIVE_FRAME_HOLD.as_secs()), 1).await;
+}
+
+#[tokio::test(start_paused = true)]
+async fn pane_output_waits_for_run_shell_guard_of_inserted_child() {
+    assert_output_after_guard(
+        &format!("run-shell -C 'run-shell -d{}'", ACTIVE_FRAME_HOLD.as_secs()),
+        2,
+    )
+    .await;
+}
+
+async fn assert_output_after_guard(command: &str, frame_count: usize) {
     let handler = Arc::new(RequestHandler::new());
-    let session = SessionName::new("guarded-output").unwrap();
-    let created = handler
-        .handle(Request::NewSession(NewSessionRequest {
-            session_name: session.clone(),
-            detached: true,
-            size: None,
-            environment: None,
-        }))
-        .await;
-    crate::session_fixture::assert_new_session(&created);
+    let mut control = OpenControlTestClient::spawn(Arc::clone(&handler), 42_258).await;
+    control.command("new-session -s guarded-output").await;
     let (_, pane) = handler
-        .control_session_panes(&session)
+        .control_session_panes(&SessionName::new("guarded-output").unwrap())
         .await
         .unwrap()
         .remove(0);
-    let mut control = OpenControlTestClient::spawn(handler, 42_258).await;
-    control
-        .command(format!("attach-session -t {session}"))
-        .await;
     control.output.clear();
     control
         .client_stream
-        .write_all(b"run-shell 'sleep 0.3'\n")
+        .write_all(format!("{command}\n").as_bytes())
         .await
         .unwrap();
-    tokio::time::timeout(Duration::from_secs(5), async {
-        while !control.rendered().contains("%begin ") {
-            control.client_stream.readable().await.unwrap();
-            control.drain_available();
-        }
-        pane.send(b"LATE".to_vec());
-        while !control.rendered().contains("LATE") {
+    // Hold the last frame open on the virtual clock while the pane publishes.
+    tokio::time::timeout(CONTROL_TEST_TIMEOUT, async {
+        while parse_guard_lines(&control.rendered(), "%begin ").len() < frame_count {
             control.client_stream.readable().await.unwrap();
             control.drain_available();
         }
     })
     .await
-    .expect("pane output delivered");
+    .expect("last guard opened");
+    assert_eq!(closed_control_frame_count(&control.output), frame_count - 1);
+    pane.send(b"LATE".to_vec());
+    tokio::time::timeout(ACTIVE_FRAME_HOLD * 2, async {
+        while !control.rendered().contains("LATE")
+            || closed_control_frame_count(&control.output) < frame_count
+        {
+            control.client_stream.readable().await.unwrap();
+            control.drain_available();
+        }
+    })
+    .await
+    .expect("both the pane output and the last terminal arrive");
     let rendered = control.close().await;
+    let transcript = parse_strict_control_transcript(&rendered);
+    assert_eq!(transcript.frames.len(), frame_count, "{rendered}");
     assert!(
-        rendered.find("%end ").unwrap() < rendered.find("LATE").unwrap(),
+        transcript.frames.last().unwrap().terminal == TestGuardTerminal::End
+            && rendered.rfind("%end ").unwrap() < rendered.find("LATE").unwrap(),
         "{rendered}"
     );
 }

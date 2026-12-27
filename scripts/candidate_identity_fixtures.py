@@ -11,9 +11,10 @@ import sys
 # The Rust tests write these #!/bin/sh templates. Certification replaces each
 # with a shell-free equivalent: dash drops every environment name that is not a
 # shell identifier, such as CARGO_BIN_EXE_rmux-daemon, and shells rewrite PWD,
-# OLDPWD, SHLVL and _. The runner receives the caller's env and argv unchanged.
+# OLDPWD, SHLVL and _. Preserve caller env/argv, applying the CLI template's
+# cleanup assignment only to its background child.
 SDK_TEMPLATE = b'#!/bin/sh\ncd / || exit 1\nexec "$RMUX_SDK_REAL_DAEMON" "$@"\n'
-CLI_TEMPLATE = re.compile(rb"#!/bin/sh\n'([^'\n]+)' \"\$@\" >/dev/null 2>&1 &\necho \$! > '([^'\n]+)'\nexit 0\n")
+CLI_TEMPLATE = re.compile(rb"#!/bin/sh\nRMUX_TEST_CLEANUP_LAUNCH='(?P<launch>[0-9]+-[0-9]+-[0-9]+)' '(?P<binary>[^'\n]+)' \"\$@\" >/dev/null 2>&1 &\necho \$! > '(?P<pid>[^'\n]+)'\nexit 0\n")
 
 
 def _prologue(command):
@@ -27,10 +28,10 @@ def sdk_launcher(runner):
             "os.execv(COMMAND[0], COMMAND + [os.environb.get(b'RMUX_SDK_REAL_DAEMON', b'')] + ARGS)\n")
 
 
-def cli_launcher(command, pid_path):
+def cli_launcher(command, pid_path, launch_tag):
     # Behave as the template's background job: same PID through exec, input
     # from /dev/null, output discarded, SIGINT and SIGQUIT ignored.
-    return (_prologue(command) + f'PID_PATH = {os.fsencode(pid_path)!r}\n' + '''import signal
+    return (_prologue(command) + f'PID_PATH = {os.fsencode(pid_path)!r}\nLAUNCH_TAG = {launch_tag!r}\n' + '''import signal
 pid = os.fork()
 if pid == 0:
     try:
@@ -39,6 +40,7 @@ if pid == 0:
         os.dup2(os.open('/dev/null', os.O_RDONLY), 0)
         os.dup2(os.open('/dev/null', os.O_WRONLY), 1)
         os.dup2(1, 2)
+        os.environb[b'RMUX_TEST_CLEANUP_LAUNCH'] = LAUNCH_TAG
         os.execv(COMMAND[0], COMMAND + ARGS)
     finally:
         os._exit(127)
@@ -83,8 +85,8 @@ def certify(args, guard):
         match = CLI_TEMPLATE.fullmatch(data)
         if not match:
             raise guard.IdentityError('CLI fixture differs from its frozen template')
-        guard.verify_built(Path(os.fsdecode(match[1])), source, head, target)
-        body = cli_launcher([*runner, os.fsdecode(match[1])], os.fsdecode(match[2]))
+        guard.verify_built(Path(os.fsdecode(match['binary'])), source, head, target)
+        body = cli_launcher([*runner, os.fsdecode(match['binary'])], os.fsdecode(match['pid']), match['launch'])
     else:
         raise guard.IdentityError('unknown generated fixture kind')
     marker = f'# RMUX_BUILD_IDENTITY_V1:{head}:{source_id}:{guard.host_os()}:END\n'

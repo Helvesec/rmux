@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shlex
 import shutil
 import subprocess
@@ -48,6 +49,15 @@ def accepted_launchers(pinned_043, command):
     return forms
 
 
+def jobserver():
+    match = re.search(r'--jobserver-(?:auth|fds)=(\d+),(\d+)', os.environ.get('CARGO_MAKEFLAGS', ''))
+    if not match:
+        return {}
+    descriptors = tuple(int(value) for value in match.groups())
+    for descriptor in descriptors:
+        os.fstat(descriptor)
+    return {'pass_fds': descriptors}
+
 
 def selected_compiler(selected=None):
     """Return the compiler binary that a ``rustc`` selection runs.
@@ -61,7 +71,7 @@ def selected_compiler(selected=None):
     resolved = selected and Path(selected).resolve(strict=True)
     if not selected or resolved == Path(selected).absolute():
         return selected
-    sysroot = subprocess.check_output([selected, '--print', 'sysroot'], text=True).strip()
+    sysroot = subprocess.check_output([selected, '--print', 'sysroot'], text=True, **jobserver()).strip()
     toolchain = Path(sysroot) / 'bin' / Path(selected).name
     if not toolchain.is_file() or toolchain.resolve() == resolved:
         return selected

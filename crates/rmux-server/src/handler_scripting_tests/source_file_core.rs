@@ -1088,6 +1088,118 @@ async fn mixed_or_unknown_internal_source_paths_fail_closed_without_execution() 
 }
 
 #[tokio::test]
+async fn source_file_parse_only_defers_implicit_targets_on_an_empty_server() {
+    // tmux 3.7b accepts these even with no sessions and no marked pane.
+    let handler = RequestHandler::new();
+    let root = temp_root("parse-only-no-target");
+    write_config(
+        &root.join("child.conf"),
+        "split-window -h\n\
+         splitw -v -t missing\n\
+         split-window -p abc\njoin-pane -l abc\nmove-pane -p 110\n\
+         split-window -t '{mouse}'\nset @local yes\nsetw @local yes\n\
+         new-window\nselect-pane\njoin-pane\nmove-pane\nswap-pane\n\
+         list-panes\nlist-windows\nrename-session new\n\
+         if-shell -F 1 { split-window }\n\
+         bind-key X split-window -v\n\
+         set-hook -g after-new-session { split-window }\n\
+         set-buffer -b parsed value\n",
+    );
+    write_config(&root.join("parent.conf"), "source-file -n child.conf\n");
+    for (file, parse_only) in [("child.conf", true), ("parent.conf", false)] {
+        let Request::SourceFile(mut request) =
+            source_file_request(vec![file.to_owned()], Some(root.to_path_buf()))
+        else {
+            unreachable!()
+        };
+        request.parse_only = parse_only;
+        let response = handler.handle(Request::SourceFile(request)).await;
+        let Response::SourceFile(response) = response else {
+            panic!("{file}: {response:?}");
+        };
+        assert_eq!(
+            response.exit_status().unwrap_or(0),
+            0,
+            "{file}: {response:?}"
+        );
+        assert!(response.command_output().is_none(), "{file}: {response:?}");
+        assert!(matches!(
+            handler
+                .handle(Request::ShowBuffer(ShowBufferRequest {
+                    name: Some("parsed".to_owned()),
+                }))
+                .await,
+            Response::Error(_)
+        ));
+    }
+}
+
+#[tokio::test]
+async fn source_file_parse_only_keeps_target_command_syntax_errors() {
+    let handler = RequestHandler::new();
+    let root = temp_root("parse-only-target-syntax");
+    for (line, message) in [
+        ("split-window -t", "-t expects an argument"),
+        ("join-pane -s", "-s expects an argument"),
+        ("kill-window -t missing extra", "too many arguments"),
+        (
+            "set-hook -w after-new-session { split-window -X }",
+            "unknown flag -X",
+        ),
+        ("split-window -t missing -X", "unknown flag -X"),
+        (
+            "if-shell -F 1 { split-window -ht }",
+            "-t expects an argument",
+        ),
+    ] {
+        write_config(&root.join("main.conf"), &format!("split-window\n{line}\n"));
+        let Request::SourceFile(mut request) =
+            source_file_request(vec!["main.conf".to_owned()], Some(root.to_path_buf()))
+        else {
+            unreachable!()
+        };
+        request.parse_only = true;
+        let response = handler.handle(Request::SourceFile(request)).await;
+        let Response::Error(error) = response else {
+            panic!("{line}: {response:?}");
+        };
+        let error = error.error.to_string();
+        assert!(
+            error.contains("main.conf:2:") && error.contains(message),
+            "{line}: {error}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn source_file_missing_implicit_target_fails_only_at_execution() {
+    let handler = RequestHandler::new();
+    let root = temp_root("implicit-target-execution");
+    for command in ["split-window", "join-pane", "list-panes"] {
+        write_config(
+            &root.join("main.conf"),
+            &format!("{command}\ndisplay-message -p after\n"),
+        );
+        let response = handler
+            .handle(source_file_request(
+                vec!["main.conf".to_owned()],
+                Some(root.to_path_buf()),
+            ))
+            .await;
+        let Response::SourceFile(response) = response else {
+            panic!("{command}: {response:?}");
+        };
+        assert_eq!(response.exit_status(), Some(1), "{command}");
+        assert_eq!(response.stderr(), b"no current target\n", "{command}");
+        assert_eq!(
+            response.command_output().expect("later output").stdout(),
+            b"after\n",
+            "{command}"
+        );
+    }
+}
+
+#[tokio::test]
 async fn source_file_parse_only_validates_command_flags_without_executing() {
     let handler = RequestHandler::new();
     let root = temp_root("parse-only-invalid-command");

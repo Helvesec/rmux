@@ -1,5 +1,8 @@
 #![cfg(windows)]
 
+#[path = "support/private_endpoint.rs"]
+mod private_endpoint;
+
 use std::error::Error;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
@@ -61,7 +64,15 @@ fn tmux_parent_sgr_key_batch_dispatches_the_live_mouse_binding() -> Result<(), B
     }
 
     let mut attach = ChildCommand::new(&binary)
-        .args(["-L", &label, "attach-session", "-t", "inner"])
+        .args([
+            "-L",
+            &label,
+            "-S",
+            &private_endpoint::socket_path(&label),
+            "attach-session",
+            "-t",
+            "inner",
+        ])
         // A real outer tmux exports TMUX. Clear RMUX so the stricter parent
         // detector cannot mistake this for a nested RMUX client.
         .env("RMUX", "")
@@ -157,7 +168,7 @@ fn wait_for_exit(child: &mut SpawnedPty, timeout: Duration) -> bool {
 
 fn rmux_command(binary: &Path, label: &str) -> Command {
     let mut command = Command::new(binary);
-    command.args(["-L", label]);
+    command.args(["-L", label, "-S", &private_endpoint::socket_path(label)]);
     command
 }
 

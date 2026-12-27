@@ -113,7 +113,7 @@ rmux diagnose --human
 
 | 平台 / 包管理器 | 命令 |
 | :--- | :--- |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="../install/apple.svg"><img src="../install/apple-light.svg" width="28" alt="macOS"></picture> / Homebrew | `brew install Helvesec/rmux/rmux` |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="../install/apple.svg"><img src="../install/apple-light.svg" width="28" alt="macOS"></picture> / [Homebrew Core](https://formulae.brew.sh/formula/rmux) (0.11.0) | `brew install rmux` |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/windows.svg"><img src="../install/windows-light.svg" width="28" alt="Windows"></picture> / WinGet （0.11 待审核） | `winget install rmux` |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/windows.svg"><img src="../install/windows-light.svg" width="28" alt="Windows"></picture> / Scoop | `scoop bucket add rmux https://github.com/Helvesec/scoop-rmux && scoop install rmux` |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/windows.svg"><img src="../install/windows-light.svg" width="28" alt="Windows"></picture> / Chocolatey | `choco install rmux` |
@@ -128,9 +128,8 @@ rmux diagnose --human
 
 Homebrew tap、APT、DNF、Scoop、Cargo 和
 [Chocolatey](https://community.chocolatey.org/packages/rmux/0.11.0) 已提供 0.11.0。
-[WinGet](https://github.com/microsoft/winget-pkgs/pull/494018) 和
-[Homebrew Core](https://github.com/Homebrew/homebrew-core/pull/329023)
-仍为 0.10.0。更新完成前，请使用 tap 或直接下载。
+[WinGet](https://github.com/microsoft/winget-pkgs/pull/494018) 仍为 0.10.0。
+在 Windows 上安装 0.11.0 时，请使用 Scoop、Chocolatey 或直接下载。
 ZIP 的安装和卸载方法见 [Windows 指南](../windows.md)。
 
 <a id="claude-teammate-mode"></a>

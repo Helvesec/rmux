@@ -53,3 +53,111 @@ stores bounded reports exposed through the `*program_status*` formats (see
 silent, as tmux does. Regression coverage:
 `crates/rmux-core/src/input/tests/osc_dcs_misc.rs::osc_7501_query_is_answered_by_the_pane_screen_before_primary_da`
 and `osc_7501_query_is_silent_for_writers_without_program_status`.
+
+## Clipboard policy (target 0.11.1)
+
+RMUX deliberately changes the default `set-clipboard` from
+`external` (tmux 3.7b) to `on` (RMUX). `application-clipboard auto` also writes
+admitted UTF-8 application copies once to an available local backend using
+the emitting session's captured environment. Missing or failed local backends
+preserve buffer storage and terminal relay. `application-clipboard off` disables
+only that local write; `copy-command` stays empty by default and independent.
+Every admitted application copy also emits a brief notice with its Unicode
+character count and source pane ID to clients of sessions linking that window,
+including inactive panes and windows. Each copy in a coalesced batch has its own
+notice and message-log entry; a later notice can replace an earlier visible one.
+This notice is an admission report, not confirmation from an external clipboard.
+Explicit `set-clipboard external` and `off` retain their measured behavior.
+This is a product divergence (C-D99), not a claim that tmux accepts application
+OSC 52 under `external`.
+
+Measured on Linux on 2026-12-02 with `/usr/local/bin/tmux` reporting `tmux 3.7b`
+(SHA256 `032198096ed82c1473b41c62a2ee83f16d9796a3f6a26f6830637591c24418a7`):
+`get-clipboard` defaults to `off`. With `set-clipboard on`, `buffer` answers
+from the latest paste buffer, `request` queries the outer terminal without
+storing its reply, and `both` queries and stores before replying. With
+`set-clipboard external` or `off`, every read mode is silent. RMUX now uses
+the measured `off` default and retains these explicit opt-ins. BEL and ST
+queries were measured with controlled PTY replies, never a user's clipboard.
+The active-pane and outstanding-request policies are unchanged.
+
+On macOS, a private PTY measurement of tmux 3.7b also admitted and relayed
+3, 7 and 12 MiB copies with both BEL and ST after setting `input-buffer-size`
+to 32 MiB. Both products retain the configurable 1 MiB parser default: that
+setting rejects a 3 MiB copy. RMUX no longer imposes a second 8 MiB limit on
+parser-admitted clipboard events or decoded pane writes. Its live output ring
+can retain one clipboard batch beyond its usual 16 MiB aggregate budget;
+a later batch evicts it. Inactive-client controls have one separately reserved
+oversize clipboard slot, released after delivery or drop, alongside the normal
+weighted backlog. Two outstanding oversize copies still trigger overload
+handling. These are backlog bounds, not a new per-copy size setting. Image/DCS
+limits and attached clipboard-read response bounds remain independent.
+
+The acceptance criterion is equivalent or better delivery than tmux 3.7b
+configured with `set-clipboard on`. Transport and local-backend proofs do not
+certify unmeasured terminal applications:
+
+| Scenario | tmux 3.7b | RMUX | Authority and remaining limit |
+|---|---|---|---|
+| Application OSC 52, BEL/ST, `on` | Stores buffer and emits OSC 52 | Same; also attempts one local UTF-8 write under `auto` | Linux private PTY / server regression; isolated native X11 and Wayland backend tests |
+| Application OSC 52, explicit `external` / `off` | Ignores write | Same, no local write | Private PTY / server policy matrix; preexisting buffer preserved |
+| SSH application → Ghostty | Needs `on` and terminal support | Default `on`; relay retained | Real SSH + Ghostty not measured; no delivery verdict |
+| SSH application → Apple Terminal | Depends on terminal OSC 52 support | Relay retained; remote local-backend availability cannot prove client delivery | Real SSH + Apple Terminal not measured |
+| Local application → mate-terminal | No local backend write measured; OSC 52 relay only | `auto` attempts session-local X11/Wayland backend | Real mate-terminal on private X11: tmux on leaves SEED, RMUX default copies the test payload; explicit external leaves SEED |
+| Local application → kitty | OSC 52 relay with terminal permission/support | Same relay plus available local backend | Real kitty on private X11: tmux on and RMUX default copy the test payload; RMUX external leaves SEED |
+| Copy-mode selection (`on` / `external` / `off`) | Buffer + OSC 52 / buffer + OSC 52 / buffer only | Same | Private PTY and server tests; copy-pipe still independently uses copy-command |
+| `set-buffer` plain / `-w`, `load-buffer -w` | Buffer only / forced OSC 52 even under `off` | Same | Private PTY and server buffer tests |
+| Raw DCS wrapping OSC 52 | `allow-passthrough off` blocks; `on` relays | Same; no local application write | Private PTY and passthrough tests; separate from typed OSC 52 |
+| Application / Neovim OSC 52 read | Default `off`; explicit buffer/request/both under `on` | Same in controlled macOS native CLI PTY cases, BEL/ST | Four render-client request/both gaps repaired and measured against base and oracle; actual Neovim and native Linux rerun remain due |
+| Large application copies, parser set to 32 MiB | Stores and relays 3, 7, 12 MiB, BEL/ST | Stores all; relays 12 MiB; incomplete/intermittent relay for 3/7 MiB | macOS private PTY: four large-relay scenarios remain open; a repeat relays 3 MiB BEL once but still misses ST and 7 MiB; no global parity verdict |
+
+The clipboard audit record holds exact argv, exit codes, UTC, durations, captured
+bytes and hashes. Earlier records hold the original write
+matrix and isolated Linux backend evidence. The macOS clipboard backend, Windows, Ghostty over SSH, Apple Terminal, Neovim and real SSH
+remain unmeasured here; mate-terminal and kitty were measured only on private X11; independent review is pending.
+This bounded author change does not certify a release or authorize integration.
+
+The native read routing fix is separate from application-copy policy.
+The CLI advertises `CAPABILITY_ATTACH_RENDER`, whose repaint semantics
+do not make a writable client ineligible for strict clipboard-query Data.
+Removing the two render exclusions in `clipboard_query_support/targeting.rs`
+allows both query dispatch and reply revalidation. The base emits no query in
+four controlled request/both BEL/ST cases; the candidate matches tmux 3.7b in
+all four on a macOS private PTY. Read-only, suspended, closing, wrong-session,
+stale-identity and desynchronized clients remain excluded. This proves native
+CLI transport with fabricated replies, not terminal permission or real
+clipboard access. The separate large-copy active-relay gaps above remain open.
+
+## Read-only client command refusal (target 0.11.1)
+
+RMUX deliberately keeps command/suspend refusal for the lifetime of a protected
+attachment. This safety policy is described in the
+[read-only attachment guide](human-friendly-config.md#read-only-attachments);
+it is not a new claim of tmux parity.
+
+The client derives a sticky policy from the CLI/tiny attach request and refuses
+server detach-exec, lock and suspend orders even with a 0.11.0 daemon. Existing
+`rmux-client` terminal entry points remain ordinary; library consumers select
+`AttachTerminalPolicy::hardened()` through `attach_terminal_with_options`.
+The daemon separately latches refusal when that attach generation first
+becomes read-only. Removing the flag does not clear the latch. Targeted
+`detach-client -E` becomes plain detach with a caller diagnostic; bulk detaches
+retain ordinary-client execution. Targeted lock/suspend fails without effect;
+broadcast and idle locks skip protected clients. The guide gives exact results
+and explains the client-only/server-only upgrade directions.
+
+Source and regression references (their presence is not a claim of execution
+in this documentary change):
+
+- [Local policy and additive embedding API](../crates/rmux-client/src/attach/policy.rs)
+- [CLI/tiny attach request policy](../src/attach_policy.rs)
+- [Client refusal and old-server regression](../crates/rmux-client/src/attach/unix/hardened_policy_tests.rs)
+- [Unix resume-before-Unlock ordering](../crates/rmux-client/src/attach/unix/unlock_tests.rs)
+- [Daemon flag mutation and sticky lifetime](../crates/rmux-server/src/handler/attach_support/attached_flags.rs)
+- [Single enqueue refusal](../crates/rmux-server/src/pane_io/attach_control/exec_order.rs)
+- [Daemon action and flag-mutation regressions](../crates/rmux-server/src/hardened_exec_orders_tests.rs)
+
+Both protections preserve the wire format and version. See the
+[0.11.1 changelog](../CHANGELOG.md#0111) for other changes since 0.11.0.
+Native acceptance on the assembled macOS/Windows candidate remains pending.
+Windows 10 is not qualified; no healthy native Windows 10 authority is available.

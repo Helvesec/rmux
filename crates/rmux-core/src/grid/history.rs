@@ -1,6 +1,6 @@
 //! Scrollback collection, capacity and cached byte accounting.
 
-use super::{cell, Grid, GridLine, VecDeque};
+use super::{cell, Grid, GridLine, HistoryRows};
 
 const HISTORY_STAMP_REFRESH_LINES: u16 = 256;
 
@@ -106,7 +106,7 @@ pub(super) fn history_line_content_bytes(line: &GridLine) -> usize {
     line.rendered_text_len().saturating_add(1)
 }
 
-pub(super) fn compacted_history(lines: Vec<GridLine>) -> VecDeque<GridLine> {
+pub(super) fn compacted_history(lines: Vec<GridLine>) -> HistoryRows {
     lines
         .into_iter()
         .map(|mut line| {

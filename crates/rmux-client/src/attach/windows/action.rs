@@ -2,6 +2,7 @@ use rmux_proto::{AttachShellCommand, RmuxError};
 
 use crate::ClientError;
 
+use super::policy::{AttachTerminalPolicy, ServerOrderDisposition, ServerTerminalOrder};
 use super::terminal::RawTerminal;
 
 pub(super) trait AttachActionExecutor {
@@ -33,6 +34,17 @@ pub(super) enum AttachAction {
 impl AttachAction {
     pub(super) const fn requires_exclusive_input(&self) -> bool {
         !matches!(self, Self::MouseInputEnabled(_))
+    }
+
+    const fn order(&self) -> Option<ServerTerminalOrder> {
+        match self {
+            Self::Lock(_) | Self::LegacyLock(_) => Some(ServerTerminalOrder::Lock),
+            Self::Suspend => Some(ServerTerminalOrder::Suspend),
+            Self::DetachExec(_) | Self::LegacyDetachExec(_) => {
+                Some(ServerTerminalOrder::DetachExec)
+            }
+            Self::MouseInputEnabled(_) | Self::DetachKill => None,
+        }
     }
 }
 
@@ -154,10 +166,31 @@ fn unmanaged_terminal_error(action: &str) -> ClientError {
     )))
 }
 
+#[cfg(test)]
 pub(super) fn run_attach_action(
     actions: &mut impl AttachActionExecutor,
     action: AttachAction,
 ) -> std::result::Result<AttachActionOutcome, ClientError> {
+    run_attach_action_under_policy(actions, AttachTerminalPolicy::ordinary(), action)
+}
+
+pub(super) fn run_attach_action_under_policy(
+    actions: &mut impl AttachActionExecutor,
+    policy: AttachTerminalPolicy,
+    action: AttachAction,
+) -> std::result::Result<AttachActionOutcome, ClientError> {
+    match action.order().map(|order| policy.disposition(order)) {
+        // Nothing runs and nothing stops; the stream answers `Unlock` at once.
+        Some(ServerOrderDisposition::AcknowledgeWithUnlock) => {
+            return Ok(AttachActionOutcome::Unlock);
+        }
+        // Restore the console exactly as a detach-kill does, run nothing.
+        Some(ServerOrderDisposition::DetachSafely) => {
+            actions.handle_detach_kill()?;
+            return Ok(AttachActionOutcome::Exit);
+        }
+        Some(ServerOrderDisposition::Obey) | None => {}
+    }
     match action {
         AttachAction::Lock(command) => {
             actions.handle_lock(&command)?;
@@ -189,3 +222,7 @@ pub(super) fn run_attach_action(
         }
     }
 }
+
+#[cfg(test)]
+#[path = "hardened_action_tests.rs"]
+mod hardened_action_tests;

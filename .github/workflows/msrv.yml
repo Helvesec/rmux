@@ -7,7 +7,7 @@ on:
   push:
     branches:
       - main
-      - release/0.11.0
+      - release/0.11.1
   pull_request:
     branches:
       - main

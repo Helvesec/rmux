@@ -433,7 +433,7 @@ impl RequestHandler {
                     session_id,
                     last_session: None,
                     last_session_id: None,
-                    flags,
+                    flags: super::attached_flags::AttachedClientFlags::new(flags, &control_tx),
                     control_tx,
                     control_backlog,
                     _read_demand: state.pane_output_read_demand.acquire_unrestricted(),

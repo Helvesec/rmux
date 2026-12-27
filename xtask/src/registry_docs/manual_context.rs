@@ -2,6 +2,22 @@
 //! Kept verbatim from the central manual during the L18.1 composition.
 
 pub(super) const TEXT: &str = r##".SH DESCRIPTION
+.SS Clipboard policy (target 0.11.1)
+set-clipboard defaults to on, unlike tmux 3.7b external. Explicit external
+and off still ignore application OSC 52. application-clipboard auto also
+writes admitted UTF-8 copies once using the emitting session environment:
+Linux uses wl-copy for Wayland, then xclip for X11 if available; macOS uses
+pbcopy and Windows the Unicode clipboard API. Helpers are write-only.
+Missing or failed backends preserve buffers and terminal relay; off disables
+only the local write. copy-command is independent. Queries and raw DCS
+passthrough do not enter this local write path.
+.PP
+get-clipboard defaults to off, matching measured tmux 3.7b. With
+set-clipboard on, buffer answers from the latest buffer, request queries an
+eligible attached terminal, and both also stores its reply. Terminal support
+and permission are required. Real SSH, Apple Terminal and Neovim
+remain unmeasured; see docs/tmux-compat-decisions.md.
+.PP
 RMUX is a cross-platform terminal multiplexer built around a local client and
 server architecture. Unix builds use OS socket credentials; Windows builds use
 same-user named pipes and ConPTY.
@@ -28,6 +44,40 @@ zero-prefixed numeric strings.
 .PP
 Very large positive absolute pane sizes may be clamped to the available layout
 space, while zero, negative, non-numeric, and overflowed sizes are rejected.
+.SH CONTROL CLIENT OUTPUT SELECTION
+A text control client (rmux -C) can observe state for every pane while receiving
+output from selected panes. On that client's stdin, use
+.B refresh-client -A '%N:off'
+to suppress pane %N's output and
+.B refresh-client -A '%N:on'
+to enable new output again. Repeat -A to select multiple panes in one command.
+The setting belongs to the client: other clients still receive the pane's output.
+Suppressed bytes are not replayed by on; capture-pane can still read the history.
+Format subscriptions (-B), pane state and window/layout notifications remain live.
+.PP
+For example, after attaching with
+.B rmux -C attach-session -t work -f no-output
+and discovering pane IDs with list-panes, configure the known panes before
+clearing the global flag. Send these commands on the attached client's stdin:
+.nf
+refresh-client -B 'titles:%*:#{pane_title}'
+refresh-client -A '%0:on' -A '%1:off'
+refresh-client -f '!no-output'
+.fi
+Here %0 and %1 are example IDs returned by list-panes; suppress every other
+known pane in the same way. To change focus later, send:
+.nf
+refresh-client -A '%0:off' -A '%1:on'
+.fi
+The global no-output flag takes precedence over per-pane on. Newly created panes
+start enabled: update the selection when panes appear. This is not a persistent
+allowlist and cannot guarantee zero output before handling a new pane's event.
+.PP
+The other -A actions, pause and continue, suspend and resume a pane's output for
+this client and emit %pause and %continue notifications. They are distinct from
+off/on. The client flag pause-after=SECONDS automatically pauses output that
+has remained pending too long for a slow reader; it is not a focus selector.
+These output-selection semantics match the measured tmux 3.7b behavior.
 .SH TOP-LEVEL OPTIONS
 .TP
 .B -2

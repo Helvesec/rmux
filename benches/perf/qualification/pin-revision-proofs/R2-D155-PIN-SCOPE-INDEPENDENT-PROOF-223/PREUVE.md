@@ -1,10 +1,13 @@
 # Archived independent R2 evidence
 
 This is an S1 publication locator under D161, not a new R2 verdict.
-The original sealed document remains byte-exact in Git history and private audit.
+The original sealed document was retained in the historical private audit.
+Its commit and blob are absent from the squashed public history; this locator
+is historical metadata, not independently retrievable evidence from this checkout.
 
 Source: `52464c10c163cde491cb9f6d223baec4f1a3889b:benches/perf/qualification/pin-revision-proofs/R2-D155-PIN-SCOPE-INDEPENDENT-PROOF-223/PREUVE.md`.
-Verify the source bytes with this size- and SHA-256-bound locator:
+If the historical source is available, verify its bytes with this size- and
+SHA-256-bound locator:
 
 ```json
 {

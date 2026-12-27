@@ -170,21 +170,28 @@ fn package_verifier_preserves_cargo_fallback_and_zip_binary_environment() {
 
 #[test]
 fn choose_tree_uses_the_installed_release_cli_and_the_archived_driver() {
-    let smoke = VERIFIER
-        .rsplit("if ($RunMouseBorderSmoke) {")
-        .next()
-        .unwrap();
-    for part in [
-        "if ($RequireReleaseArtifact -and $NextestArchive)",
-        "install.ps1\") -InstallDir $installDir",
+    let (_, smoke) = VERIFIER
+        .split_once("if ($RunMouseBorderSmoke) {")
+        .expect("mouse smoke gate");
+    let (mut smoke, _) = smoke.split_once("\n    }").expect("end of mouse smoke");
+    for step in [
+        "InvokeMouseBorderSmoke $binary $daemonBinary $NextestArchive",
+        "if ($RequireReleaseArtifact -and -not [string]::IsNullOrWhiteSpace($NextestArchive))",
+        "$installDir = Join-Path $tmpRoot \"choose-tree/bin\"",
+        "Join-Path $packageRoot \"install.ps1\") -InstallDir $installDir",
+        "if ($LASTEXITCODE -ne 0) { Fail",
+        "$previous = $env:RMUX_PROMPT_OVERLAY_RMUX_BIN",
+        "try {",
         "$env:RMUX_PROMPT_OVERLAY_RMUX_BIN = Join-Path $installDir \"rmux.exe\"",
+        "run-nextest-package-smoke.ps1",
         "-Archive $NextestArchive -Package rmux -TestTarget windows_prompt_overlay_chain",
         "-TestName command_prompt_can_chain_choose_tree_through_windows_attach",
+        "} finally {",
+        "$env:RMUX_PROMPT_OVERLAY_RMUX_BIN = $previous",
     ] {
-        assert!(
-            smoke.contains(part),
-            "missing installed Windows smoke: {part}"
-        );
+        (_, smoke) = smoke
+            .split_once(step)
+            .unwrap_or_else(|| panic!("missing or misplaced installed choose-tree step: {step}"));
     }
 }
 

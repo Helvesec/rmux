@@ -1,4 +1,4 @@
-//! Bounded, journey-scoped ConPTY evidence; Windows only.
+//! Bounded, journey-scoped ConPTY evidence, with portable collector tests.
 
 /// Collects the ConPTY records this journey attests from, under a bound.
 ///
@@ -152,6 +152,10 @@ where
 {
     use tracing::instrument::WithSubscriber;
     let collector = std::sync::Arc::new(ConptyCollector::default());
+    // With one registered dispatch, tracing-core 0.1.36 can cache "never"
+    // from a foreign thread that hits the shared spawn callsite first.
+    // Keep two registered across every poll without installing a global default.
+    let _callsite_guard = tracing::Dispatch::new(tracing::subscriber::NoSubscriber::new());
     let dispatch = tracing::Dispatch::new(ConptySubscriber(std::sync::Arc::clone(&collector)));
     async move {
         let installed = tracing::dispatcher::get_default(|active| active.is::<ConptySubscriber>());
@@ -274,6 +278,35 @@ fn collector_keeps_refused_installation_invalid() {
     );
 }
 
+#[tokio::test]
+async fn collector_keeps_events_when_a_foreign_thread_registers_the_callsite_first() {
+    fn emit(pid: u32) {
+        tracing::debug!(target: "rmux::conpty::attest", pid, "cold callsite");
+    }
+
+    collect(|collector, installed| async move {
+        // Another test opens a pane first, outside the journey's dispatch.
+        std::thread::spawn(|| emit(99)).join().unwrap();
+        let dispatch = tracing::dispatcher::get_default(Clone::clone);
+        tokio::task::spawn_blocking(move || {
+            tracing::dispatcher::with_default(&dispatch, || emit(7));
+        })
+        .await
+        .unwrap();
+        emit(8);
+        let attestation = conpty_attestation(&collector, installed);
+        assert_eq!(attestation.invalid_because(), None, "{attestation:?}");
+        let pids: Vec<_> = attestation
+            .per_child()
+            .into_iter()
+            .map(|(pid, _)| pid)
+            .collect();
+        assert_eq!(pids, [7, 8], "{attestation:?}");
+    })
+    .await;
+}
+
+#[cfg(windows)]
 #[tokio::test]
 async fn collector_attests_both_real_panes_across_deferred_startup() {
     for inherited_runtime in [true, false] {

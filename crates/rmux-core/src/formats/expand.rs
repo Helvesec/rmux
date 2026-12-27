@@ -145,6 +145,10 @@ where
                         let key_start = i; // first char after `{`
                         let key_end = skip_start + off;
                         let key = &fmt[key_start..key_end];
+                        i = key_end + 1;
+                        // Resolve the value through the usual status and style handling.
+                        let pair = length_prefixed_variable(key, &fmt[i..]);
+                        let key = pair.map_or(key, |(name, _)| name);
                         let display_field = status && style_end.is_none_or(|end| skip_start > end);
                         let previous = state.status;
                         state.status = display_field;
@@ -153,8 +157,12 @@ where
                         if state.stop_expansion {
                             break;
                         }
+                        if let Some((_, consumed)) = pair {
+                            out.push_str(&result.len().to_string());
+                            out.push(':');
+                            i += consumed;
+                        }
                         push_raw(&mut out, &result, status && !forwarded);
-                        i = key_end + 1; // skip past `}`
                     }
                     None => {
                         // No matching `}` — tmux breaks out of the while loop.
@@ -254,6 +262,18 @@ where
 
     state.loop_depth -= 1;
     out
+}
+
+// JSON lists use `#{n:name}:#{name}`. A live value (e.g. the foreground
+// process's cwd) can change between lookups, invalidating its byte count.
+// Only pair identical, plain variables. Expressions may have side effects.
+fn length_prefixed_variable<'a>(key: &'a str, tail: &str) -> Option<(&'a str, usize)> {
+    let name = key.strip_prefix("n:")?;
+    let rest = tail
+        .strip_prefix(":#{")?
+        .strip_prefix(name)?
+        .strip_prefix('}')?;
+    super::is_known_format_variable_name(name).then_some((name, tail.len() - rest.len()))
 }
 
 /// Mark reported text before any modifier transforms it.

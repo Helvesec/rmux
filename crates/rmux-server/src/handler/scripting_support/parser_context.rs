@@ -1,7 +1,5 @@
-use rmux_core::command_parser::{
-    CommandEntry, CommandParser, ParsedCommands, SOURCE_FILE_MAX_COMMAND_BYTES,
-};
-use rmux_proto::{HandshakeRequest, OptionName, RmuxError};
+use rmux_core::command_parser::{CommandEntry, CommandParser};
+use rmux_proto::OptionName;
 
 use crate::pane_terminals::HandlerState;
 
@@ -28,36 +26,6 @@ pub(in crate::handler) fn command_parser_from_state(state: &HandlerState) -> Com
             .options
             .resolve_array_values(None, OptionName::CommandAlias),
     )
-}
-
-pub(super) fn validate_input_offer(
-    handshake: &HandshakeRequest,
-    required: impl IntoIterator<Item = &'static str>,
-    command: &str,
-) -> Result<(), RmuxError> {
-    handshake.validate_against(&super::super::dispatch_support::supported_capabilities())?;
-    for id in required {
-        if !handshake.requires(id) {
-            return Err(RmuxError::Server(format!(
-                "{command} input offer does not require {id}"
-            )));
-        }
-    }
-    Ok(())
-}
-
-impl super::RequestHandler {
-    pub(super) async fn parse_input_offer(
-        &self,
-        arguments: &[String],
-    ) -> Result<ParsedCommands, RmuxError> {
-        let state = self.state.lock().await;
-        command_parser_from_state(&state)
-            .with_exact_commands(rmux_core::command_inventory::RMUX_EXTENSION_COMMANDS)
-            .with_max_command_bytes(SOURCE_FILE_MAX_COMMAND_BYTES)
-            .parse_arguments_with_assignments(arguments)
-            .map_err(super::command_parse_error_to_rmux)
-    }
 }
 
 #[cfg(windows)]

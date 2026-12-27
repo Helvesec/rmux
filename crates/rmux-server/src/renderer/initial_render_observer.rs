@@ -3,6 +3,7 @@ thread_local! {
         std::cell::RefCell::new(None);
 }
 
+#[cfg(feature = "web")]
 pub(crate) fn install(observer: impl FnOnce() + 'static) {
     OBSERVER.with_borrow_mut(|slot| {
         assert!(

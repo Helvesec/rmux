@@ -201,7 +201,7 @@ fi
 clone=$temporary/repository
 git clone --quiet --no-checkout --no-hardlinks --local "$repository_root" "$clone"
 git -C "$clone" config user.name 'Sidney Sissaoui'
-git -C "$clone" config user.email 'shideneyu@gmail.com'
+git -C "$clone" config user.email '876824+shideneyu@users.noreply.github.com'
 git -C "$clone" config gpg.format ssh
 git -C "$clone" config user.signingkey "$(realpath "$signing_key")"
 git -C "$clone" tag --annotate --sign --file "$message_file" "$release_ref" "$source_sha"

@@ -48,7 +48,7 @@ If the request also requires `commands.source_file.queue_status.v1`, completion
 returns `SourceFileQueueV1Response` with the source result and `stop_queue`.
 Either form of request can return a terminal error.
 
-The CLI offers redirected stdin with `commands.source_file.input_pull.v1` and
+The full CLI offers redirected stdin with `commands.source_file.input_pull.v1` and
 an absent initial payload. After a sourced `new-pane -I` creates its pane, the
 daemon sends `SourceFileReadStdinV1` (S2C113). The client answers once on that
 connection with `SourceFileInputDataV1` (C2S141), carrying bytes through EOF or

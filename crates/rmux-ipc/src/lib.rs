@@ -33,9 +33,11 @@ mod windows_mutex;
 #[cfg(windows)]
 mod windows_process_stamp;
 
+#[cfg(windows)]
+pub use endpoint::discover_default_endpoint;
 pub use endpoint::{
-    default_endpoint, endpoint_for_label, resolve_endpoint, resolve_tmux_compatible_endpoint,
-    LocalEndpoint,
+    default_endpoint, endpoint_for_label, is_default_endpoint, resolve_endpoint,
+    resolve_tmux_compatible_endpoint, LocalEndpoint,
 };
 pub use listener::LocalListener;
 pub use server_write_drain::ServerWriteDrain;

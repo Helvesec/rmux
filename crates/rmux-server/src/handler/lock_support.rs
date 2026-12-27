@@ -4,8 +4,8 @@ use rmux_proto::{
 };
 
 use super::{
-    attach_support::ActiveAttachIdentity, attached_client_matches_target, normalize_target_client,
-    RequestHandler,
+    attach_support::{read_only_exec_order_refused, ActiveAttachIdentity},
+    attached_client_matches_target, normalize_target_client, RequestHandler,
 };
 use crate::pane_io::AttachControl;
 use crate::pane_terminals::session_not_found;
@@ -38,6 +38,24 @@ enum LockSessionPolicy {
     },
 }
 
+/// How a lock treats a client that refuses exec orders (read-only, sticky):
+/// a targeted `lock-client` reports the refusal, every broadcast lock
+/// (`lock-session`, `lock-server`, `lock-after-time`) skips the client.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum ReadOnlyLockTarget {
+    Refuse,
+    Skip,
+}
+
+impl ReadOnlyLockTarget {
+    fn outcome(self) -> Result<Option<(SessionName, SessionId)>, RmuxError> {
+        match self {
+            Self::Refuse => Err(read_only_exec_order_refused("lock-client")),
+            Self::Skip => Ok(None),
+        }
+    }
+}
+
 impl RequestHandler {
     pub(in crate::handler) async fn handle_lock_server(&self) -> Response {
         let attach_targets = {
@@ -66,7 +84,11 @@ impl RequestHandler {
         let mut sessions = Vec::new();
         for target in attach_targets {
             match self
-                .lock_attached_client(target, LockSessionPolicy::CurrentAttach)
+                .lock_attached_client(
+                    target,
+                    LockSessionPolicy::CurrentAttach,
+                    ReadOnlyLockTarget::Skip,
+                )
                 .await
             {
                 Ok(Some(session)) => sessions.push(session),
@@ -131,7 +153,11 @@ impl RequestHandler {
 
         for attach_target in attach_targets {
             if let Err(error) = self
-                .lock_attached_client(attach_target, LockSessionPolicy::Exact(session_id))
+                .lock_attached_client(
+                    attach_target,
+                    LockSessionPolicy::Exact(session_id),
+                    ReadOnlyLockTarget::Skip,
+                )
                 .await
             {
                 return Response::Error(ErrorResponse { error });
@@ -173,7 +199,11 @@ impl RequestHandler {
         .await;
 
         let session = match self
-            .lock_attached_client(attach_target, LockSessionPolicy::CurrentAttach)
+            .lock_attached_client(
+                attach_target,
+                LockSessionPolicy::CurrentAttach,
+                ReadOnlyLockTarget::Refuse,
+            )
             .await
         {
             Ok(Some(session)) => Some(session),
@@ -241,6 +271,7 @@ impl RequestHandler {
         &self,
         target: LockAttachTarget,
         session_policy: LockSessionPolicy,
+        read_only: ReadOnlyLockTarget,
     ) -> Result<Option<(SessionName, SessionId)>, RmuxError> {
         // Session mutation and attach registration take these locks in this
         // order. Resolve the session selected by the caller's policy and
@@ -285,6 +316,11 @@ impl RequestHandler {
         if active.suspended {
             return Ok(None);
         }
+        // Evaluated under the lock the order is enqueued under, before
+        // `suspended` is set: a refused client keeps receiving output.
+        if active.refuses_client_exec_orders() {
+            return read_only.outcome();
+        }
         let session_id = match session_policy {
             LockSessionPolicy::CurrentAttach => active.session_id,
             LockSessionPolicy::Exact(session_id) if active.session_id == session_id => session_id,
@@ -324,11 +360,18 @@ impl RequestHandler {
         )?
         .attach_shell_command(command);
         active.suspended = true;
-        if active
+        let delivery = active
             .control_tx
-            .send(AttachControl::LockShellCommand(command))
-            .is_err()
+            .send(AttachControl::LockShellCommand(command));
+        if delivery
+            .as_ref()
+            .is_err_and(crate::pane_io::AttachControlSendError::is_exec_order_refused)
         {
+            // A live client refusing the order is not stale: keep it running.
+            active.suspended = false;
+            return read_only.outcome();
+        }
+        if delivery.is_err() {
             active_attach.remove_attached_client(attach_pid);
             self.bump_active_attach_epoch();
             let focus_effects =

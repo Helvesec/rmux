@@ -785,3 +785,294 @@ fn join_output_collector(
         None => Ok(Vec::new()),
     }
 }
+
+mod pane_exited {
+    use super::*;
+
+    fn exited_lines(wire: &str) -> Vec<&str> {
+        wire.lines()
+            .filter(|line| line.starts_with("%pane-exited "))
+            .collect()
+    }
+
+    fn barrier(client: &mut ControlProcess, marker: &str) -> Result<(), Box<dyn Error>> {
+        client.write_input(&format!("display-message -p {marker}\n"))?;
+        client.wait_for_output(&format!("\n{marker}\n"))
+    }
+
+    fn pane(harness: &CliHarness, command: &[&str]) -> Result<String, Box<dyn Error>> {
+        let output = harness.run(command)?;
+        assert!(output.status.success(), "{output:?}");
+        assert!(output.stderr.is_empty(), "{output:?}");
+        Ok(String::from_utf8(output.stdout)?.trim().to_owned())
+    }
+
+    fn exit_pane(
+        harness: &CliHarness,
+        target: &str,
+        signal: bool,
+        status: i32,
+    ) -> Result<(), Box<dyn Error>> {
+        let command = if signal {
+            "exec /bin/sh -c 'kill -TERM $$'".to_owned()
+        } else {
+            format!("exit {status}")
+        };
+        assert_success(&harness.run(&["send-keys", "-t", target, &command, "Enter"])?);
+        let deadline = Instant::now() + PROCESS_TIMEOUT;
+        while Instant::now() < deadline {
+            let output = harness.run(&["list-panes", "-a", "-F", "#{pane_id} #{pane_dead}"])?;
+            assert!(output.status.success(), "{output:?}");
+            assert!(output.stderr.is_empty(), "{output:?}");
+            let text = String::from_utf8(output.stdout)?;
+            if !text.lines().any(|line| line == format!("{target} 0")) {
+                return Ok(());
+            }
+            thread::sleep(Duration::from_millis(10));
+        }
+        Err(format!("pane {target} did not exit").into())
+    }
+
+    #[test]
+    fn pane_exited_is_per_connection_reversible_and_unambiguous_on_raw_control_streams(
+    ) -> Result<(), Box<dyn Error>> {
+        let harness = CliHarness::new("pane-exited-flags")?;
+        let _daemon = harness.start_hidden_daemon()?;
+        assert_success(&harness.run(&["new-session", "-d", "-s", "subject", "exec /bin/sh"])?);
+        assert_success(&harness.run(&["new-session", "-d", "-s", "foreign", "exec /bin/sh"])?);
+        let mut a = ControlProcess::spawn(&harness, &["attach-session", "-t", "subject"])?;
+        let mut b = ControlProcess::spawn(&harness, &["attach-session", "-t", "foreign"])?;
+        barrier(&mut a, "READY_A")?;
+        barrier(&mut b, "READY_B")?;
+        b.write_input("refresh-client -f pane-exited,invalid\nattach-session -f pane-exited,invalid -t foreign\n")?;
+        barrier(&mut b, "INVALID_FLAGS_REJECTED")?;
+        assert_eq!(
+            b.stdout_text()
+                .lines()
+                .filter(|l| l.starts_with("%error "))
+                .count(),
+            2
+        );
+        let initial_layout_a = a.stdout_text().matches("%layout-change ").count();
+        let initial_layout_b = b.stdout_text().matches("%layout-change ").count();
+        let mut expected_a = Vec::new();
+        let mut expected_b = Vec::new();
+        // Both defaults, attach opt-in, inverse clients using both refresh spellings,
+        // revoke, re-enable, then revoke both. The exit code equals SIGTERM's number.
+        for (index, (flags_a, flags_b, enabled_a, enabled_b, signal)) in [
+            ("", "", false, false, false),
+            (
+                "",
+                "attach-session -f pane-exited -t foreign",
+                false,
+                true,
+                true,
+            ),
+            (
+                "attach-session -f pane-exited -t subject",
+                "refresh-client -f !pane-exited",
+                true,
+                false,
+                false,
+            ),
+            (
+                "refresh-client -F !pane-exited",
+                "refresh-client -F pane-exited",
+                false,
+                true,
+                false,
+            ),
+            ("refresh-client -f pane-exited", "", true, true, true),
+            (
+                "attach-session -f !pane-exited -t subject",
+                "attach-session -f !pane-exited -t foreign",
+                false,
+                false,
+                true,
+            ),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            for (client, flags, name) in [(&mut a, flags_a, "A"), (&mut b, flags_b, "B")] {
+                if !flags.is_empty() {
+                    client.write_input(&format!("{flags}\n"))?;
+                }
+                barrier(client, &format!("FLAGS_{name}_{index}"))?;
+                let errors = client
+                    .stdout_text()
+                    .lines()
+                    .filter(|l| l.starts_with("%error "))
+                    .count();
+                assert_eq!(
+                    errors,
+                    if name == "B" { 2 } else { 0 },
+                    "{}",
+                    client.stdout_text()
+                );
+            }
+            let target = pane(
+                &harness,
+                &[
+                    "split-window",
+                    "-d",
+                    "-t",
+                    "subject:0",
+                    "-P",
+                    "-F",
+                    "#{pane_id}",
+                    "exec /bin/sh",
+                ],
+            )?;
+            let status = if index == 0 { 7 } else { 15 };
+            exit_pane(&harness, &target, signal, status)?;
+            let line = format!(
+                "%pane-exited {target} {}",
+                if signal {
+                    "- 15".to_owned()
+                } else {
+                    format!("{status} -")
+                }
+            );
+            if enabled_a {
+                a.wait_for_output(&format!("{line}\n"))?;
+                expected_a.push(line.clone());
+            }
+            if enabled_b {
+                b.wait_for_output(&format!("{line}\n"))?;
+                expected_b.push(line.clone());
+            }
+            barrier(&mut a, &format!("DONE_A_{index}"))?;
+            barrier(&mut b, &format!("DONE_B_{index}"))?;
+            assert_eq!(exited_lines(&a.stdout_text()), expected_a);
+            assert_eq!(exited_lines(&b.stdout_text()), expected_b);
+        }
+        let a = a.close_stdin_and_wait()?;
+        let b = b.close_stdin_and_wait()?;
+        assert_eq!(exited_lines(&a.stdout), expected_a);
+        assert_eq!(exited_lines(&b.stdout), expected_b);
+        assert!(
+            a.stdout.matches("%layout-change ").count() > initial_layout_a,
+            "{}",
+            a.stdout
+        );
+        assert_eq!(
+            b.stdout.matches("%layout-change ").count(),
+            initial_layout_b,
+            "{}",
+            b.stdout
+        );
+        assert!(a.status.success() && b.status.success());
+        println!(
+            "pane-exited reversible A:\n{}\npane-exited reversible B:\n{}",
+            a.stdout, b.stdout
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn pane_exited_last_window_linked_and_remain_on_exit_preserve_control_lifecycle(
+    ) -> Result<(), Box<dyn Error>> {
+        for remain in [false, true] {
+            for signal in [false, true] {
+                for linked in [false, true] {
+                    let harness = CliHarness::new("pane-exited-lifecycle")?;
+                    let _daemon = harness.start_hidden_daemon()?;
+                    assert_success(&harness.run(&[
+                        "new-session",
+                        "-d",
+                        "-s",
+                        "subject",
+                        "exec /bin/sh",
+                    ])?);
+                    assert_success(&harness.run(&[
+                        "new-session",
+                        "-d",
+                        "-s",
+                        "foreign",
+                        "exec /bin/sh",
+                    ])?);
+                    if linked {
+                        assert_success(&harness.run(&[
+                            "link-window",
+                            "-s",
+                            "subject:0",
+                            "-t",
+                            "foreign:1",
+                        ])?);
+                    }
+                    assert_success(&harness.run(&[
+                        "set-option",
+                        "-w",
+                        "-t",
+                        "subject:0",
+                        "remain-on-exit",
+                        if remain { "on" } else { "off" },
+                    ])?);
+                    let target = pane(
+                        &harness,
+                        &["display-message", "-p", "-t", "subject:0.0", "#{pane_id}"],
+                    )?;
+                    let mut a = ControlProcess::spawn(
+                        &harness,
+                        &["attach-session", "-t", "subject", "-f", "pane-exited"],
+                    )?;
+                    let mut b =
+                        ControlProcess::spawn(&harness, &["attach-session", "-t", "foreign"])?;
+                    barrier(&mut a, "READY_A")?;
+                    barrier(&mut b, "READY_B")?;
+                    exit_pane(&harness, &target, signal, 7)?;
+                    let expected = format!(
+                        "%pane-exited {target} {}",
+                        if signal { "- 15" } else { "7 -" }
+                    );
+                    let output_a = if remain {
+                        barrier(&mut a, "DEAD_A")?;
+                        let dead = pane(
+                            &harness,
+                            &[
+                                "display-message",
+                                "-p",
+                                "-t",
+                                &target,
+                                "#{pane_dead} #{pane_dead_status} #{pane_dead_signal}",
+                            ],
+                        )?;
+                        assert_eq!(dead, if signal { "1  15" } else { "1 7" });
+                        a.close_stdin_and_wait()?
+                    } else {
+                        a.wait_for_output(&format!("{expected}\n"))?;
+                        let output = a.wait_for_exit_with_open_stdin()?;
+                        let pane_exit = output.stdout.find(&expected).expect("pane exit record");
+                        let control_exit =
+                            output.stdout.find("%exit\n").expect("control exit record");
+                        assert!(pane_exit < control_exit, "{}", output.stdout);
+                        output
+                    };
+                    barrier(&mut b, "DONE_B")?;
+                    let output_b = b.close_stdin_and_wait()?;
+                    assert_eq!(
+                        exited_lines(&output_a.stdout),
+                        if remain {
+                            vec![]
+                        } else {
+                            vec![expected.as_str()]
+                        }
+                    );
+                    assert!(
+                        exited_lines(&output_b.stdout).is_empty(),
+                        "{}",
+                        output_b.stdout
+                    );
+                    assert!(output_a.stderr.is_empty(), "{}", output_a.stderr);
+                    assert!(output_b.stderr.is_empty(), "{}", output_b.stderr);
+                    println!(
+                        "remain={remain} signal={signal} linked={linked} A:\n{}\nB:\n{}",
+                        output_a.stdout, output_b.stdout
+                    );
+                }
+            }
+        }
+        Ok(())
+    }
+}

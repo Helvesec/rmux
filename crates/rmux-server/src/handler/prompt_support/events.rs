@@ -101,7 +101,6 @@ pub(super) fn process_prompt_event(
         };
     }
 
-    prompt.reconcile_completion_menu(completion.menu_height);
     if prompt.handle_completion_menu(&event) {
         return PromptAction {
             refresh: true,

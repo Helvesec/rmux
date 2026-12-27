@@ -140,7 +140,7 @@ class MarkdownDecisionTests(unittest.TestCase):
     def test_versioned_list_names_only_the_retained_documents(self):
         policy = json.loads(Path(__file__).with_name('markdown-decisions.json').read_text())
         self.assertEqual(policy, {'schema': 1, 'paths': {
-            'docs/release/0.11.0.md': 'D77',
+            'docs/release/0.11.0.md': 'D77', 'docs/release/0.11.1.md': 'D77',
             'docs/release/publication-runbook.md': 'D81',
             'docs/terminal-graphics.md': 'D77', 'docs/windows.md': 'D77'}})
 

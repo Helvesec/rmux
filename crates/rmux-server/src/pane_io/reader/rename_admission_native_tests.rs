@@ -1,4 +1,7 @@
-//! Both native readers, including real PTY reply backpressure and policy races.
+//! Unix rename/reply witnesses and Windows ConPTY transport/admission witnesses.
+//! System ConPTY consumes DA and ST; it cannot attest rename acceptance.
+//! Full FIFO cases there explicitly seed one request, then exercise the reader.
+//! The companion runtime retains the original native rename/reply expectations.
 use std::io::{Read, Write};
 use std::sync::{mpsc, Arc};
 use std::time::Duration;
@@ -34,9 +37,13 @@ fn reader_fixture() {
     rmux_pty::test_support::enable_raw_console_for_test().unwrap();
     let mut output = std::io::stdout();
     match mode.as_str() {
-        "query" => output
-            .write_all(b"\x1b[c".repeat(32_768).as_slice())
-            .unwrap(),
+        "query" => {
+            output.write_all(b"DA-BEGIN").unwrap();
+            output
+                .write_all(b"\x1b[c".repeat(32_768).as_slice())
+                .unwrap();
+            output.write_all(b"DA-END").unwrap();
+        }
         "a" => output.write_all(b"\x1bkA\x1b\\A-DONE").unwrap(),
         "b" => output.write_all(b"\x1bkB\x1b\\B-DONE").unwrap(),
         "split" => {
@@ -67,6 +74,8 @@ struct NativeReader {
     queue: Arc<PaneRenameQueue>,
     #[cfg(windows)]
     reply_pause: Option<Arc<super::windows_reply_probe::ReplyPause>>,
+    #[cfg(windows)]
+    system_conpty: bool,
 }
 
 impl NativeReader {
@@ -86,6 +95,8 @@ impl NativeReader {
             queue,
             #[cfg(windows)]
             reply_pause: None,
+            #[cfg(windows)]
+            system_conpty: false,
         }
     }
 
@@ -95,6 +106,14 @@ impl NativeReader {
             .env(MODE, mode)
             .spawn()
             .expect("native PTY fixture");
+        #[cfg(windows)]
+        {
+            self.system_conpty = child.master().uses_system_conpty();
+            eprintln!(
+                "native rename fixture: system_conpty={}, mode={mode}",
+                self.system_conpty
+            );
+        }
         let master = child.master().try_clone().unwrap();
         let transcript = self.transcript.clone();
         let output = self.output.clone();
@@ -139,6 +158,10 @@ impl NativeReader {
                 if let OutputCursorItem::Event(event) = self.events.recv().await {
                     bytes.extend_from_slice(event.bytes());
                     if bytes.windows(marker.len()).any(|w| w == marker) {
+                        #[cfg(windows)]
+                        if !marker.contains(&0x1b) {
+                            self.assert_visible(marker);
+                        }
                         return bytes;
                     }
                 }
@@ -146,6 +169,21 @@ impl NativeReader {
         })
         .await
         .expect("native reader publication")
+    }
+
+    #[cfg(windows)]
+    fn assert_visible(&self, marker: &[u8]) {
+        let visible = self.transcript.lock().screen().capture_transcript(
+            rmux_core::ScreenCaptureRange::default(),
+            rmux_core::GridRenderOptions {
+                join_wrapped: true,
+                ..Default::default()
+            },
+        );
+        assert!(
+            visible.windows(marker.len()).any(|w| w == marker),
+            "ConPTY output must reach the screen, not just raw publication"
+        );
     }
 
     async fn held(&mut self) {
@@ -246,13 +284,24 @@ async fn rename_native_reply_backpressure_returns_admission_and_other_pane_publi
         first.through(b"\x1b[c").await;
         tokio::time::sleep(Duration::from_millis(60)).await;
     }
-    // ConPTY can absorb the whole reply burst on some hosts. Pause the actual
-    // blocking reader at its reply write instead of depending on pipe capacity.
+    // System ConPTY consumes DA before the parser. Assert publication
+    // and no reply write, rather than claiming native parser backpressure.
     #[cfg(windows)]
-    assert!(
-        pause.wait_until_entered(Duration::from_secs(3)),
-        "native reader reached a nonempty parser reply write"
-    );
+    {
+        if first.system_conpty {
+            first.through(b"DA-END").await;
+            first.assert_visible(b"DA-BEGIN");
+            assert!(
+                !pause.wait_until_entered(Duration::ZERO),
+                "system ConPTY consumes this DA burst before the parser"
+            );
+        } else {
+            assert!(
+                pause.wait_until_entered(Duration::from_secs(3)),
+                "companion reader reached a nonempty parser reply write"
+            );
+        }
+    }
     assert_eq!(queue.stats().pending, 0);
     assert_eq!(
         queue.stats().admitted,
@@ -270,6 +319,10 @@ async fn rename_native_full_fifo_bypasses_off_but_holds_on() {
     let mut a = NativeReader::prepared(queue.clone(), true);
     a.start("a");
     a.through(b"A-DONE").await;
+    #[cfg(windows)]
+    if a.system_conpty {
+        seed_windows_fifo(&queue);
+    }
     tokio::time::sleep(Duration::from_millis(20)).await;
     assert_eq!((queue.stats().pending, queue.stats().admitted), (1, 0));
     let mut eligible = NativeReader::prepared(queue.clone(), true);
@@ -298,6 +351,10 @@ async fn rename_native_policy_is_revalidated_at_publication_in_both_directions()
         let mut a = NativeReader::prepared(queue.clone(), true);
         a.start("a");
         a.through(b"A-DONE").await;
+        #[cfg(windows)]
+        if a.system_conpty {
+            seed_windows_fifo(&queue);
+        }
         let mut b = NativeReader::prepared(queue.clone(), !enabled_at_parse);
         let gate = PublicationGate::hold(&b.output);
         b.start("b");
@@ -320,6 +377,11 @@ async fn rename_native_policy_is_revalidated_at_publication_in_both_directions()
             );
             b.through(b"B-DONE").await;
             let names = queue.drain();
+            #[cfg(windows)]
+            if b.system_conpty {
+                assert!(names.is_empty(), "system ConPTY cannot finish B rename");
+                continue;
+            }
             assert_eq!(names.len(), 1);
             assert_eq!(
                 (&names[0].name, names[0].owner),
@@ -345,9 +407,20 @@ async fn rename_native_split_name_waits_after_off_to_on_without_loss() {
     let mut a = NativeReader::prepared(queue.clone(), true);
     a.start("a");
     a.through(b"A-DONE").await;
+    #[cfg(windows)]
+    if a.system_conpty {
+        seed_windows_fifo(&queue);
+    }
     let mut b = NativeReader::prepared(queue.clone(), false);
     b.start("split");
+    #[cfg(unix)]
     b.through(b"SPLIT-READY\x1bkB").await;
+    #[cfg(windows)]
+    if b.system_conpty {
+        b.through(b"SPLIT-READY").await;
+    } else {
+        b.through(b"SPLIT-READY\x1bkB").await;
+    }
     b.transcript
         .lock()
         .set_rename_policy(true, Some(WindowId::new(2)));
@@ -362,6 +435,14 @@ async fn rename_native_split_name_waits_after_off_to_on_without_loss() {
         ["A"]
     );
     b.through(b"SPLIT-DONE").await;
+    #[cfg(windows)]
+    if b.system_conpty {
+        assert!(
+            queue.drain().is_empty(),
+            "ST consumed by system ConPTY cannot finish B"
+        );
+        return;
+    }
     assert_eq!(
         queue
             .drain()
@@ -369,5 +450,34 @@ async fn rename_native_split_name_waits_after_off_to_on_without_loss() {
             .map(|r| (r.name, r.owner))
             .collect::<Vec<_>>(),
         [("B".to_owned(), WindowId::new(2))]
+    );
+}
+
+// This is queue setup, not evidence that ConPTY delivered a rename. Pure
+// publication tests cover acceptance/owner stamping independently of the PTY.
+#[cfg(windows)]
+fn seed_windows_fifo(queue: &PaneRenameQueue) {
+    assert_eq!(queue.stats().pending, 0);
+    // A raw event can wake the receiver just before the reader drops its
+    // permit. Wait for that exact condition rather than racing the producer.
+    let deadline = Instant::now() + Duration::from_secs(3);
+    let _admission = loop {
+        if let Some(admission) = queue.try_admit() {
+            break admission;
+        }
+        assert!(
+            Instant::now() < deadline,
+            "native reader returned admission"
+        );
+        std::thread::sleep(Duration::from_millis(1));
+    };
+    queue.push(
+        &rmux_proto::SessionName::new("native-rename-reader").unwrap(),
+        PaneId::new(1),
+        None,
+        vec![crate::pane_rename_queue::AcceptedWindowRename {
+            owner: WindowId::new(1),
+            name: "A".to_owned(),
+        }],
     );
 }

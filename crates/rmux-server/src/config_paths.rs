@@ -90,6 +90,15 @@ pub struct ConfigPathMatchBudget {
     exhausted: bool,
 }
 
+/// The result of reserving a candidate for passive inspection.
+pub enum ConfigInspection {
+    /// A direct file already read for admission. Preserve the original bytes
+    /// so the inspector can enforce its own UTF-8 and size requirements.
+    Direct(Vec<u8>),
+    /// Glob matches or candidates without a successful strict read.
+    Paths(Vec<PathBuf>),
+}
+
 impl ConfigPathMatchBudget {
     /// Reserve a whole group's matches, preserving earlier accepted groups.
     pub fn reserve(&mut self, count: usize) -> Result<(), ConfigPathExpansionError> {
@@ -111,8 +120,36 @@ impl ConfigPathMatchBudget {
     /// Direct paths count only after strict reading and decoded-byte admission;
     /// glob entries count even when reading an individual entry fails.
     pub fn expand(&mut self, path: &Path) -> Result<Vec<PathBuf>, ConfigPathExpansionError> {
+        match self.expand_for_inspection(path)? {
+            ConfigInspection::Direct(_) => Ok(vec![path.to_path_buf()]),
+            ConfigInspection::Paths(paths) => Ok(paths),
+        }
+    }
+
+    /// As in [`Self::expand`], retaining a direct read for the same observation.
+    pub fn expand_for_inspection(
+        &mut self,
+        path: &Path,
+    ) -> Result<ConfigInspection, ConfigPathExpansionError> {
         if self.exhausted {
             return Err(ConfigPathExpansionError::TooManyMatches);
+        }
+        if !path
+            .to_str()
+            .is_some_and(|value| value.contains(['*', '?', '[', ']']))
+        {
+            let null = is_null_config_path(path);
+            if !null {
+                if let Ok(bytes) = read_strict_config_bytes(path) {
+                    let decoded_len = String::from_utf8_lossy(&bytes).len();
+                    self.reserve(usize::from(
+                        reserve_config_contents(0, decoded_len).is_some(),
+                    ))?;
+                    return Ok(ConfigInspection::Direct(bytes));
+                }
+            }
+            self.reserve(usize::from(null))?;
+            return Ok(ConfigInspection::Paths(vec![path.to_path_buf()]));
         }
         let (paths, count) = match expand_config_path_matches(path) {
             Err(ConfigPathExpansionError::TooManyMatches) => {
@@ -122,7 +159,7 @@ impl ConfigPathMatchBudget {
             result => result?,
         };
         self.reserve(count)?;
-        Ok(paths)
+        Ok(ConfigInspection::Paths(paths))
     }
 }
 
@@ -146,18 +183,6 @@ pub fn expand_config_path(path: &Path) -> Result<Vec<PathBuf>, ConfigPathExpansi
 fn expand_config_path_matches(
     path: &Path,
 ) -> Result<(Vec<PathBuf>, usize), ConfigPathExpansionError> {
-    let Some(value) = path.to_str() else {
-        return Ok((
-            vec![path.to_path_buf()],
-            usize::from(direct_source_config_path_admitted(path)),
-        ));
-    };
-    if !value.chars().any(|ch| matches!(ch, '*' | '?' | '[' | ']')) {
-        return Ok((
-            vec![path.to_path_buf()],
-            usize::from(direct_source_config_path_admitted(path)),
-        ));
-    }
     let entries = glob::glob(&source_glob_pattern(path, None))
         .map_err(|_| ConfigPathExpansionError::InvalidPattern)?;
     let mut paths = Vec::new();
@@ -174,12 +199,6 @@ fn expand_config_path_matches(
     Ok((paths, matched_files))
 }
 
-fn direct_source_config_path_admitted(path: &Path) -> bool {
-    is_null_config_path(path)
-        || read_strict_config_path(path)
-            .is_ok_and(|contents| reserve_config_contents(0, contents.len()).is_some())
-}
-
 // Count decoded UTF-8 bytes, including lossy replacements, at both admission
 // sites. Glob groups and stdin retain the source engine's existing accounting.
 pub(crate) fn reserve_config_contents(current: usize, additional: usize) -> Option<usize> {
@@ -191,6 +210,11 @@ pub(crate) fn reserve_config_contents(current: usize, additional: usize) -> Opti
 // Strict reading and decoding are shared with startup/source-file. Diagnostics
 // retain their tighter inspection limits after this bounded eligibility check.
 pub(crate) fn read_strict_config_path(entry: &Path) -> io::Result<String> {
+    let bytes = read_strict_config_bytes(entry)?;
+    Ok(String::from_utf8_lossy(&bytes).into_owned())
+}
+
+fn read_strict_config_bytes(entry: &Path) -> io::Result<Vec<u8>> {
     let metadata = fs::metadata(entry)?;
     validate_strict_source_metadata(&metadata)?;
 
@@ -203,7 +227,7 @@ pub(crate) fn read_strict_config_path(entry: &Path) -> io::Result<String> {
     if contents.len() as u64 > MAX_CONFIG_FILE_BYTES {
         return Err(oversized_source_config_error());
     }
-    Ok(String::from_utf8_lossy(&contents).into_owned())
+    Ok(contents)
 }
 
 fn validate_strict_source_metadata(metadata: &fs::Metadata) -> io::Result<()> {

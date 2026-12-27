@@ -183,7 +183,7 @@ macro_rules! command_schema {
                     "(resizew) [-aADLRU] [-x width] [-y height] [-t target-window] [adjustment]",
                     ResizeWindow(ResizeWindowArgs), ResizeWindowArgs, [plain]);
                 ("respawn-pane", Some("respawnp"), tmux, 58,
-                    "(respawnp) [-k] [-c start-directory] [-e environment] [-t target-pane] [shell-command [argument ...]]",
+                    "(respawnp) [-k] [-c start-directory] [-e environment] [-t target-pane] [shell-command [argument ...]] | --isolated session:%id [-c start-directory] [-e environment] -- program [argument ...]",
                     RespawnPane(RespawnPaneArgs), RespawnPaneArgs, [plain]);
                 ("respawn-window", Some("respawnw"), tmux, 59,
                     "(respawnw) [-k] [-c start-directory] [-e environment] [-t target-window] [shell-command [argument ...]]",

@@ -2,8 +2,9 @@
 #[cfg(test)]
 #[path = "source_input_admission_tests.rs"]
 mod tests;
+use super::parser_context::command_parser_from_state;
 use super::RequestHandler;
-use rmux_core::command_parser::CommandArgument;
+use rmux_core::command_parser::{CommandArgument, SOURCE_FILE_MAX_COMMAND_BYTES};
 use rmux_proto::{
     ErrorResponse, Response, RmuxError, SourceFileInputV1Request, SourceFileRequest,
     INTERNAL_CANONICAL_COMMAND_EXECUTION_PATH, SOURCE_FILE_INPUT_V1_REQUIRED_CAPABILITIES,
@@ -26,11 +27,21 @@ impl RequestHandler {
         pid: u32,
         offer: SourceFileInputV1Request,
     ) -> Result<Response, RmuxError> {
-        super::parser_context::validate_input_offer(
-            &offer.handshake,
-            SOURCE_FILE_INPUT_V1_REQUIRED_CAPABILITIES,
-            "source",
-        )?;
+        offer
+            .handshake
+            .validate_against(&super::super::dispatch_support::supported_capabilities())?;
+        for required in SOURCE_FILE_INPUT_V1_REQUIRED_CAPABILITIES {
+            if !offer
+                .handshake
+                .required_capabilities
+                .iter()
+                .any(|c| c == required)
+            {
+                return Err(RmuxError::Server(format!(
+                    "source input offer does not require {required}"
+                )));
+            }
+        }
         if offer.requests_input_relay() && !offer.requests_input_pull() {
             return Err(RmuxError::Server(
                 "source-file stdin relay requires an on-demand offer".into(),
@@ -50,7 +61,14 @@ impl RequestHandler {
                 .stdin_payload
                 .map(super::invocation_input::InvocationInput::Finished)
         };
-        let parsed = self.parse_input_offer(&offer.arguments).await?;
+        let parsed = {
+            let state = self.state.lock().await;
+            command_parser_from_state(&state)
+                .with_exact_commands(rmux_core::command_inventory::RMUX_EXTENSION_COMMANDS)
+                .with_max_command_bytes(SOURCE_FILE_MAX_COMMAND_BYTES)
+                .parse_arguments_with_assignments(&offer.arguments)
+                .map_err(super::command_parse_error_to_rmux)?
+        };
         let [command] = parsed.commands() else {
             return Err(RmuxError::Server(
                 "source input requires one source-file command".into(),
@@ -74,7 +92,9 @@ impl RequestHandler {
         // is installed separately in the context its batches already share.
         let queue_status = offer
             .handshake
-            .requires(rmux_proto::CAPABILITY_SOURCE_FILE_QUEUE_STATUS_V1)
+            .required_capabilities
+            .iter()
+            .any(|capability| capability == rmux_proto::CAPABILITY_SOURCE_FILE_QUEUE_STATUS_V1)
             .then(super::source_input_queue_status::SourceInputQueueStatus::new);
         let response = self
             .handle_source_file_with_input(

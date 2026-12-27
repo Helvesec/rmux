@@ -208,7 +208,7 @@ class LocalSbomAcceptance(unittest.TestCase):
                 return subprocess.run(argv, cwd=source, check=True, capture_output=True).stdout
             run([str(cargo), "generate-lockfile", "--offline"])
             for args in (["init", "-q"], ["add", "Cargo.toml", "Cargo.lock", "src", "leaf", "devonly"],
-                         ["-c", "user.name=Sidney Sissaoui", "-c", "user.email=shideneyu@gmail.com",
+                         ["-c", "user.name=Sidney Sissaoui", "-c", "user.email=fixture@example.invalid",
                           "commit", "-qm", "Local SBOM fixture"]):
                 run(["git", *args])
             target = next(line.split(": ", 1)[1] for line in

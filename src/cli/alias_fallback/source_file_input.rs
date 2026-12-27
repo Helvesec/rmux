@@ -1,17 +1,29 @@
-//! Offer redirected stdin separately from a file-backed source invocation.
+//! Offer file-backed source input without reading it before a consumer requests it.
 use crate::cli::ExitFailure;
 use rmux_client::Connection;
-use rmux_core::command_parser::ParsedCommand;
+use rmux_core::command_parser::{CommandParser, ParsedCommand};
 use rmux_proto::{Response, SourceFileInputV1Request, CAPABILITY_SOURCE_FILE_INPUT_V1};
 use std::io::IsTerminal;
 
 pub(super) fn discover(
     connection: &mut Connection,
     socket_path: &std::path::Path,
-    command: &ParsedCommand,
+    canonical: &str,
     original: Vec<String>,
 ) -> Result<Option<i32>, ExitFailure> {
-    if !accepts_binary_stdin(command) || std::io::stdin().is_terminal() {
+    let parsed = CommandParser::new()
+        .with_command_aliases(std::iter::empty::<String>())
+        .with_exact_commands(rmux_core::command_inventory::RMUX_EXTENSION_COMMANDS)
+        .parse_one_group(canonical)
+        .map_err(|error| ExitFailure::new(1, error.to_string()))?;
+    let [command] = parsed.commands() else {
+        return Ok(None);
+    };
+    if command.name() != "source-file"
+        || !parsed.assignments().is_empty()
+        || !uses_finished_input(command)
+        || std::io::stdin().is_terminal()
+    {
         return Ok(None);
     }
     if !connection
@@ -23,16 +35,21 @@ pub(super) fn discover(
     execute(connection, socket_path, original).map(Some)
 }
 
-fn accepts_binary_stdin(command: &ParsedCommand) -> bool {
+fn uses_finished_input(command: &ParsedCommand) -> bool {
     let Some(arguments) = command
         .arguments()
         .iter()
-        .map(|arg| arg.as_string())
+        .map(|argument| argument.as_string().map(std::ffi::OsString::from))
         .collect::<Option<Vec<_>>>()
     else {
         return false;
     };
-    let argv = ["rmux", "source-file"].into_iter().chain(arguments);
+    let argv = [
+        std::ffi::OsString::from("rmux"),
+        std::ffi::OsString::from("source-file"),
+    ]
+    .into_iter()
+    .chain(arguments);
     let Some(crate::cli_args::Command::SourceFile(args)) = crate::cli_args::parse(argv)
         .ok()
         .and_then(|parsed| parsed.command)
@@ -47,23 +64,36 @@ pub(in crate::cli) fn execute(
     socket_path: &std::path::Path,
     arguments: Vec<String>,
 ) -> Result<i32, ExitFailure> {
-    let pull = connection
-        .supports_capability(rmux_proto::CAPABILITY_SOURCE_FILE_INPUT_PULL_V1)
-        .map_err(ExitFailure::from_client)?;
+    if !connection
+        .supports_capability(CAPABILITY_SOURCE_FILE_INPUT_V1)
+        .map_err(ExitFailure::from_client)?
+    {
+        return Err(ExitFailure::new(
+            1,
+            "source-file input is not supported; no commands executed",
+        ));
+    }
     let queue_status = connection
         .supports_capability(rmux_proto::CAPABILITY_SOURCE_FILE_QUEUE_STATUS_V1)
+        .map_err(ExitFailure::from_client)?;
+    let pull = connection
+        .supports_capability(rmux_proto::CAPABILITY_SOURCE_FILE_INPUT_PULL_V1)
         .map_err(ExitFailure::from_client)?;
     let cwd = std::env::current_dir().ok();
     let mut request = if pull {
         SourceFileInputV1Request::on_demand(arguments, cwd)
     } else {
-        // Preserve source execution and queue status with older peers. They
-        // cannot ask for the caller's stdin, so offer an absent channel.
+        // Older peers cannot request stdin. Preserve source execution without
+        // waiting for a channel that the file may never consume.
         SourceFileInputV1Request::new(arguments, cwd, None)
     };
     if queue_status {
         request = request.requiring_queue_status();
     }
+    rmux_proto::encode_frame(&rmux_proto::Request::SourceFileInputV1(Box::new(
+        request.clone(),
+    )))
+    .map_err(|error| ExitFailure::new(1, format!("source-file input not sent: {error}")))?;
     let response = crate::source_stdin::execute(connection, socket_path, request)
         .map_err(ExitFailure::from_client)?;
     finish_response(response, queue_status)
@@ -161,11 +191,9 @@ mod tests {
             ("source-file -- -", false),
             ("source-file -", false),
         ] {
-            let parsed = rmux_core::command_parser::CommandParser::new()
-                .parse(command)
-                .unwrap();
+            let parsed = CommandParser::new().parse(command).unwrap();
             assert_eq!(
-                accepts_binary_stdin(&parsed.commands()[0]),
+                uses_finished_input(&parsed.commands()[0]),
                 input,
                 "{command}"
             );

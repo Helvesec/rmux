@@ -1,4 +1,4 @@
-"""Frozen local acceptance for the next release's version and protocol history."""
+"""Local version/protocol history, separate from next-release readiness."""
 
 import hashlib
 import json
@@ -17,7 +17,7 @@ class LocalReleaseHistoryTests(unittest.TestCase):
     def test_011_versions_and_protocol_history(self):
         manifest = (ROOT / "Cargo.toml").read_text(encoding="utf-8")
         workspace = manifest.split("[workspace.package]", 1)[1].split("[", 1)[0]
-        self.assertRegex(workspace, r'(?m)^version = "0\.11\.0"$')
+        self.assertRegex(workspace, r'(?m)^version = "0\.11\.1"$')
         versions = subprocess.run(
             ["bash", "scripts/check-release-versions.sh"], cwd=ROOT,
             capture_output=True, text=True, check=False,
@@ -27,15 +27,60 @@ class LocalReleaseHistoryTests(unittest.TestCase):
         sections = dict(re.findall(
             r"(?ms)^## ([^\n]+)\n(.*?)(?=^## |\Z)", changelog
         ))
+        self.assertEqual(next(iter(sections)), "0.11.1")
+        self.assertNotIn("local candidate", sections["0.11.1"])
+        self.assertIn("](docs/release/0.11.1.md)", sections["0.11.1"])
+        self.assertIn("wire version 9", sections["0.11.0"])
+        self.assertNotIn("wire version 9", sections["0.10.0"])
+        self.assertIn("wire\n  version 8", sections["0.10.0"])
+    def test_historical_011_fixture_and_protocol_history(self):
+        changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+        # Keep the actual 0.11.0 section and manifest independent of the next candidate.
+        fixture = ROOT / "tests/fixtures/release-history-0.11.0"
+        binding = json.loads((fixture / "source.json").read_text(encoding="utf-8"))
+        self.assertEqual(binding["release"], "0.11.0")
+        for name, digest in binding["files"].items():
+            self.assertEqual(hashlib.sha256((fixture / name).read_bytes()).hexdigest(), digest)
+        frozen_manifest = (fixture / "Cargo.toml").read_text(encoding="utf-8")
+        frozen_workspace = frozen_manifest.split("[workspace.package]", 1)[1].split("[", 1)[0]
+        self.assertRegex(frozen_workspace, r'(?m)^version = "0\.11\.0"$')
+        frozen = (fixture / "CHANGELOG").read_text(encoding="utf-8")
+        sections = dict(re.findall(r"(?ms)^## ([^\n]+)\n(.*?)(?=^## |\Z)", frozen))
         self.assertEqual(next(iter(sections)), "0.11.0")
         self.assertIn("wire version 9", sections["0.11.0"])
         self.assertNotIn("wire version 9", sections["0.10.0"])
         self.assertIn("wire\n  version 8", sections["0.10.0"])
-        checked = subprocess.run(
-            ["python3", "scripts/check-changelog-release.py"], cwd=ROOT,
-            capture_output=True, text=True, check=False,
-        )
-        self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)
+        self.assertEqual(frozen, "# Changelog\n\n## 0.11.0\n" +
+                         changelog.split("\n## 0.11.0\n", 1)[1])
+        audit = Path(os.environ.get("TMPDIR", ROOT / ".rmux-audit"))
+        audit.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=audit) as directory:
+            checkout = Path(directory)
+            (checkout / "scripts").mkdir()
+            shutil.copy2(fixture / "Cargo.toml", checkout / "Cargo.toml")
+            for name in ("check-changelog-release.py", "toml_reader.py"):
+                shutil.copy2(ROOT / "scripts" / name, checkout / "scripts" / name)
+            released = checkout / "CHANGELOG"
+            shutil.copy2(fixture / "CHANGELOG", released)
+            checked = subprocess.run(
+                ["python3", str(checkout / "scripts/check-changelog-release.py"), str(released)],
+                cwd=ROOT, capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)
+
+    def test_unreleased_source_is_not_release_ready(self):
+        # The candidate's plain release heading must never admit an unreleased draft.
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR")) as directory:
+            draft = Path(directory) / "CHANGELOG-draft.md"
+            draft.write_text((ROOT / "CHANGELOG.md").read_text(encoding="utf-8").replace(
+                "## 0.11.1\n", "## 0.11.1 (unreleased)\n", 1), encoding="utf-8")
+            checked = subprocess.run(
+                ["python3", "scripts/check-changelog-release.py", str(draft)], cwd=ROOT,
+                capture_output=True, text=True, check=False,
+            )
+        self.assertEqual(checked.returncode, 1, checked.stdout + checked.stderr)
+        self.assertIn("first release section must be ## 0.11.1, "
+                      "found ## 0.11.1 (unreleased)", checked.stderr)
 
 
 class LocalReleaseReceiptTests(unittest.TestCase):

@@ -2,7 +2,7 @@ use std::io;
 use std::os::windows::io::{FromRawHandle, OwnedHandle};
 
 use windows_sys::Win32::Foundation::{
-    ERROR_ACCESS_DENIED, GENERIC_READ, GENERIC_WRITE, INVALID_HANDLE_VALUE,
+    ERROR_ACCESS_DENIED, ERROR_INVALID_FUNCTION, GENERIC_READ, GENERIC_WRITE, INVALID_HANDLE_VALUE,
 };
 use windows_sys::Win32::Storage::FileSystem::{
     CreateFileW, FILE_ATTRIBUTE_NORMAL, FILE_SHARE_READ, FILE_SHARE_WRITE, OPEN_EXISTING,
@@ -13,23 +13,41 @@ use super::last_os_error;
 use crate::ProcessId;
 
 pub(super) fn attach_to_process_console(process_id: ProcessId) -> io::Result<ConsoleAttachment> {
-    if try_attach_console(process_id.as_u32()) {
-        return ConsoleAttachment::protect_current_process();
-    }
-    let first_error = last_os_error();
-    if first_error.raw_os_error() != Some(ERROR_ACCESS_DENIED as i32) {
-        return Err(first_error);
-    }
+    attach_console_with_detach_retry(
+        || {
+            if try_attach_console(process_id.as_u32()) {
+                Ok(())
+            } else {
+                Err(last_os_error())
+            }
+        },
+        || unsafe {
+            // SAFETY: FreeConsole only detaches the current process. The caller
+            // holds CONSOLE_ATTACH_LOCK throughout this attachment transition.
+            FreeConsole();
+        },
+    )?;
+    ConsoleAttachment::protect_current_process()
+}
 
-    let _ = unsafe {
-        // SAFETY: FreeConsole only affects the current process console
-        // attachment. It is required before attaching to a different console.
-        FreeConsole()
-    };
-    if try_attach_console(process_id.as_u32()) {
-        return ConsoleAttachment::protect_current_process();
+fn attach_console_with_detach_retry(
+    mut attach: impl FnMut() -> io::Result<()>,
+    detach: impl FnOnce(),
+) -> io::Result<()> {
+    match attach() {
+        Ok(()) => Ok(()),
+        Err(error)
+            if matches!(error.raw_os_error(), Some(code)
+                if code == ERROR_ACCESS_DENIED as i32 || code == ERROR_INVALID_FUNCTION as i32) =>
+        {
+            // ConPTY can reject attachment with ERROR_INVALID_FUNCTION until
+            // the caller detaches, even while the target console remains live.
+            // No key record or control event has been injected at this point.
+            detach();
+            attach()
+        }
+        Err(error) => Err(error),
     }
-    Err(last_os_error())
 }
 
 fn try_attach_console(process_id: u32) -> bool {
@@ -140,4 +158,70 @@ impl Drop for ConsoleControlIgnoreGuard {
 
 unsafe extern "system" fn ignore_console_control_event(_control_type: u32) -> i32 {
     1
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::cell::{Cell, RefCell};
+
+    #[test]
+    fn detaches_before_retrying_invalid_function_and_access_denied() {
+        for code in [ERROR_INVALID_FUNCTION, ERROR_ACCESS_DENIED] {
+            let calls = RefCell::new(Vec::new());
+            let attempts = Cell::new(0);
+            attach_console_with_detach_retry(
+                || {
+                    calls.borrow_mut().push("attach");
+                    attempts.set(attempts.get() + 1);
+                    if attempts.get() == 1 {
+                        Err(io::Error::from_raw_os_error(code as i32))
+                    } else {
+                        Ok(())
+                    }
+                },
+                || calls.borrow_mut().push("detach"),
+            )
+            .expect("detaching must permit a fresh attachment attempt");
+            assert_eq!(*calls.borrow(), ["attach", "detach", "attach"]);
+        }
+    }
+
+    #[test]
+    fn unrelated_attach_errors_do_not_detach_or_retry() {
+        for code in [6, 31, 87] {
+            let attempts = Cell::new(0);
+            let error = attach_console_with_detach_retry(
+                || {
+                    attempts.set(attempts.get() + 1);
+                    Err(io::Error::from_raw_os_error(code))
+                },
+                || panic!("unrelated errors must preserve the current attachment"),
+            )
+            .expect_err("the original native failure must be returned");
+            assert_eq!(error.raw_os_error(), Some(code));
+            assert_eq!(attempts.get(), 1);
+        }
+    }
+
+    #[test]
+    fn failed_reattachment_returns_its_native_error_without_looping() {
+        let attempts = Cell::new(0);
+        let detaches = Cell::new(0);
+        let error = attach_console_with_detach_retry(
+            || {
+                attempts.set(attempts.get() + 1);
+                Err(io::Error::from_raw_os_error(if attempts.get() == 1 {
+                    ERROR_INVALID_FUNCTION as i32
+                } else {
+                    6
+                }))
+            },
+            || detaches.set(detaches.get() + 1),
+        )
+        .expect_err("an unavailable target must still report its native failure");
+        assert_eq!(error.raw_os_error(), Some(6));
+        assert_eq!(attempts.get(), 2);
+        assert_eq!(detaches.get(), 1);
+    }
 }

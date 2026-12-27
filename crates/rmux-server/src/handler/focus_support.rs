@@ -24,6 +24,7 @@ use crate::pane_terminals::HandlerState;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(in crate::handler) enum AttachFocusOrigin {
     Native,
+    #[cfg(feature = "web")]
     Virtual,
 }
 

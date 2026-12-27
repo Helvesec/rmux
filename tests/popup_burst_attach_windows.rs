@@ -1,5 +1,8 @@
 #![cfg(windows)]
 
+#[path = "support/private_endpoint.rs"]
+mod private_endpoint;
+
 use std::error::Error;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
@@ -117,7 +120,15 @@ struct AttachGuard {
 impl AttachGuard {
     fn spawn(label: &str, exit_log: &Path) -> Result<Self, Box<dyn Error>> {
         let child = ChildCommand::new(rmux_binary())
-            .args(["-L", label, "attach-session", "-t", SESSION])
+            .args([
+                "-L",
+                label,
+                "-S",
+                &private_endpoint::socket_path(label),
+                "attach-session",
+                "-t",
+                SESSION,
+            ])
             .env("RMUX_ATTACH_EXIT_LOG", exit_log.as_os_str())
             .size(REPORTER_SIZE)
             .spawn()?;
@@ -235,7 +246,14 @@ impl Drop for ServerGuard {
 fn pipe_name(label: &str) -> Result<String, Box<dyn Error>> {
     let output = assert_success(
         Command::new(rmux_binary())
-            .args(["-L", label, "diagnose", "--json"])
+            .args([
+                "-L",
+                label,
+                "-S",
+                &private_endpoint::socket_path(label),
+                "diagnose",
+                "--json",
+            ])
             .stdin(Stdio::null())
             .output()?,
         "resolve the private endpoint",
@@ -286,10 +304,12 @@ fn list_client_pids(label: &str, exit_log: &Path) -> Result<String, Box<dyn Erro
 fn rmux_command(label: &str, exit_log: &Path) -> Command {
     let mut command = Command::new(rmux_binary());
     command
-        .args(["-L", label])
+        .args(["-L", label, "-S", &private_endpoint::socket_path(label)])
         .env("RMUX_ATTACH_EXIT_LOG", exit_log)
         .env_remove("RMUX")
-        .env_remove("TMUX");
+        .env_remove("RMUX_PANE")
+        .env_remove("TMUX")
+        .env_remove("TMUX_PANE");
     command
 }
 

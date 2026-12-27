@@ -13,9 +13,8 @@ CHAIN = 'scripts/source-inventory/relocation-revisions.json'
 EPOCH = 'D161(1b)-normal-modules'
 ACTIVATION = '330141c0eb1eeb3f709dc12172795a040dd21f05'
 # Independent proof and every individual source identity are bound by this root.
-# The published tree reseals ROOTS on the tracked public projection of its evidence.
-ROOTS = ('9010d27f14a2cf271b0ecfb9e97a3f0efcd25aa376a51e4acbb315532303f30a',
-         '3b58077631a03e6b5c24a4edb2a0896529fd445a85377e04e850c18d07dd8f9e')
+ROOTS = ('c03d4da860eb5d803fbb6397f1734d68eab40245e357f9954a607c18947c7ac7',
+         '2d55490952bdf2fdbf9cd5282e57d77ba8b1e1697dafd516413b21868fb6901e')
 FIELDS = ('kind', 'value', 'owner', 'condition', 'classification')
 PROOF_REGISTRY = 'scripts/source-inventory/proof-epochs-d570.json'
 # D572 activates explicit selection, not new semantic/size exemptions.
@@ -25,13 +24,13 @@ PROOF_ROOTS = ('f43421851ea63496ed662da171704baa5c39871ca4625807cca5cb621706426c
                'b0502a03c0884824d12b956cd28ff8781312d72e4d811b693e5473eaa4d8a20d',
                'd0410d2bac913c69919b108a1f4fc7415dfbf63f7cb3be3aec5de69481093a1b')
 PROOFS = 'scripts/source-inventory/relocation-proofs/'
-# D573(3) option (i), coordination 2026-11-13T01:49:20Z: append-only runtime
+# D573(3) option (i), release authority 2026-11-13T01:49:20Z: append-only runtime
 # activations of sealed semantic transitions. Each root pins one entry, linked to the
 # previous one; any undeclared transition still refuses.
 SEMANTIC_ACTIVATIONS = (
     {'epoch': 'D573(3)-option-i-dfe42e88',
      'revision': 'dfe42e88ebe2c33b4bd5df50fbce5d82cd1ca1f0',
-     'decision': 'D573(3) option (i), coordination 2026-11-13T01:49:20Z',
+     'decision': 'D573(3) option (i), release authority 2026-11-13T01:49:20Z',
      'admission': ('RUNTIME_ACTIVATED for descendants of revision; whole transition only; '
                    'source signal closed as non-product-defect on S1763 evidence'),
      'previous_sha256': None,
@@ -60,7 +59,7 @@ SEMANTIC_ACTIVATIONS = (
           'introduced_commit': '02525f59ec328a6ba51475847e0d5304c8cae531',
           'reason': ('test(harness): release the CLI command lock during long waits; '
                      'Unix test crate using the shared allow(dead_code) helpers; '
-                     'D573 activation, coordination 2026-11-14T16:49:52Z')},
+                     'D573 activation, release authority 2026-11-14T16:49:52Z')},
          {'path': 'crates/rmux-server/tests/common/mod.rs',
           'module_dir': 'crates/rmux-server/tests/common',
           'condition': 'unix', 'consumer': 'crates/rmux-server/tests/idle_exit_endpoint.rs:mod',
@@ -70,9 +69,45 @@ SEMANTIC_ACTIVATIONS = (
                      'PROPOSED by S2030, awaiting a D573 decision')},
      ]},
 )
-ACTIVATION_ROOTS = ('fa405dcc84fedf00c7a12b61568427c33e5f610ab196750637e16892f49c8e19',)
-# Tracked evidence equal to its pinned bytes is admitted as is. Otherwise only the exact
-# "~/" home-prefix view of a committed original with the pinned hash is admitted.
+ACTIVATION_ROOTS = ('02448537f59d4ad1ee7e3dbe5adab71a4fbd965f43b5448117b5acf184559e45',)
+# Release authority 2026-12-06T22:09:21Z: append five exact diagnostic identities.
+# Algorithms and activation semantics are unchanged; public metadata anchors are regenerated.
+PROOF_ROOTS += ('5def7cce35ef4166c8b4a1c4b7ee38f122df73a9c7a5ddf3425926bc19affefa',)
+SEMANTIC_ACTIVATIONS += (
+    {'epoch': 'D573(3)-option-i-cd227208',
+     'revision': 'cd227208a6e93da1cf28b26585d2cd7380bc56a9',
+     'decision': 'release authority 2026-12-06T22:09:21Z',
+     'admission': 'RUNTIME_ACTIVATED for descendants of revision; exactly five diagnostic '
+                  'source identities',
+     'previous_sha256': '02448537f59d4ad1ee7e3dbe5adab71a4fbd965f43b5448117b5acf184559e45',
+     'proof_epoch': 'D570-cd227208-semantic-admissions',
+     'proof_sha256': '5def7cce35ef4166c8b4a1c4b7ee38f122df73a9c7a5ddf3425926bc19affefa',
+     'proof_admission': 'Five exact identities: one Windows diagnostic path and four '
+                        'documented module-scoped dead_code allowances',
+     'consumer_additions': []},
+)
+ACTIVATION_ROOTS += ('c97376fc92f92aa0f64548b79c1f97f0a60604a717aa8e5d0dd4e8922e0f9062',)
+
+
+# Exact new group authorized on 2026-12-07T21:08:32Z; no consumer rule changes.
+PROOF_ROOTS += ('9f58ec4cffa87696f011927ab512f51438c9746a578a495897bd6e65bfe9178e',)
+SEMANTIC_ACTIVATIONS += (
+    {'epoch': 'D573(3)-option-i-39119d50-linux-gnu',
+     'revision': '39119d50baf1d9dff678256c530e54cadc616edb',
+     'decision': 'release authority 2026-12-07T21:08:32Z; exact Linux/GNU tests/common group',
+     'admission': 'RUNTIME_ACTIVATED for descendants of revision; exactly the authorized '
+                  'Linux/GNU group',
+     'previous_sha256': 'c97376fc92f92aa0f64548b79c1f97f0a60604a717aa8e5d0dd4e8922e0f9062',
+     'proof_epoch': 'D570-39119d50-linux-gnu-common',
+     'proof_sha256': '9f58ec4cffa87696f011927ab512f51438c9746a578a495897bd6e65bfe9178e',
+     'proof_admission': 'One exact tests/common/mod.rs semantic identity gains only the '
+                        'Linux/GNU consumer group',
+     'consumer_additions': []}
+,)
+ACTIVATION_ROOTS += ('61413480d60743c44e41267c589d10573970ab81aa8901c6c60c0c638ba5dbe9',)
+
+# Recorded evidence named the reviewer's home directory. Tracked copies replace only
+# that prefix with "~/"; ROOTS and proof hashes still bind the recorded bytes.
 HOME_PREFIX = re.compile(rb'/(?:Users|home)/[A-Za-z0-9._-]+/')
 
 
@@ -162,10 +197,14 @@ def explicit_proof_epochs(repo, names):
 
 
 def epoch_declarations(repo, revision, *, epochs):
-    """Load only the selected revision's declarations; never change current policy."""
+    """Load the selected historical policy, or its separately sealed public view."""
     selected = load_chain(repo, epochs=epochs).get('proof_epochs', [])
     if not selected or any(row['revision'] != revision for row in selected):
         raise ValueError('proof epoch selection must match the exact revision')
+    from public_epoch import declarations
+    public_policy = declarations(repo, selected)
+    if public_policy is not None:
+        return public_policy
     path = 'scripts/source-inventory/declarations.json'
     raw = git(repo, 'show', selected[0]['declaration_base_revision'] + ':' + path)
     if any(digest(raw) != row['declaration_base_sha256'] for row in selected):
@@ -244,6 +283,12 @@ def add_consumer(population, addition):
     return result
 
 
+# The v3 Rust/Cargo tree uses a normal diagnostics module, drops the four
+# module allowances and shares the Linux harness's existing common edge.
+V3_SOURCE_SHA256 = '238dd918ca8eb1bcf3aa624a94695c23630907e890dd19cf4274a06ed2a8e451'
+V3_RETIRED_PROOFS = ('D570-cd227208-semantic-admissions', 'D570-39119d50-linux-gnu-common')
+
+
 def admitted_semantics(repo, revision, record):
     """The one population admitted on ``revision``: the last activation on its ancestry.
 
@@ -251,9 +296,11 @@ def admitted_semantics(repo, revision, record):
     ancestry the proved population stands. Earlier populations are never admitted.
     """
     from collections import Counter
+    from public_epoch import projected_source
+    projected = projected_source(repo, revision)
     population = proved_semantics(record)
     for entry in semantic_activations():
-        if not ancestor(repo, entry['revision'], revision):
+        if not projected and not ancestor(repo, entry['revision'], revision):
             continue
         proof, = explicit_proof_epochs(repo, (entry['proof_epoch'],))
         if proof['sha256'] != entry['proof_sha256']:
@@ -263,6 +310,10 @@ def admitted_semantics(repo, revision, record):
                                for name in ('semantic_removals', 'semantic_additions'))
         if removals - population:
             raise ValueError('semantic activation removes an unadmitted identity')
+        # Authenticate both transitions even on v3. Keeping the pre-GNU key
+        # preserves every other consumer and its exact cfg ancestry.
+        if projected == V3_SOURCE_SHA256 and proof['epoch'] in V3_RETIRED_PROOFS:
+            continue
         population = population - removals + additions
         for addition in entry['consumer_additions']:
             population = add_consumer(population, addition)
@@ -281,6 +332,10 @@ def load_chain(repo, path=None, *, epochs=()):
         if not isinstance(historical, list):
             raise ValueError('altered or unsupported relocation chain')
         proofs = explicit_proof_epochs(repo, epochs) if epochs else []
+        from public_epoch import chain as public_chain
+        projected = public_chain(repo, path, historical, proofs)
+        if projected is not None:
+            return projected
         committed = [historical if data == tracked else None if data is None else json.loads(data)
                      for data in committed_versions(repo, CHAIN)]
         recorded = recorded_rows(historical, committed)
@@ -343,6 +398,12 @@ def load_chain(repo, path=None, *, epochs=()):
 def source_epoch(repo, revision, epoch=None):
     if epoch not in (None, 'historical', EPOCH):
         raise ValueError('unsupported relocation epoch')
+    from public_epoch import projection
+    if projection(repo, revision):
+        if epoch != EPOCH:
+            raise ValueError('public relocation epoch must be explicit')
+        load_chain(repo)
+        return True
     active = ancestor(repo, ACTIVATION, revision)
     if active and epoch != EPOCH:
         raise ValueError('relocation epoch and activation must be explicit')
@@ -385,6 +446,8 @@ def validate_snapshot(report, tree, record, side):
 
 def activation_snapshot(repo, record):
     """Bind the independently proved semantics to their exact activation Git tree."""
+    if 'public_projection' in record:
+        raise ValueError('historical activation snapshot unavailable in public projection')
     tree = read_tree(repo, record['activation'])
     report = {'manifests': record['manifests_after'], 'files': [
         dict(path=path, counts=row['counts'], physical_lines=row['physical_lines'],
@@ -428,6 +491,12 @@ def transport(repo, before, after, old_tree, new_tree, epoch=None):
     if not new_active:
         return {}, {}
     record = load_chain(repo)
+    if 'public_projection' in record:
+        if not old_active:
+            raise ValueError('historical transport unavailable in public projection')
+        validate_descendant(after, new_tree, record,
+                            admitted_semantics(repo, after['revision'], record))
+        return {}, {}
     if after['revision'] == record['activation']:
         right = validate_snapshot(after, new_tree, record, 'after')
         activation_tree = new_tree

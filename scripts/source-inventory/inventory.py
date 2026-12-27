@@ -45,6 +45,14 @@ def targets(files, policy):
     for path, entry in files.items():
         if P(path).name != 'Cargo.toml':
             continue
+        fixture = policy.get('cargo_manifest_fixtures', {}).get(path)
+        if fixture is not None:
+            if (fixture.get('sha256') != digest(entry['data'])
+                    or fixture.get('consumer') not in files
+                    or not fixture.get('evidence')
+                    or path not in policy['files'].get('tests', [])):
+                raise ValueError(f'invalid Cargo manifest fixture: {path}')
+            continue
         manifest = toml_reader.loads(entry['data'].decode())
         if 'package' not in manifest:
             continue

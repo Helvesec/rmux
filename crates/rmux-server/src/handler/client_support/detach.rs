@@ -360,8 +360,15 @@ impl RequestHandler {
                 .await
             {
                 Ok(outcome) => {
+                    let detach_exec_refused = outcome.detach_exec_refused;
                     self.emit_attached_client_detached(outcome).await;
-                    Response::DetachClient(DetachClientResponse)
+                    if detach_exec_refused {
+                        Response::Error(ErrorResponse {
+                            error: super::super::attach_support::read_only_detach_exec_refused(),
+                        })
+                    } else {
+                        Response::DetachClient(DetachClientResponse)
+                    }
                 }
                 Err(error) => Response::Error(ErrorResponse { error }),
             },

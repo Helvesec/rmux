@@ -8,6 +8,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
+#[path = "support/private_endpoint.rs"]
+mod private_endpoint;
+
 const TOP_LEVEL_USAGE: &str = "usage: rmux [-2CDhlNuVv] [-c shell-command] [-f file] [-L socket-name]\n            [-S socket-path] [-T features] [command [flags]]\n";
 
 fn rmux_binary() -> &'static Path {
@@ -39,8 +42,14 @@ impl Drop for ScratchDir {
 fn run(program: &Path, args: &[&str], scratch: &ScratchDir, invoked_as_tmux: bool) -> Output {
     let mut command = Command::new(program);
     command
+        .arg("-S")
+        .arg(private_endpoint::socket_path(
+            scratch.0.file_name().unwrap().to_str().unwrap(),
+        ))
         .args(args)
         .env("RMUX_TMPDIR", &scratch.0)
+        .env_remove("RMUX")
+        .env_remove("RMUX_PANE")
         .env_remove("TMUX")
         .env_remove("TMUX_PANE");
     if invoked_as_tmux {

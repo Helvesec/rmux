@@ -3,8 +3,8 @@
   "scope": "workspace-package-feature-library-binary-declarations",
   "metadata_format": 1,
   "source_base": {
-    "commit": "6abbebc5df9f1d65d5815f599d213165ef4a12db",
-    "tree": "f959da1162025e24aca093494ca568671776c2a0"
+    "commit": "ffac5b7430c197aef2243dd9982d4070341021af",
+    "tree": "5064020b0df62b56cadd8a01ce2b84fc9691ca05"
   },
   "packages": [
     {

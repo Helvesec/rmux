@@ -30,6 +30,7 @@ class PopulationArchiveTests(unittest.TestCase):
         for revision in proof["revisions"]:
             active = subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor",
                                      revision["pin_commit"], producer_epoch], capture_output=True)
+            self.assertIs(type(active.returncode), int)
             self.assertIn(active.returncode, (0, 1))
             if active.returncode == 0:
                 expected_current["preserved_definitions"][revision["function"]]["ast_sha256"] = revision["new_ast_sha256"]
@@ -64,8 +65,9 @@ class PopulationArchiveTests(unittest.TestCase):
                         manifest.write_text(json.dumps(document))
                         produced = Fixture(root / name)
                         if error is None:
-                            self.assertEqual(q.population(epoch=historical_epoch), json.loads(original))
-                            self.assertEqual(q.population(), expected_current)
+                            historical = q.population(epoch=historical_epoch)
+                            self.assertTrue(q.provenance_archive.same_projection(historical, json.loads(original)))
+                            self.assertTrue(q.provenance_archive.same_projection(q.population(), expected_current))
                             self.assertEqual(q.validate_artifact(receipt), [])
                             produced.collect(iterations=1, operations={"new_session_warm_sh"},
                                              tools={"rmux", "tmux"})

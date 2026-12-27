@@ -55,6 +55,39 @@ class DefaultQualificationPopulation(unittest.TestCase):
                 self.assertEqual(population, {'ordinary_parent': 1})
 
 
+    def test_captured_rerun_diagnostics_are_not_outer_results(self):
+        audit = Path(os.environ.get('CARGO_TARGET_DIR', ROOT / 'target')) / 'qualification-fixtures'
+        audit.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=audit) as directory:
+            source = Path(directory) / 'reruns.rs'
+            binary = source.with_suffix('.exe' if os.name == 'nt' else '')
+            helper = ROOT / 'tests/support/rerun_exact.rs'
+            source.write_text(f'#[path = r"{helper}"] mod test_rerun;\n'
+                              '#[test] fn unavailable() { eprintln!("SKIP: unavailable"); }\n')
+            subprocess.run([shutil.which('rustc'), '--edition=2021', '--test', str(source),
+                            '-o', str(binary)], check=True)
+            scenario = {'tests': True, 'command': ['python', 'scripts/qualification_tests.py']}
+
+            def run(*names):
+                return subprocess.check_output([str(binary), '--show-output', '--test-threads=1',
+                                                '--exact', *names], text=True)
+
+            for parent in ('test_rerun::rerun_of_an_ignored_test_beside_another_fails',
+                           'test_rerun::rerun_judged_by_an_earlier_summary_fails'):
+                with self.subTest(parent=parent):
+                    output = run(parent)
+                    self.assertIn('running 2 tests', output)
+                    campaign.check_output(output, scenario, {parent: 1})
+                    with self.assertRaisesRegex(ValueError, 'population'):
+                        campaign.check_output(output, scenario, {'test_rerun::other_rerun_target': 1})
+
+            ordinary = 'test_rerun::other_rerun_target'
+            with self.assertRaisesRegex(ValueError, 'skip'):
+                campaign.check_output(run(ordinary, 'test_rerun::ignored_rerun_target'),
+                                      scenario, {ordinary: 1})
+            with self.assertRaisesRegex(ValueError, 'skip'):
+                campaign.check_output(run('unavailable'), scenario, {'unavailable': 1})
+
     def test_outer_report_rejects_missing_duplicate_wrong_and_ignored_results(self):
         scenario = {'tests': True, 'command': ['python', 'scripts/qualification_tests.py']}
         report = ('running 1 test\nsuccesses:\n    ordinary_parent\n'

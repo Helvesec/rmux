@@ -1,15 +1,41 @@
-#![cfg(windows)]
-
-use std::error::Error;
-use std::process::Command;
-use std::sync::mpsc;
-use std::time::Duration;
-
+#[cfg(windows)]
 #[path = "support/windows_cli_serial.rs"]
 mod windows_cli_serial;
 
 #[test]
-fn console_mutex_serializes_without_a_filesystem_lock() -> Result<(), Box<dyn Error>> {
+fn send_keys_resolves_rmux_before_acquiring_the_console_mutex() {
+    assert_binary_resolved_before_lock(include_str!(
+        "../crates/rmux-server/tests/send_keys_windows.rs"
+    ));
+}
+
+#[test]
+fn status_resolves_rmux_before_acquiring_the_console_mutex() {
+    assert_binary_resolved_before_lock(include_str!(
+        "../crates/rmux-server/tests/status_windows.rs"
+    ));
+}
+
+fn assert_binary_resolved_before_lock(source: &str) {
+    let (_, constructor) = source
+        .split_once("fn new(label: &str)")
+        .expect("CliHarness::new");
+    let (before_lock, _) = constructor
+        .split_once("windows_cli_serial::acquire(")
+        .expect("console mutex acquisition");
+    assert!(
+        before_lock.contains("rmux_binary()?"),
+        "resolve the binary before taking the console mutex so Cargo cannot block other tests"
+    );
+}
+
+#[cfg(windows)]
+#[test]
+fn console_mutex_serializes_without_a_filesystem_lock() -> Result<(), Box<dyn std::error::Error>> {
+    use std::process::Command;
+    use std::sync::mpsc;
+    use std::time::Duration;
+
     const CHILD: &str = "RMUX_SERIAL_LOCK_REGRESSION_CHILD";
     if std::env::var_os(CHILD).is_none() {
         // Change the temporary directory only in a child, never in parallel tests.

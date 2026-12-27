@@ -130,6 +130,20 @@ fn changelog_checker_requires_the_workspace_release_section() {
         stderr(&rejected)
     );
 
+    // A portability fixture must not turn an unreleased source tree into a
+    // release verdict: the actual gate continues to reject draft headings.
+    let draft = format!("## {current_version} (unreleased)\n\n{historical_only}");
+    fs::write(&changelog, draft).expect("write unreleased changelog fixture");
+    let rejected = run("scripts/check-changelog-release.py", &[&changelog_arg]);
+    assert!(!rejected.status.success(), "{}", stdout(&rejected));
+    assert!(
+        stderr(&rejected).contains(&format!(
+            "first release section must be ## {current_version}"
+        )),
+        "{}",
+        stderr(&rejected)
+    );
+
     let duplicate = format!("## {current_version}\n\n## {current_version}\n\n{historical_only}");
     fs::write(&changelog, duplicate).expect("write duplicate changelog fixture");
     let rejected = run("scripts/check-changelog-release.py", &[&changelog_arg]);
@@ -209,6 +223,19 @@ fn release_line_changelog_records_the_exact_detached_wire_version() {
         "0.9.0 changelog must tell operators that this hard wire cut requires a server restart"
     );
 
+    let wire_nine_cut = changelog_release_section(changelog, "0.11.0")
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ");
+    assert!(
+        wire_nine_cut.contains("wire version 8 to wire version 9"),
+        "0.11.0 changelog must retain its historical wire 8 to 9 cut"
+    );
+    assert!(
+        wire_nine_cut.contains("pre-0.10 daemon must be restarted"),
+        "0.11.0 changelog must retain its required daemon restart"
+    );
+
     let current_version = env!("CARGO_PKG_VERSION");
     let current_release = changelog_release_section(changelog, current_version)
         .split_whitespace()
@@ -216,12 +243,17 @@ fn release_line_changelog_records_the_exact_detached_wire_version() {
         .join(" ");
     assert_eq!(rmux_proto::RMUX_WIRE_VERSION, 9);
     assert!(
-        current_release.contains("wire version 8 to wire version 9"),
-        "{current_version} changelog must record the current detached wire cut"
+        current_release.contains(&format!(
+            "wire envelope still declares version {}",
+            rmux_proto::RMUX_WIRE_VERSION
+        )),
+        "{current_version} changelog must record the current detached wire version"
     );
     assert!(
-        current_release.contains("pre-0.10 daemon must be restarted"),
-        "{current_version} changelog must document the required daemon restart"
+        current_release.contains(
+            "unchanged version numbers alone do not prove interchangeability with published 0.11.0"
+        ),
+        "{current_version} changelog must retain the mixed-version compatibility limitation"
     );
 }
 
@@ -631,7 +663,7 @@ fn live_ci_owns_the_portable_macos_and_windows_release_smokes() {
         .split("\n  platform-runtime:\n")
         .nth(1)
         .expect("live macOS platform runtime job")
-        .split("\n  windows-test-archive:\n")
+        .split("\n  windows-candidate-source:\n")
         .next()
         .expect("bounded macOS platform runtime job");
     let windows = ci
@@ -789,6 +821,7 @@ fn ci_builds_windows_tests_once_and_runs_eighteen_hosted_shards() {
     for required in [
         "name: Windows build, lint, docs, and smoke",
         "runs-on: windows-latest",
+        "run: python scripts/candidate_identity.py with -- cargo test --locked -p rmux-server --lib control::command_validation::tests::control_hex_delivers_ -- --test-threads=1",
         "cargo test --workspace --doc --locked",
         "name: cargo test downstream public API contracts",
         "cargo test --locked -p rmux-proto -p rmux-sdk --test public_api_extensibility -- --test-threads=1",
@@ -811,6 +844,7 @@ fn ci_builds_windows_tests_once_and_runs_eighteen_hosted_shards() {
         "not binary(public_api_extensibility)",
         "and not binary(candidate_identity_children)",
         "test(/::bracketed_paste_final_sink(_tests)?::/)",
+        "or test(/^control::command_validation::tests::control_hex_delivers_/)",
         "run: cargo fetch --locked",
         "./scripts/conpty/candidate-runtime.ps1 -Stage $stage -Target x86_64-pc-windows-msvc",
         "foreach ($directory in @(\"target/debug\", \"target/debug/deps\")) {",
@@ -1291,7 +1325,7 @@ fn ci_documents_the_parallel_test_and_crt_boundaries() {
         .split("\n  platform-runtime:\n")
         .nth(1)
         .expect("portable platform runtime job")
-        .split("\n  windows-test-archive:\n")
+        .split("\n  windows-candidate-source:\n")
         .next()
         .expect("bounded portable platform runtime job");
     let platform_comments = platform
@@ -1385,9 +1419,25 @@ fn windows_package_smokes_own_release_daemons_inside_the_runner_job() {
     assert!(sdk_harness.contains("RMUX_SDK_WINDOWS_SMOKE_PIPE"));
     assert!(sdk_harness.contains("builder(&pipe_name).connect().await?"));
     assert!(mouse_harness.contains("RMUX_MOUSE_BORDER_RMUX_DAEMON_BIN"));
-    assert!(mouse_harness.contains(".args([\"-L\", label, \"diagnose\", \"--json\"])"));
+    assert!(mouse_harness.contains(
+        r#".args([
+                "-L",
+                label,
+                "-S",
+                &private_endpoint::socket_path(label),
+                "diagnose",
+                "--json",
+            ])"#
+    ));
     assert!(mouse_harness.contains(".get(\"socket_path\")"));
-    assert!(mouse_harness.contains("vec![\"-L\".to_owned(), label.to_owned()]"));
+    assert!(mouse_harness.contains(
+        r#"vec![
+        "-L".to_owned(),
+        label.to_owned(),
+        "-S".to_owned(),
+        private_endpoint::socket_path(label),
+    ]"#
+    ));
     assert!(
         !mouse_harness.contains(r"\\.\pipe\rmux-package-mouse"),
         "mouse package smoke must not handcraft a Windows pipe name"

@@ -1,4 +1,5 @@
 mod read_access;
+#[cfg(feature = "web")]
 mod render_snapshot;
 #[cfg(unix)]
 mod shutdown;

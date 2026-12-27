@@ -1,3 +1,5 @@
+mod agent;
+
 use super::control_acceptance_support::{assert_same_exit, command, frames, ControlPeer, Frame};
 use super::control_criteria::{EOF, FRAMING, NOTIFICATIONS, ORDER, QUEUED};
 use super::support::*;

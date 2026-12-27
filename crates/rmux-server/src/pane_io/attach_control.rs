@@ -6,6 +6,9 @@ use tokio::sync::mpsc;
 use super::types::{AttachTarget, OverlayFrame};
 
 mod coalesce;
+mod exec_order;
+
+pub(crate) use exec_order::ClientExecOrderLatch;
 
 use coalesce::{
     CoalescedAttachTarget, CoalescedAttachTargetReplace, CoalescedPopupOverlay,
@@ -82,11 +85,20 @@ impl AttachControl {
         retained_bytes.div_ceil(Self::BACKLOG_UNIT_BYTES).max(1)
     }
 
-    fn with_backlog_reservation(self, backlog: Arc<AtomicUsize>, units: usize) -> Self {
+    fn with_backlog_reservation(
+        self,
+        backlog: Arc<AtomicUsize>,
+        units: usize,
+        oversize_clipboard: Option<Arc<AtomicBool>>,
+    ) -> Self {
         match self {
             Self::ClipboardWrite { bytes, .. } => Self::ClipboardWrite {
                 bytes,
-                reservation: Some(AttachControlBacklogReservation { backlog, units }),
+                reservation: Some(AttachControlBacklogReservation {
+                    backlog,
+                    units,
+                    oversize_clipboard,
+                }),
             },
             other => other,
         }
@@ -159,11 +171,10 @@ impl QueuedAttachTarget {
 
     pub(crate) fn into_target_with_count(self) -> (Box<AttachTarget>, u64) {
         match self {
-            Self::Direct(target) => (target, 1),
+            Self::Direct(target) | Self::RetainedDeep { target, .. } => (target, 1),
             Self::Coalesced(slot) => slot
                 .take()
                 .expect("a queued coalesced attach target must be consumed exactly once"),
-            Self::RetainedDeep { target, .. } => (target, 1),
         }
     }
 
@@ -177,11 +188,15 @@ impl QueuedAttachTarget {
 pub(crate) struct AttachControlBacklogReservation {
     backlog: Arc<AtomicUsize>,
     units: usize,
+    oversize_clipboard: Option<Arc<AtomicBool>>,
 }
 
 impl Drop for AttachControlBacklogReservation {
     fn drop(&mut self) {
         release_attach_control_backlog(&self.backlog, self.units);
+        if let Some(slot) = &self.oversize_clipboard {
+            slot.store(false, Ordering::Release);
+        }
     }
 }
 
@@ -195,9 +210,11 @@ pub(crate) struct AttachControlSender {
     inner: mpsc::UnboundedSender<AttachControl>,
     backlog: Arc<AtomicUsize>,
     backlog_limit: usize,
+    oversize_clipboard: Arc<AtomicBool>,
     closing: Arc<AtomicBool>,
     send_state: Arc<Mutex<AttachControlSendState>>,
     pending_deep_switches: Arc<AtomicUsize>,
+    exec_orders: ClientExecOrderLatch,
 }
 
 #[derive(Debug, Default)]
@@ -217,11 +234,18 @@ impl AttachControlSendState {
 pub(crate) enum AttachControlSendError {
     Full,
     Closed,
+    /// The client refuses exec orders (see [`ClientExecOrderLatch`]). It is
+    /// still live: callers must not treat this as a stale client.
+    ExecOrderRefused,
 }
 
 impl AttachControlSendError {
     pub(crate) const fn is_full(&self) -> bool {
         matches!(self, Self::Full)
+    }
+
+    pub(crate) const fn is_exec_order_refused(&self) -> bool {
+        matches!(self, Self::ExecOrderRefused)
     }
 }
 
@@ -242,10 +266,21 @@ impl AttachControlSender {
             inner,
             backlog,
             backlog_limit,
+            oversize_clipboard: Arc::new(AtomicBool::new(false)),
             closing,
             send_state: Arc::new(Mutex::new(AttachControlSendState::default())),
             pending_deep_switches: Arc::new(AtomicUsize::new(0)),
+            exec_orders: ClientExecOrderLatch::default(),
         }
+    }
+
+    /// The latch shared by every clone of this sender.
+    pub(crate) fn exec_order_latch(&self) -> ClientExecOrderLatch {
+        self.exec_orders.clone()
+    }
+
+    pub(crate) fn refuses_client_exec_orders(&self) -> bool {
+        self.exec_orders.is_latched()
     }
 
     pub(crate) fn send_popup_overlay(
@@ -338,6 +373,9 @@ impl AttachControlSender {
             self.mark_receiver_closed(&mut send_state);
             return Err(AttachControlSendError::Closed);
         }
+        if control.is_client_exec_order() && self.exec_orders.is_latched() {
+            return Err(AttachControlSendError::ExecOrderRefused);
+        }
 
         // Every ordinary control is a delivery boundary for popup repaints.
         send_state.open_coalesced_popup_overlay = None;
@@ -376,8 +414,30 @@ impl AttachControlSender {
                 other
             }
         };
-        let units = control.backlog_units();
+        let mut units = control.backlog_units();
+        // One parser-admitted oversize copy gets a separate slot, while
+        // ordinary controls retain their weighted budget. Charge one unit
+        // so notices still have headroom; a second large copy cannot queue.
+        let oversize_clipboard = if matches!(control, AttachControl::ClipboardWrite { .. })
+            && units > self.backlog_limit
+        {
+            if self
+                .oversize_clipboard
+                .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
+                .is_err()
+            {
+                self.close_overloaded_attach();
+                return Err(AttachControlSendError::Full);
+            }
+            units = 1;
+            Some(Arc::clone(&self.oversize_clipboard))
+        } else {
+            None
+        };
         if !reserve_attach_control_backlog(&self.backlog, units, self.backlog_limit) {
+            if let Some(slot) = &oversize_clipboard {
+                slot.store(false, Ordering::Release);
+            }
             self.close_overloaded_attach();
             return Err(AttachControlSendError::Full);
         }
@@ -424,10 +484,13 @@ impl AttachControlSender {
                     _backlog_reservation: AttachControlBacklogReservation {
                         backlog: Arc::clone(&self.backlog),
                         units,
+                        oversize_clipboard: None,
                     },
                 })
             }
-            other => other.with_backlog_reservation(Arc::clone(&self.backlog), units),
+            other => {
+                other.with_backlog_reservation(Arc::clone(&self.backlog), units, oversize_clipboard)
+            }
         };
         if let Err(error) = self.inner.send(control) {
             // The receiver closed between the optimistic check and send. Its

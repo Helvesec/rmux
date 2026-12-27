@@ -215,6 +215,12 @@ WINDOWS_SERVER_LIB_LISTING = (
     'web::tunnel::output::tests::reader_bounds_overlong_lines_and_resumes',
     'web::tunnel::output::tests::reader_forwards_final_unterminated_line',
 )
+# The Windows gate at bae4e0f4 reported both symbols as compiled but excluded.
+# Keep this supplement separate from W05. The module path comes from the source.
+HOOK_PROGRESS_SYMBOLS = {
+    'a_drain_that_keeps_finishing_hooks_outlives_its_grace',
+    'a_stuck_hook_is_forced_one_grace_after_the_last_completion',
+}
 FIFO_SYMBOLS = {
     'control_cursor_gap_keeps_slow_client_and_fast_peer_alive',
     'fifo_budget_barrier_fences_later_live_output',
@@ -223,10 +229,6 @@ FIFO_SYMBOLS = {
     'fifo_budget_multipane_snapshots_stay_below_four_mib',
     'fifo_budget_ready_delivery_allows_a_waiting_peer_to_run',
     'fifo_budget_saturated_channel_retains_until_consumption',
-}
-HOOK_PROGRESS_SYMBOLS = {
-    'a_drain_that_keeps_finishing_hooks_outlives_its_grace',
-    'a_stuck_hook_is_forced_one_grace_after_the_last_completion',
 }
 ECHO_SYMBOLS = {
     'predicted_local_echo_accepts_only_single_printable_bytes',
@@ -250,10 +252,9 @@ def run_windows_listing(profiles):
             return json.dumps({'reason': 'compiler-artifact', 'executable': '/fixture/test',
                                'profile': {'test': True}})
         if '--list' in command:
-            return ''.join(f'{name}: test\n' for name in (*WINDOWS_SERVER_LIB_LISTING,
-                # Native 28/11 inventory supplements the older W05 snapshot.
-                *(f'listener::lifecycle_shutdown::tests::{symbol}'
-                  for symbol in sorted(HOOK_PROGRESS_SYMBOLS))))
+            hooks = (f'listener::lifecycle_shutdown::tests::{symbol}'
+                     for symbol in sorted(HOOK_PROGRESS_SYMBOLS))
+            return ''.join(f'{name}: test\n' for name in (*WINDOWS_SERVER_LIB_LISTING, *hooks))
         executed.append(command[command.index('--exact') - 1])
         return 'test result: ok. 1 passed; 0 failed; 0 ignored;\n'
 
@@ -283,15 +284,16 @@ class WindowsListingProfileAcceptance(unittest.TestCase):
             with self.subTest(symbol=symbol):
                 self.assertEqual(platforms, ['linux', 'macos'])
 
-    def test_real_references_accept_the_frozen_windows_listing(self):
+    def test_real_references_accept_the_supplemented_windows_listing(self):
         report, executed = run_windows_listing(self.profiles)
         declared = {test['symbol'] for profile in server_lib_profiles(self.profiles).values()
                     for test in profile['tests'] if 'windows' in test['platforms']}
         self.assertEqual({name.split('::')[-1] for name in executed}, declared)
-        self.assertTrue(FIFO_SYMBOLS <= declared and not ECHO_SYMBOLS & declared)
+        self.assertTrue(FIFO_SYMBOLS | HOOK_PROGRESS_SYMBOLS <= declared)
+        self.assertFalse(ECHO_SYMBOLS & declared)
         self.assertEqual(report['passed'], len(executed))
 
-    def test_removing_either_correction_is_refused_by_the_real_references(self):
+    def test_reverting_each_correction_is_refused_by_the_real_references(self):
         for symbols, add, message in (
                 (FIFO_SYMBOLS, False, 'incorrectly excluded native test'),
                 (HOOK_PROGRESS_SYMBOLS, False, 'incorrectly excluded native test'),

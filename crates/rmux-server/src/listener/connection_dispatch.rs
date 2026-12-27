@@ -90,7 +90,7 @@ pub(super) async fn serve_connection(
                 if request_enables_sdk_wait_armed_ack(&request) {
                     sdk_wait_armed_ack_enabled = true;
                 }
-                let enables_exit_events = matches!(&request, Request::Handshake(h) if h.enables_connection_capability(CAPABILITY_SDK_PANE_STATE_EXIT_EVENTS));
+                let enables_exit_events = matches!(&request, Request::Handshake(h) if h.enables_connection_capability(rmux_proto::CAPABILITY_SDK_PANE_STATE_EXIT_EVENTS));
                 let enables_control_records = matches!(&request, Request::Handshake(h) if h.enables_connection_capability(rmux_proto::capabilities::CAPABILITY_CONTROL_RECORDS_V1));
                 let enables_session_lease_by_id =
                     request_enables_session_lease_by_id(&request);
@@ -320,6 +320,11 @@ pub(super) async fn serve_connection(
                     );
                 }
 
+                // Capture before acknowledging attach: the client enters raw mode
+                // only after receiving this response. No client-supplied tty path.
+                let terminal_recovery = outcome.attach.as_ref().and_then(|_| {
+                    pane_io::terminal_recovery::TerminalRecovery::capture(requester.pid)
+                });
                 let response_result = match (legacy_kill_server_wire, &outcome.response) {
                     (Some(wire_version), Response::KillServer(_)) => {
                         conn.write_legacy_kill_server_response(wire_version).await
@@ -413,6 +418,8 @@ pub(super) async fn serve_connection(
                             "preserving buffered bytes at attach upgrade boundary"
                         );
                     }
+                    let stream = pane_io::AttachTransport::from(stream)
+                        .with_terminal_recovery(terminal_recovery);
                     // The upgraded transports are cold, long-lived futures:
                     // keep them on the heap, not in every request poll frame.
                     let result = crate::future::boxed(|| pane_io::forward_attach_with_opt_ins(

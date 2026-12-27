@@ -25,22 +25,22 @@ class PremergeRehearsalTest(unittest.TestCase):
         self.permit.write_text(json.dumps({
             'schema_version': 1, 'profile': 'premerge-rehearsal-v1',
             'repository_id': 1239918790, 'source_git_sha': SHA,
-            'source_ref': 'refs/heads/release/0.11.0',
-            'release_intent_id': 'rehearsal-0.11.0',
-            'allowed_release_refs': ['v0.11.0-rc.1', 'v0.11.0-rc.2'],
+            'source_ref': 'refs/heads/release/0.11.1',
+            'release_intent_id': 'rehearsal-0.11.1',
+            'allowed_release_refs': ['v0.11.1-rc.1', 'v0.11.1-rc.2'],
             'scrub_report_sha256': 'a' * 64,
             'independent_review_sha256': 'b' * 64,
             'publication_authority': False,
         }))
         self.args = argparse.Namespace(repository_root=ROOT,
             expected_source_sha=SHA, actual_source_sha=SHA,
-            fast_run_id=1234, release_intent_id='rehearsal-0.11.0',
-            planned_release_ref='v0.11.0-rc.1', release_kind='rc',
-            github_ref='refs/heads/release/0.11.0', github_run_attempt=1,
+            fast_run_id=1234, release_intent_id='rehearsal-0.11.1',
+            planned_release_ref='v0.11.1-rc.1', release_kind='rc',
+            github_ref='refs/heads/release/0.11.1', github_run_attempt=1,
             candidate_profile='premerge-rehearsal-v1', rehearsal_permit=self.permit)
 
     def test_exact_authorized_rehearsal_is_explicitly_nonpublishing(self):
-        for ref in ('v0.11.0-rc.1', 'v0.11.0-rc.2'):
+        for ref in ('v0.11.1-rc.1', 'v0.11.1-rc.2'):
             with self.subTest(ref=ref):
                 self.args.planned_release_ref = ref
                 result = intent.validate(self.args)
@@ -49,14 +49,25 @@ class PremergeRehearsalTest(unittest.TestCase):
                 self.assertIs(result['publication_authority'], False)
                 self.assertEqual(result['source_git_sha'], SHA)
 
+    def test_rehearsal_requires_both_manifest_and_permit_to_match(self):
+        self.args.repository_root = Path(self.directory.name)
+        manifest = self.args.repository_root / 'Cargo.toml'
+        manifest.write_text('[workspace.package]\nversion = "0.11.0"\n')
+        with self.assertRaisesRegex(ValueError, r'an RC release requires v0\.11\.0-rc\.N'):
+            intent.validate(self.args)
+        self.args.planned_release_ref = 'v0.11.0-rc.1'
+        with self.assertRaisesRegex(ValueError, 'outside the rehearsal permit'):
+            intent.validate(self.args)
+
     def test_mutated_branch_sha_ref_intent_or_authority_is_rejected(self):
         mutations = {
-            'github_ref': ['refs/heads/main', 'refs/heads/other', 'refs/tags/v0.11.0', 'refs/pull/1/merge'],
+            'github_ref': ['refs/heads/main', 'refs/heads/other', 'refs/tags/v0.11.1', 'refs/pull/1/merge'],
             'expected_source_sha': ['f' * 40],
             'actual_source_sha': ['f' * 40],
-            'planned_release_ref': ['v0.11.0', 'v0.11.0-rc.3', 'v0.12.0-rc.1'],
+            'planned_release_ref': ['v0.11.1', 'v0.11.1-rc.3', 'v0.12.0-rc.1'],
             'release_intent_id': ['different-intent'],
             'release_kind': ['stable', 'shadow'],
+            'candidate_profile': ['canonical', 'unknown'],
             'github_run_attempt': [2],
             'fast_run_id': [0],
             'rehearsal_permit': [None],
@@ -80,7 +91,7 @@ class PremergeRehearsalTest(unittest.TestCase):
         result = intent.validate(self.args)
         self.assertEqual(result['schema_version'], 1)
         self.assertNotIn('candidate_profile', result)
-        for ref in ('refs/heads/release/0.11.0', 'refs/tags/v0.11.0', 'refs/pull/1/merge'):
+        for ref in ('refs/heads/release/0.11.1', 'refs/tags/v0.11.1', 'refs/pull/1/merge'):
             self.args.github_ref = ref
             with self.assertRaises(ValueError):
                 intent.validate(self.args)

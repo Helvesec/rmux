@@ -2,6 +2,11 @@
 
 mod common;
 
+#[cfg(target_os = "macos")]
+mod daemon {
+    mod pane_memory_release;
+}
+
 use std::error::Error;
 use std::fs;
 use std::io::{self, Write};
@@ -195,6 +200,8 @@ fn admitted_control_command_finishes_before_typed_empty_cleanup() -> Result<(), 
 fn recorded_startup_observes_the_live_daemon_generation() -> Result<(), Box<dyn Error>> {
     let harness = CliHarness::new("control-launch-generation")?;
     let _cleanup = harness.auto_start_cleanup()?;
+    let socket = harness.socket_path().to_str().unwrap();
+    // spawn_control already selects the harness's private socket.
     let arguments = [
         "-C",
         "new-session",
@@ -218,7 +225,7 @@ fn recorded_startup_observes_the_live_daemon_generation() -> Result<(), Box<dyn 
         process_start_tick(generation.pid)?,
         Some(generation.start_tick)
     );
-    assert_success(&harness.run(&["kill-server"])?);
+    assert_success(&harness.run(&["-S", socket, "kill-server"])?);
     assert!(wait_for_generation_exit(generation, SHUTDOWN_TIMEOUT)?);
     Ok(())
 }

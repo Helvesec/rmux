@@ -1,5 +1,9 @@
 #![cfg(windows)]
 
+#[cfg(windows)]
+#[path = "../../../tests/support/private_endpoint.rs"]
+mod private_endpoint;
+
 use std::error::Error;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
@@ -66,6 +70,8 @@ struct CliHarness {
 
 impl CliHarness {
     fn new(label: &str) -> TestResult<Self> {
+        // A cold binary lookup can wait for Cargo while other tests need the console.
+        rmux_binary()?;
         let serial_guard = windows_cli_serial::acquire(label)?;
         Ok(Self {
             _serial_guard: serial_guard,
@@ -114,7 +120,12 @@ impl CliHarness {
 
     fn run(&self, args: &[&str]) -> TestResult<Output> {
         let mut command = Command::new(rmux_binary()?);
-        command.arg("-L").arg(&self.label).args(args);
+        command
+            .arg("-S")
+            .arg(private_endpoint::socket_path(&self.label))
+            .arg("-L")
+            .arg(&self.label)
+            .args(args);
         Ok(command.output()?)
     }
 
@@ -144,6 +155,8 @@ impl CliHarness {
             return;
         };
         let _ = Command::new(binary)
+            .arg("-S")
+            .arg(private_endpoint::socket_path(&self.label))
             .arg("-L")
             .arg(&self.label)
             .arg("kill-server")

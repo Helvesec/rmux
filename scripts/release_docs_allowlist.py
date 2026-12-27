@@ -32,7 +32,108 @@ def require_object(ref, kind, label):
         raise ValueError(f"{POLICY}: {label} must name an existing {kind}")
 
 
-def publication_url(policy):
+# Exact public history used by both the guide snapshots and the publication receipt.
+PUBLIC_SOURCE = "d9f8563c07478319ed595c56cbe4cbeba1d483a7"
+PUBLIC_RECEIPT = "1b1371c4c9a36010ca728aa380929a0876aaae59"
+PUBLIC_RECEIPT_PATH = ".github/release/publication/v0.11.0.json"
+PUBLIC_TAG = "fbd174b16a5aa846b09089f79ba35fe54fdd9a4e"
+
+
+def archived_documents():
+    """Verify the public Git paths and annotated tag even in a depth-one clone."""
+    archive = ROOT / "public-archive"
+    manifest = archive / "manifest.json"
+    if not manifest.exists():
+        return set(), None
+    if manifest.resolve() != manifest.absolute() or manifest.stat().st_size > 1024 * 1024:
+        raise ValueError("public guide manifest is redirected or too large")
+    value = json.loads(manifest.read_bytes())
+    objects = value.get("guide_source_objects")
+    if objects is None:
+        return set(), None
+    if (value.get("schema") != "rmux-public-archive/1"
+            or value.get("qualification") is not False
+            or value.get("private_evidence_included") is not False
+            or not isinstance(objects, dict) or not 0 < len(objects) <= 16):
+        raise ValueError("invalid public guide witness")
+    used = set()
+
+    def object_bytes(oid, kind):
+        if not isinstance(oid, str) or not re.fullmatch("[0-9a-f]{40}", oid):
+            raise ValueError("invalid public guide object ID")
+        row = objects.get(oid)
+        if not isinstance(row, dict) or set(row) != {"kind", "hex"} or row["kind"] != kind:
+            raise ValueError("public guide witness object missing or wrong type")
+        raw = bytes.fromhex(row["hex"])
+        if (not 0 < len(raw) <= 65536
+                or hashlib.sha1(f"{kind} {len(raw)}\0".encode() + raw).hexdigest() != oid):
+            raise ValueError("public guide witness object differs")
+        used.add(oid)
+        return raw
+
+    def blob_at(commit, path):
+        if (not isinstance(path, str) or path.startswith("/")
+                or any(p in ("", ".", "..") for p in path.split("/"))):
+            raise ValueError("invalid public guide source path")
+        raw = object_bytes(commit, "commit")
+        match = re.match(rb"tree ([0-9a-f]{40})\n", raw)
+        if match is None:
+            raise ValueError("public guide commit tree missing")
+        oid = match[1].decode()
+        parts = path.split("/")
+        for index, part in enumerate(parts):
+            tree, entries = object_bytes(oid, "tree"), {}
+            while tree:
+                header, separator, tail = tree.partition(b"\0")
+                mode, space, name = header.partition(b" ")
+                if (not separator or not space or len(tail) < 20 or not name
+                        or name in entries or b"/" in name):
+                    raise ValueError("invalid public guide tree")
+                entries[name] = (mode, tail[:20].hex())
+                tree = tail[20:]
+            mode, oid = entries.get(part.encode(), (None, None))
+            expected = (b"100644", b"100755") if index == len(parts) - 1 else (b"40000",)
+            if mode not in expected:
+                raise ValueError("public guide file absent from exact source commit")
+        return oid
+
+    rows = value["files"]
+    guides = [row for row in rows if row.get("projection") == "byte-exact public file"]
+    expected = {"scripts/install-unix-archive.sh": "payloads/install-unix-archive.sh.txt",
+                "scripts/install-windows.ps1": "payloads/install-windows.ps1.txt",
+                "docs/human-friendly-config.md": "payloads/human-friendly-config.md.txt"}
+    if len(guides) != len(expected) or {row["source_path"] for row in guides} != set(expected):
+        raise ValueError("public guide witness file allowlist differs")
+    bindings = set()
+    for row in guides:
+        if row["path"] != expected[row["source_path"]]:
+            raise ValueError("public guide payload path differs")
+        payload = archive / row["path"]
+        if (payload.resolve() != payload.absolute() or type(row["bytes"]) is not int
+                or not 0 < row["bytes"] <= 1024 * 1024 or payload.stat().st_size != row["bytes"]):
+            raise ValueError("public guide payload size or path differs")
+        raw = payload.read_bytes()
+        if (row["source_git_sha"] != PUBLIC_SOURCE
+                or hashlib.sha256(raw).hexdigest() != row["sha256"]
+                or hashlib.sha1(f"blob {len(raw)}\0".encode() + raw).hexdigest() != row["source_blob"]
+                or blob_at(row["source_git_sha"], row["source_path"]) != row["source_blob"]):
+            raise ValueError("public guide source binding differs")
+        bindings.add((row["source_git_sha"], row["source_path"]))
+
+    receipt_path = ROOT / PUBLIC_RECEIPT_PATH
+    if receipt_path.resolve() != receipt_path.absolute() or receipt_path.stat().st_size > 1024 * 1024:
+        raise ValueError("invalid public guide receipt path or size")
+    raw = receipt_path.read_bytes()
+    if hashlib.sha1(f"blob {len(raw)}\0".encode() + raw).hexdigest() != blob_at(
+            PUBLIC_RECEIPT, PUBLIC_RECEIPT_PATH):
+        raise ValueError("public guide publication receipt binding differs")
+    tag = object_bytes(PUBLIC_TAG, "tag")
+    if used != set(objects):
+        raise ValueError("public guide witness contains unrelated objects")
+    return bindings, (raw, tag)
+
+
+def publication_url(policy, archived):
     """Bind prose to archived receipt identity; not a live/attestation verifier."""
     release = policy["release"]
     fields = {"status", "url", "source_ref", "receipt_ref", "receipt_path"}
@@ -45,15 +146,20 @@ def publication_url(policy):
     if release["status"] != "published" or release["url"] != RELEASE_URL:
         raise ValueError(f"{POLICY}: release phase or versioned URL is invalid")
     source, ref, path = (release[field] for field in ("source_ref", "receipt_ref", "receipt_path"))
-    require_object(source, "commit", "release source")
-    require_object(ref, "commit", "publication receipt")
-    if (not isinstance(path, str) or not path or path.startswith("/")
-            or any(part in ("", ".", "..") for part in path.split("/"))):
-        raise ValueError(f"{POLICY}: publication receipt needs a repository file path")
-    binding = f"{ref}:{path}"
-    if git("cat-file", "-t", binding).strip() != b"blob":
-        raise ValueError(f"{POLICY}: publication receipt must bind a file at an exact commit")
-    receipt = json.loads(git("show", binding))
+    frozen = archived is not None and (source, ref, path) == (
+        PUBLIC_SOURCE, PUBLIC_RECEIPT, PUBLIC_RECEIPT_PATH)
+    if frozen:
+        receipt = json.loads(archived[0])
+    else:
+        require_object(source, "commit", "release source")
+        require_object(ref, "commit", "publication receipt")
+        if (not isinstance(path, str) or not path or path.startswith("/")
+                or any(part in ("", ".", "..") for part in path.split("/"))):
+            raise ValueError(f"{POLICY}: publication receipt needs a repository file path")
+        binding = f"{ref}:{path}"
+        if git("cat-file", "-t", binding).strip() != b"blob":
+            raise ValueError(f"{POLICY}: publication receipt must bind a file at an exact commit")
+        receipt = json.loads(git("show", binding))
     if not isinstance(receipt, dict):
         raise ValueError(f"{POLICY}: publication receipt must be an object")
     schema = json.loads((ROOT / ".github/release/schemas/"
@@ -76,7 +182,7 @@ def publication_url(policy):
     if (published.get("ref") != RELEASE_REF or published.get("kind") != "stable"
             or published.get("immutable") is not True
             or candidate.get("source_git_sha") != source
-            or producer.get("workflow_id") != 316435347
+            or type(producer.get("workflow_id")) is not int or producer["workflow_id"] != 316435347
             or producer.get("workflow_path") != ".github/workflows/release-receipt.yml"
             or type(producer.get("run_attempt")) is not int or producer["run_attempt"] != 1
             or any(type(value) is not int or value <= 0
@@ -87,8 +193,14 @@ def publication_url(policy):
             or type(receipt.get("asset_count")) is not int or receipt["asset_count"] != len(assets)):
         raise ValueError(f"{POLICY}: publication receipt assets are incomplete")
     tag = published.get("tag_object_sha")
-    require_object(tag, "tag", "release tag")
-    tag_header = git("cat-file", "tag", tag).split(b"\n\n", 1)[0].splitlines()
+    if frozen:
+        if tag != PUBLIC_TAG:
+            raise ValueError(f"{POLICY}: publication tag differs from archive")
+        tag_bytes = archived[1]
+    else:
+        require_object(tag, "tag", "release tag")
+        tag_bytes = git("cat-file", "tag", tag)
+    tag_header = tag_bytes.split(b"\n\n", 1)[0].splitlines()
     if tag_header[:3] != [f"object {source}".encode(), b"type commit", f"tag {RELEASE_REF}".encode()]:
         raise ValueError(f"{POLICY}: publication receipt tag and source differ")
     return release["url"]
@@ -144,7 +256,7 @@ def check():
             for field in ("version", "platform", "reproduction"):
                 if not fields.get(field, {}).get("validations", {}).get("required"):
                     errors.append(f"{path}: required {field} field missing")
-    required = ("rmux-0.11.0", "Web Share is experimental", "homebrew-core", "Scoop",
+    required = ("rmux-0.11.0", "Web Share is experimental", "https://formulae.brew.sh/formula/rmux", "Scoop",
                 "WinGet", "Chocolatey", "docs/windows.md", "docs/terminal-graphics.md",
                 "rmux-sdk@0.11.0", "docs/benchmarks.md")
     for value in required:
@@ -156,7 +268,8 @@ def check():
         for value in disclosures:
             if value not in text:
                 errors.append(f"{path}: required release disclosure missing: {value}")
-    release_url = publication_url(policy)
+    guides, archived = archived_documents()
+    release_url = publication_url(policy, archived)
     # Live navigation is not immutable evidence of the versioned guide contents.
     references = policy["hosted_reference_urls"]
     if (not isinstance(references, list) or not all(isinstance(url, str) for url in references)
@@ -183,8 +296,9 @@ def check():
         if not re.fullmatch(r"[0-9a-f]{40}", ref):
             errors.append(f"{POLICY}: {name} needs an immutable source ref")
             continue
-        if (git("cat-file", "-t", ref).strip() != b"commit"
-                or git("cat-file", "-t", f"{ref}:{source}").strip() != b"blob"):
+        if ((ref, source) not in guides
+                and (git("cat-file", "-t", ref).strip() != b"commit"
+                     or git("cat-file", "-t", f"{ref}:{source}").strip() != b"blob")):
             errors.append(f"{POLICY}: {name} must bind a file at an exact commit")
         source_binding = f"{ref}:{source}"
         if source_binding not in source_index:

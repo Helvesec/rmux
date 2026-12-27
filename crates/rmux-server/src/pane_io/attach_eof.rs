@@ -87,5 +87,8 @@ pub(super) async fn finish_attach_eof(
     // Input errors still restore the terminal. Preserve the dispatch error
     // and the existing best-effort handling of a disconnected output peer.
     let _ = emit_attach_stop(stream, current_target).await;
+    stream
+        .restore_abandoned_terminal(&current_target.outer_terminal.attach_stop_sequence())
+        .await;
     result
 }

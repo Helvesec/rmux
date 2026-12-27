@@ -32,6 +32,7 @@ pub(in crate::handler) fn freeze_control_layout_notifications(
                 &event.event,
                 event.control_session_identity,
                 event.control_window_identity,
+                event.control_pane_exit,
                 &clients,
             )
             .into_iter()

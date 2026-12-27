@@ -70,12 +70,12 @@
     {"artifact": "wasm", "network": "tailscale-serve", "reason": "WASM is a browser crypto library, not a daemon or tunnel runner.", "requirements": ["Browser crypto library only; it does not implement a daemon or tunnel runner.", "Tailscale installed, authenticated and configured with operator permission; browser must be on the tailnet.", "External executable required: tailscale.", "Install Tailscale, run tailscale up, and grant this user operator rights with: sudo tailscale set --operator=$USER"], "status": "unsupported", "support": ["crates/rmux-server/src/web/tunnel/mod.rs", "crates/rmux-server/src/web/tunnel/preset.rs", "crates/rmux-server/tunnels/tailscale-serve.toml", "crates/rmux-web-crypto/src/wasm.rs"]}
   ],
   "implementation": [
-    {"path": "Cargo.lock", "sha256": "63a0151fc62d738525581745539a63ee11487ff96ba02e389a19362e8fbb58ce"},
-    {"path": "Cargo.toml", "sha256": "ee5e4e7c5dbff1bc8a07c0ea9a24d07c67d9840afdf817050588d4b2fd14aa7c"},
-    {"path": "crates/rmux-server/Cargo.toml", "sha256": "ec90e6df3338e386d0052121fdd6403d09ab294a786ec0550530ec61fa089fbd"},
+    {"path": "Cargo.lock", "sha256": "d4f056adc7396ed902042ca710971141c57814335746438d7b1a223c2e03f645"},
+    {"path": "Cargo.toml", "sha256": "ff98dfbede70c492965e42057b9c2cef33c395f5a8148f5757148f9a9085a76c"},
+    {"path": "crates/rmux-server/Cargo.toml", "sha256": "b886b164ff1e5cf710ff0088888922924eb25193dc54f79e63f7d75416d78345"},
     {"path": "crates/rmux-server/build.rs", "sha256": "70f2438be60a60b29dc418951a801fcd608cf39a3c8465689d006ead6088ed1b"},
-    {"path": "crates/rmux-server/src/handler.rs", "sha256": "2386f1d59c0d53724cbf678503c62479fb2be6a3f5d09d29205055ed2605a4dc"},
-    {"path": "crates/rmux-server/src/lib.rs", "sha256": "08fa3ac05eb7d402ead67883e4512fc3fe2c417593b7e805c1182db4352805dd"},
+    {"path": "crates/rmux-server/src/handler.rs", "sha256": "bbf90eb1d6b0718cef7b834c8494ae57996446ae62621e18593e19f397338099"},
+    {"path": "crates/rmux-server/src/lib.rs", "sha256": "214992bb577d1385eb18dbd801055809723a6cc5ea81d31f6abff356e8a6160e"},
     {"path": "crates/rmux-server/src/web/crypto.rs", "sha256": "41828b967fd86079c585001d438ffe6d6a014834f2a45b5a3dc0f657b89ae263"},
     {"path": "crates/rmux-server/src/web/protocol/mod.rs", "sha256": "608c289a05485e40e42b2f292fa42e049197236637ec74fb4a32815f6abc3fe9"},
     {"path": "crates/rmux-server/src/web/registry/create.rs", "sha256": "efb6c108b45337a85c06c6c298743c56efc3a36efc045690949020b374478158"},
@@ -88,8 +88,8 @@
     {"path": "crates/rmux-server/tunnels/srv-us.toml", "sha256": "7673b750166cd8083b23afd5e4f6af4cbc3d2c0fef04164ea0b88d968f17a761"},
     {"path": "crates/rmux-server/tunnels/tailscale-funnel.toml", "sha256": "0c2499fc4775cd6af29e301068aacbd2ca3860eeaf25da1593f00f2b1a5dfb2d"},
     {"path": "crates/rmux-server/tunnels/tailscale-serve.toml", "sha256": "c413c405fca9aa175e5656c83b44810f2fbab38a1b2f78bb3a6e548521a84cd1"},
-    {"path": "crates/rmux-web-crypto/Cargo.toml", "sha256": "fd06889cc64f0d14439b7f8a36d90cbf028f4e3f06d120a45cffe6b93c7b9367"},
+    {"path": "crates/rmux-web-crypto/Cargo.toml", "sha256": "af73b645fdaab22ea48b6494a62495517969bbcb4ffc6f812f8a5b3276716cc1"},
     {"path": "crates/rmux-web-crypto/src/wasm.rs", "sha256": "fbf3224a52e89853e27d3c7b76c32b1861d3cbee90c0a2d496a453a63541941f"},
-    {"path": "src/tiny_main/helper.rs", "sha256": "6fe31e8121fef1fdb153622f4ef222802be9ca6de4635b1ee81ee7cbaac4e89f"}
+    {"path": "src/tiny_main/helper.rs", "sha256": "1ee0f6982da165e4aeed18f08c87553f0689222eff085ea12d2f5be07e1a16dc"}
   ]
 }

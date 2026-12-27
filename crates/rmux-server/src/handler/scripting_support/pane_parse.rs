@@ -7,7 +7,8 @@ use rmux_proto::{
 };
 
 use super::tokens::{
-    parse_compact_flag_cluster, rebuild_shell_command, CommandTokens, CompactFlag,
+    normalize_compact_short_options, parse_compact_flag_cluster, rebuild_shell_command,
+    CommandTokens, CompactFlag,
 };
 use super::values::{reject_unknown_option_before_positional, unsupported_flag};
 use super::window_parse::implicit_window_index_destination;
@@ -421,6 +422,7 @@ pub(super) fn parse_respawn_pane(
     find_context: &TargetFindContext,
 ) -> Result<Request, RmuxError> {
     let mut target = None;
+    let mut isolated: Option<rmux_core::command_parser::IsolatedPane> = None;
     let mut kill = false;
     let mut start_directory = None;
     let mut environment = Vec::new();
@@ -430,6 +432,22 @@ pub(super) fn parse_respawn_pane(
             "--" => {
                 let _ = args.optional();
                 break;
+            }
+            token if token == "--isolated" || token.starts_with("--isolated=") => {
+                if isolated.is_some() {
+                    return Err(RmuxError::Server("duplicate --isolated".into()));
+                }
+                let option = args.required("--isolated")?;
+                let value = match option.strip_prefix("--isolated=") {
+                    Some(value) => value.parse(),
+                    None => args.required("--isolated SESSION:%ID")?.parse(),
+                };
+                isolated = Some(value.map_err(|error: &str| RmuxError::Server(error.into()))?);
+                // Short-option normalization stops at the first long option.
+                args = CommandTokens::new(normalize_compact_short_options(
+                    "respawn-pane",
+                    args.remaining(),
+                ));
             }
             "-c" => {
                 let _ = args.optional();
@@ -457,10 +475,19 @@ pub(super) fn parse_respawn_pane(
         }
     }
 
-    let command = {
-        let remaining = args.remaining();
-        (!remaining.is_empty()).then_some(remaining)
-    };
+    let remaining = args.remaining();
+    if let Some(pane) = isolated {
+        if kill || target.is_some() {
+            return Err(RmuxError::Server(
+                "--isolated conflicts with -k or -t".into(),
+            ));
+        }
+        if remaining.is_empty() {
+            return Err(RmuxError::Server("--isolated requires a command".into()));
+        }
+        return Ok(pane.respawn(start_directory, environment, remaining));
+    }
+    let command = (!remaining.is_empty()).then_some(remaining);
 
     Ok(Request::RespawnPane(Box::new(RespawnPaneRequest {
         target: target.unwrap_or(implicit_pane_target(

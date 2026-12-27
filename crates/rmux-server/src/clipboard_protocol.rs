@@ -93,7 +93,8 @@ pub(crate) fn decode_clipboard_response_body(body: &[u8]) -> Option<DecodedClipb
 }
 
 pub(crate) fn decode_pane_clipboard_write_payload(input: &[u8]) -> Option<Vec<u8>> {
-    decode_base64_standard_with_limit(input, MAX_PANE_CLIPBOARD_SEQUENCE_BYTES)
+    // Pane writes have already passed the configurable parser limit.
+    decode_base64_standard_with_limit(input, input.len())
 }
 
 fn decode_base64_standard_with_limit(input: &[u8], max_input_bytes: usize) -> Option<Vec<u8>> {
@@ -288,7 +289,7 @@ mod tests {
     }
 
     #[test]
-    fn pane_write_decoder_preserves_the_historical_eight_mibibyte_boundary() {
+    fn pane_write_decoder_accepts_beyond_the_old_eight_mibibyte_boundary() {
         let mut maximum_payload = vec![b'A'; MAX_PANE_CLIPBOARD_SEQUENCE_BYTES];
         assert_eq!(
             decode_pane_clipboard_write_payload(&maximum_payload)
@@ -297,7 +298,22 @@ mod tests {
             MAX_PANE_CLIPBOARD_SEQUENCE_BYTES / 4 * 3
         );
 
-        maximum_payload.push(b'A');
-        assert_eq!(decode_pane_clipboard_write_payload(&maximum_payload), None);
+        maximum_payload.extend_from_slice(b"AAAA");
+        assert_eq!(
+            decode_pane_clipboard_write_payload(&maximum_payload)
+                .unwrap()
+                .len(),
+            MAX_PANE_CLIPBOARD_SEQUENCE_BYTES / 4 * 3 + 3
+        );
     }
+}
+
+#[cfg(test)]
+#[test]
+fn pane_write_decoder_does_not_add_a_size_cap_after_the_parser() {
+    let encoded = vec![b'A'; 12 * 1024 * 1024];
+    assert_eq!(
+        decode_pane_clipboard_write_payload(&encoded).unwrap().len(),
+        9 * 1024 * 1024
+    );
 }

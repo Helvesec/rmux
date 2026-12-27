@@ -42,6 +42,12 @@ impl RemovedPaneOutputs {
         self.pane_outputs.get(&pane_id).cloned()
     }
 
+    pub(in crate::pane_terminals) fn retire_memory(&self) {
+        for (pane_id, transcript) in &self.transcripts {
+            transcript.retire_memory(self.pane_outputs.get(pane_id));
+        }
+    }
+
     pub(in crate::pane_terminals) fn abort_output_readers(&mut self) {
         #[cfg(unix)]
         for (_, reader) in self.pane_output_readers.drain() {

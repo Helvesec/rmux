@@ -1,14 +1,61 @@
 """Historical evidence stays byte-exact when only its Git locator is published."""
 import copy
+import hashlib
 import json
 from pathlib import Path
 import subprocess
 import sys
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import provenance_archive
+import pin_revisions
+
+
+class TypedArchiveTests(unittest.TestCase):
+    def test_locator_size_rejects_numeric_aliases_before_git(self):
+        locator = dict(schema=provenance_archive.SCHEMA, git_blob="a" * 40, sha256="b" * 64)
+        for size in (True, 1.0):
+            with self.subTest(size=size), patch.object(subprocess, "run") as git:
+                with self.assertRaisesRegex(ValueError, "invalid historical Git locator"):
+                    provenance_archive.archived_bytes(dict(locator, bytes=size), ROOT)
+                git.assert_not_called()
+
+    def test_git_size_and_blob_require_integer_status(self):
+        raw = b"a"
+        locator = dict(schema=provenance_archive.SCHEMA, git_blob="a" * 40, bytes=1,
+                       sha256=hashlib.sha256(raw).hexdigest())
+        for first, second, message in ((False, 0, "Git size"), (0, 0.0, "Git bytes")):
+            results = [subprocess.CompletedProcess([], first, b"1\n"), subprocess.CompletedProcess([], second, raw)]
+            with self.subTest(message=message), patch.object(subprocess, "run", side_effect=results), \
+                    self.assertRaisesRegex(ValueError, message):
+                provenance_archive.archived_bytes(locator, ROOT)
+
+    def test_current_and_epoch_only_reuse_bytes_for_typed_matches(self):
+        raw = b'{ "schema": 1, "previous_population": {"bytes": 7773} }\n'
+        digest = hashlib.sha256(raw).hexdigest()
+        locator = dict(schema=provenance_archive.SCHEMA, sha256=digest, bytes=len(raw), git_blob="a" * 40)
+        document = json.dumps(dict(json.loads(raw), historical_source=locator)).encode()
+        for reader, options in (("resolve", {"current": True}), ("at_epoch", {"epoch": "b" * 40})):
+            source = document if reader == "resolve" else raw
+            with patch.object(pin_revisions, "ARCHIVE_SHA256", digest), \
+                    patch.object(provenance_archive, "archived_bytes", return_value=raw), \
+                    patch.object(pin_revisions, reader) as select:
+                select.return_value = json.loads(raw)
+                self.assertEqual(provenance_archive.decode(source, ROOT, **options), raw)
+                for field in ("schema", "bytes"):
+                    selected = json.loads(raw)
+                    if field == "schema":
+                        selected["schema"] = True
+                    else:
+                        selected["previous_population"]["bytes"] = 7773.0
+                    select.return_value = selected
+                    with self.subTest(reader=reader, field=field):
+                        result = provenance_archive.decode(source, ROOT, **options)
+                        expected = json.dumps(selected, sort_keys=True, separators=(",", ":")).encode()
+                        self.assertEqual(result, expected)
 
 
 class ProvenanceArchiveTests(unittest.TestCase):
@@ -47,7 +94,7 @@ class ProvenanceArchiveTests(unittest.TestCase):
         original = json.loads(self.decode(self.locator))
         document = provenance_archive.public_projection(original)
         document["historical_source"] = copy.deepcopy(self.locator)
-        self.assertEqual(json.loads(self.decode(document)), original)
+        self.assertTrue(provenance_archive.same_projection(json.loads(self.decode(document)), original))
         document["binding"]["review"]["job_id"] = "changed-authority"
         with self.assertRaisesRegex(ValueError, "projection differs"):
             self.decode(document)

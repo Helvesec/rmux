@@ -40,6 +40,27 @@ fn current_process_command_name_is_available() {
     assert!(!name.is_empty());
 }
 
+#[cfg(unix)]
+#[test]
+fn linux_cmdline_excludes_only_the_exact_shell_launcher() {
+    let launch = Some(("bash", "exec bash"));
+    let original = b"bash\0-c\0exec bash\0";
+    assert_eq!(parse_linux_cmdline(original, launch), None);
+    assert_eq!(parse_linux_cmdline(original, None).as_deref(), Some("bash"));
+    for argv in [
+        &b"bash\0--noprofile\0--norc\0"[..],
+        b"bash\0-c\0another script\0",
+        b"bash\0-c\0exec bash\0extra\0",
+    ] {
+        assert_eq!(parse_linux_cmdline(argv, launch).as_deref(), Some("bash"));
+    }
+    assert_eq!(
+        parse_linux_cmdline(b"/bin/sleep\0", launch).as_deref(),
+        Some("sleep")
+    );
+    assert_eq!(parse_linux_cmdline(b"", launch), None);
+}
+
 #[test]
 fn current_process_executable_path_is_available() {
     let path = executable_path(std::process::id()).expect("current process exe should be visible");

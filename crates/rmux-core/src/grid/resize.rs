@@ -121,7 +121,7 @@ impl Grid {
         }
 
         if self.can_resize_width_without_reflow(sx) {
-            for line in &mut self.history {
+            for line in self.history.iter_mut() {
                 line.resize_width_preserving_wrap(sx, bg);
             }
             for line in &mut self.visible {

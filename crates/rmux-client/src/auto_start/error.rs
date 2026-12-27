@@ -11,7 +11,7 @@ use rmux_bootstrap::startup_unix::StartupError;
 use rmux_bootstrap::startup_windows::StartupError;
 
 use crate::shell_quote::shell_quote_path;
-use crate::{default_socket_path, ClientError};
+use crate::{is_default_socket_path, ClientError};
 
 /// Errors raised while auto-starting or connecting to the RMUX server.
 #[derive(Debug)]
@@ -181,11 +181,7 @@ fn startup_error_kind(error: &StartupError) -> io::ErrorKind {
 }
 
 pub(super) fn incompatible_daemon_kill_server_command(socket_path: &Path) -> String {
-    if default_socket_path()
-        .ok()
-        .as_deref()
-        .is_some_and(|default_path| default_path == socket_path)
-    {
+    if is_default_socket_path(socket_path).unwrap_or(false) {
         return "rmux kill-server".to_owned();
     }
 
@@ -193,11 +189,7 @@ pub(super) fn incompatible_daemon_kill_server_command(socket_path: &Path) -> Str
 }
 
 fn diagnostic_start_server_command(socket_path: &Path) -> String {
-    if default_socket_path()
-        .ok()
-        .as_deref()
-        .is_some_and(|default_path| default_path == socket_path)
-    {
+    if is_default_socket_path(socket_path).unwrap_or(false) {
         return "rmux start-server".to_owned();
     }
 

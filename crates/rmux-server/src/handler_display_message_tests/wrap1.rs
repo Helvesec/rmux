@@ -473,8 +473,7 @@ fn assert_writer_identity(phase: &str, writer: &Writer, pane_pid: &str) {
     }
 }
 
-// Only the native Windows events have this collector.
-#[cfg(windows)]
+// The collector's dispatch and budget tests are portable.
 #[path = "wrap1/conpty_attest.rs"]
 mod conpty_attest;
 

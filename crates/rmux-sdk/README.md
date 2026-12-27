@@ -9,18 +9,25 @@ the primary primitives.
 
 ## Usage
 
-For a 0.11.0 daemon (wire 9), use the SDK from the same checkout. Replace
-the example path with your local path to the crate. After the matching crate
-is published, you can omit `path` and keep `version = "0.11.0"`.
-The released 0.10.0 SDK uses wire 8.
-
-For a path containing an apostrophe, use double quotes and forward slashes (for example, `"C:/src/team's/rmux/crates/rmux-sdk"`).
+For a 0.11.1 daemon (wire 9), use the SDK from the same checkout.
+Replace `/path/to/rmux` with the path to that checkout.
 
 ```toml
 [dependencies]
-rmux-sdk = { path = '/path/to/rmux/crates/rmux-sdk', version = "0.11.0" }
+rmux-sdk = { path = '/path/to/rmux/crates/rmux-sdk', version = "0.11.1" }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
+
+If the checkout path contains an apostrophe, use double quotes and forward
+slashes as in this Windows example.
+
+```toml
+[dependencies]
+rmux-sdk = { path = "C:/src/team's/rmux/crates/rmux-sdk", version = "0.11.1" }
+```
+
+Once the matching SDK is published on crates.io, remove `path` and keep
+`version` to fetch the SDK from the registry.
 
 ```rust
 use rmux_sdk::{EnsureSession, EnsureSessionPolicy, Rmux, SessionName};
@@ -65,7 +72,7 @@ This guide consolidates the pre-baseline SDK transport cutoff for RMUX v28.
 The source baseline is released `v0.10.0`, commit
 `dfd68c774ca0f4212139a21d37d09c90f75f8bd7`, not a later migration commit's
 parent. At the historical cutoff, the checkout still declared package version
-`0.10.0`; the current checkout declares `0.11.0`. The changes below describe
+`0.10.0`; the current checkout declares `0.11.1`. The changes below describe
 the candidate toward 1.0, not APIs already in the released `0.10.0` crate.
 They do not declare a frozen 1.0 baseline or release qualification.
 No additional 0.9→1.0 SDK source route is promised here; legacy daemon/wire
@@ -220,8 +227,9 @@ application-level `Box<dyn std::error::Error>`.
 All seven variants, `Clone`/`Copy`/`Debug`/`PartialEq`/`Eq`, exact lowercase
 hyphenated display/parse names, and serde behavior are preserved. JSON uses
 variant names such as `"Tiled"`, not display names such as `"tiled"`; binary
-serde retains the original variant order. This SDK type change preserved the
-protocol enums and their encoding.
+serde retains the original variant order. This historical SDK type change
+preserved the protocol enums and the then-current wire v8 encoding; RMUX
+0.11.0 separately moved the daemon to wire 9.
 
 ### Web theme and palette
 

@@ -52,8 +52,14 @@ const MATRIX: &[&[&str]] = &[
     &["move-window", "-s", "healthy:6", "-t", "healthy:7"],
     &["kill-window", "-t", "healthy:7"],
     &["resize-window", "-t", "healthy", "-x", "90", "-y", "30"],
+    #[cfg(not(windows))]
     &["run-shell", "true"],
+    #[cfg(windows)]
+    &["run-shell", "cmd.exe /D /C exit 0"],
+    #[cfg(not(windows))]
     &["if-shell", "true", "list-sessions"],
+    #[cfg(windows)]
+    &["if-shell", "cmd.exe /D /C exit 0", "list-sessions"],
     &["wait-for", "-S", "poisoned-matrix"],
     &["set-buffer", "abc"],
     &["server-access", "-l"],

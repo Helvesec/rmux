@@ -175,7 +175,7 @@ def expand_declarations(policy):
 
 def validate_declarations(policy, files):
     policy = expand_declarations(policy)
-    if policy.get('version') != 1 or set(policy) != {
+    if policy.get('version') != 1 or set(policy) - {'cargo_manifest_fixtures'} != {
         'version', 'files', 'documents', 'rust_roots', 'crate_roles', 'includes', 'provenance'
     }:
         raise ValueError('unsupported declaration schema')

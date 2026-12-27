@@ -110,6 +110,8 @@ impl OscColourSlot {
 pub struct InputParser {
     /// Current parser state.
     state: InputState,
+    /// ConPTY may emit ESC k without forwarding its string terminator.
+    pub(crate) conpty_output: bool,
     /// Parser flags (INPUT_DISCARD, INPUT_LAST).
     flags: u32,
 
@@ -131,8 +133,10 @@ pub struct InputParser {
     input_buf_max: usize,
     /// OSC 133 waiting for the second byte of ST.
     pending_shell_integration: Option<String>,
-    /// Bounded OSC 7501 payload waiting for the second byte of ST.
-    pending_program_status: Option<String>,
+    /// Bounded OSC 7501 payload and handoff flag awaiting the second byte of ST.
+    pending_program_status: Option<(String, bool)>,
+    /// The current ESC or OSC started before reports were re-enabled.
+    ambiguous_program_status: bool,
     /// Which terminator ended the string.
     input_end: InputEndType,
 
@@ -163,6 +167,9 @@ pub struct InputParser {
     /// Whether ground timer would be active (modeled as flag; actual timer
     /// is a server-side concern).
     ground_timer_active: bool,
+    /// A timed string began since the last server refresh, even if the
+    /// previous string ended in the same read.
+    ground_timer_started: bool,
 
     /// Reply buffer: replies to be sent back to the PTY.
     reply_buf: Vec<u8>,
@@ -183,6 +190,7 @@ impl InputParser {
     pub fn new() -> Self {
         Self {
             state: InputState::Ground,
+            conpty_output: false,
             flags: 0,
             ch: 0,
             interm_buf: [0; INTERM_BUF_MAX],
@@ -195,6 +203,7 @@ impl InputParser {
             input_buf_max: INPUT_BUF_MAX,
             pending_shell_integration: None,
             pending_program_status: None,
+            ambiguous_program_status: false,
             input_end: InputEndType::St,
             param_list: ParamList::new(),
             cell: CellState::default(),
@@ -208,6 +217,7 @@ impl InputParser {
             recovery_rebase_required: false,
             since_ground: Vec::new(),
             ground_timer_active: false,
+            ground_timer_started: false,
             reply_buf: Vec::new(),
             theme_events: Vec::new(),
             theme_events_enabled: false,
@@ -271,6 +281,10 @@ impl InputParser {
         self.ground_timer_active
     }
 
+    pub(crate) fn take_ground_timer_started(&mut self) -> bool {
+        std::mem::take(&mut self.ground_timer_started)
+    }
+
     /// Called by the server when the ground timer expires (5s timeout).
     pub fn ground_timer_expired(&mut self) {
         self.reset_to_ground();
@@ -280,6 +294,7 @@ impl InputParser {
     pub fn reset_to_ground(&mut self) {
         self.pending_shell_integration = None;
         self.pending_program_status = None;
+        self.ground_timer_started = false;
         self.clear();
         self.state = InputState::Ground;
         self.flags = 0;

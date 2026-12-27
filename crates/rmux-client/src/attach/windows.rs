@@ -13,7 +13,7 @@ use windows_sys::Win32::Foundation::INVALID_HANDLE_VALUE;
 
 use crate::ClientError;
 
-use super::{screen, terminal_cleanup};
+use super::{policy, screen, terminal_cleanup};
 
 mod action;
 mod console_coordination;
@@ -33,6 +33,7 @@ mod vt_mode_scanner;
 mod windows_version;
 
 use crate::attach_lock_state::AttachLockState;
+use policy::{AttachTerminalOptions, AttachTerminalPolicy};
 use screen::AttachScreenTracker;
 pub use terminal::{AttachError, RawTerminal, Result};
 
@@ -61,6 +62,22 @@ pub fn attach_terminal_with_initial_bytes_and_windows_console_key(
     initial_bytes: Vec<u8>,
     windows_console_key_enabled: bool,
 ) -> std::result::Result<(), ClientError> {
+    attach_terminal_with_options(
+        stream,
+        initial_bytes,
+        AttachTerminalOptions::new().with_windows_console_key(windows_console_key_enabled),
+    )
+}
+
+/// Runs the attach loop on process stdin/stdout with explicit options.
+///
+/// `options` selects the local [`AttachTerminalPolicy`] for server orders and
+/// the attach-stream capabilities the daemon has advertised.
+pub fn attach_terminal_with_options(
+    stream: BlockingLocalStream,
+    initial_bytes: Vec<u8>,
+    options: AttachTerminalOptions,
+) -> std::result::Result<(), ClientError> {
     let input = io::stdin();
     let raw_terminal = RawTerminal::enter().map_err(ClientError::from)?;
     let output = output::AttachStdout::for_managed_terminal(io::stdout());
@@ -71,7 +88,7 @@ pub fn attach_terminal_with_initial_bytes_and_windows_console_key(
         raw_terminal,
         input,
         output,
-        windows_console_key_enabled,
+        options,
         output::AttachStdout::flush_output_fence,
     )
 }
@@ -90,7 +107,13 @@ where
     Input: Read + AsRawHandle + Send + 'static,
     Output: Write + Send + 'static,
 {
-    attach_with_stdio(stream, Vec::new(), input, output, false)
+    attach_with_stdio(
+        stream,
+        Vec::new(),
+        input,
+        output,
+        AttachTerminalOptions::new(),
+    )
 }
 
 fn attach_with_stdio<Input, Output>(
@@ -98,21 +121,14 @@ fn attach_with_stdio<Input, Output>(
     initial_bytes: Vec<u8>,
     input: Input,
     output: Output,
-    windows_console_key_enabled: bool,
+    options: AttachTerminalOptions,
 ) -> std::result::Result<(), ClientError>
 where
     Input: Read + AsRawHandle + Send + 'static,
     Output: Write + Send + 'static,
 {
     let raw_terminal = RawTerminal::enter().map_err(ClientError::from)?;
-    attach_with_stdio_and_raw_terminal(
-        stream,
-        initial_bytes,
-        raw_terminal,
-        input,
-        output,
-        windows_console_key_enabled,
-    )
+    attach_with_stdio_and_raw_terminal(stream, initial_bytes, raw_terminal, input, output, options)
 }
 
 fn attach_with_stdio_and_raw_terminal<Input, Output>(
@@ -121,7 +137,7 @@ fn attach_with_stdio_and_raw_terminal<Input, Output>(
     raw_terminal: RawTerminal,
     input: Input,
     output: Output,
-    windows_console_key_enabled: bool,
+    options: AttachTerminalOptions,
 ) -> std::result::Result<(), ClientError>
 where
     Input: Read + AsRawHandle + Send + 'static,
@@ -133,7 +149,7 @@ where
         raw_terminal,
         input,
         output,
-        windows_console_key_enabled,
+        options,
         Write::flush,
     )
 }
@@ -144,7 +160,7 @@ fn attach_with_stdio_and_raw_terminal_with_output_fence<Input, Output, FenceFlus
     raw_terminal: RawTerminal,
     input: Input,
     output: Output,
-    windows_console_key_enabled: bool,
+    options: AttachTerminalOptions,
     output_fence_flush: FenceFlush,
 ) -> std::result::Result<(), ClientError>
 where
@@ -164,7 +180,7 @@ where
             output,
             fence_flush: output_fence_flush,
         },
-        windows_console_key_enabled,
+        options,
     )
 }
 
@@ -180,7 +196,7 @@ fn drive_attach_stream_with_terminal_state<Input, Output, FenceFlush>(
     screen_tracker: &AttachScreenTracker,
     input: Input,
     output_target: AttachOutputTarget<Output, FenceFlush>,
-    windows_console_key_enabled: bool,
+    options: AttachTerminalOptions,
 ) -> std::result::Result<(), ClientError>
 where
     Input: Read + AsRawHandle + Send + 'static,
@@ -207,7 +223,8 @@ where
         AttachLoopInputs {
             resize_rx,
             actions: action::ManagedTerminalActions::new(raw_terminal),
-            windows_console_key_enabled,
+            policy: options.policy(),
+            windows_console_key_enabled: options.windows_console_key(),
             error_cleanup: Some(terminal_cleanup::fallback_attach_stop_sequence(
                 &std::env::var("TERM").unwrap_or_default(),
             )),
@@ -235,6 +252,7 @@ where
         AttachLoopInputs {
             resize_rx: closed_resize_rx(),
             actions: action::StreamOnlyActions,
+            policy: AttachTerminalPolicy::ordinary(),
             windows_console_key_enabled: false,
             error_cleanup: None,
         },
@@ -245,6 +263,7 @@ where
 struct AttachLoopInputs<Actions> {
     resize_rx: mpsc::UnboundedReceiver<TerminalSize>,
     actions: Actions,
+    policy: AttachTerminalPolicy,
     windows_console_key_enabled: bool,
     error_cleanup: Option<Vec<u8>>,
 }
@@ -267,6 +286,7 @@ where
     let AttachLoopInputs {
         resize_rx,
         actions,
+        policy,
         windows_console_key_enabled,
         error_cleanup,
     } = loop_inputs;
@@ -279,7 +299,13 @@ where
     let (action_completion_tx, action_completion_rx) = mpsc::unbounded_channel();
     let action_lock_state = Arc::clone(&lock_state);
     let action_thread = thread::spawn(move || {
-        action_loop(actions, action_rx, action_completion_tx, action_lock_state)
+        action_loop(
+            actions,
+            policy,
+            action_rx,
+            action_completion_tx,
+            action_lock_state,
+        )
     });
     let (pipe, runtime) = stream.into_async_parts();
     let output_result = runtime.block_on(async {
@@ -341,6 +367,7 @@ where
 
 fn action_loop<Actions>(
     mut actions: Actions,
+    policy: AttachTerminalPolicy,
     action_rx: std_mpsc::Receiver<action::AttachAction>,
     completion_tx: mpsc::UnboundedSender<
         std::result::Result<action::AttachActionOutcome, ClientError>,
@@ -354,7 +381,7 @@ where
         if request.requires_exclusive_input() {
             lock_state.wait_until_input_idle();
         }
-        let result = action::run_attach_action(&mut actions, request);
+        let result = action::run_attach_action_under_policy(&mut actions, policy, request);
         if completion_tx.send(result).is_err() {
             return Ok(());
         }

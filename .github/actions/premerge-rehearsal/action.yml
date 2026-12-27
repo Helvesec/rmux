@@ -15,7 +15,7 @@ runs:
           *) exit 1 ;;
         esac
         test "$GITHUB_EVENT_NAME" = workflow_dispatch
-        test "$GITHUB_REF" = refs/heads/release/0.11.0
+        test "$GITHUB_REF" = refs/heads/release/0.11.1
         test "$GITHUB_SHA" = "$RMUX_EXPECTED_SOURCE_SHA"
         test "$GITHUB_RUN_ATTEMPT" = 1
 
@@ -49,7 +49,7 @@ runs:
           --expected-workflow-id 316223904 \
           --expected-workflow-path .github/workflows/release-shadow.yml \
           --expected-event workflow_dispatch \
-          --expected-head-branch release/0.11.0 \
+          --expected-head-branch release/0.11.1 \
           --max-attempts 1
 
     - name: Download the exact prior shadow manifest

@@ -266,12 +266,13 @@ fn multiline_alias_values_conservatively_keep_preflight() {
     ));
 }
 
-// r18 refuses an older wire through the full client before any execution
-// offer; the read-only preflight must keep that classification.
-fn dispatch_after_preflight_replies(
-    replies: Vec<Response>,
+// Each step consumes one request. Withhold the handshake reply until both
+// pipelined requests arrive, or close without replying to model daemon exit.
+fn probe(
+    arguments: &[&str],
+    steps: Vec<(&'static str, Vec<u8>)>,
 ) -> Result<RuntimeAliasDispatch, String> {
-    let path = std::env::temp_dir().join(format!(
+    let path = env::temp_dir().join(format!(
         "rmux-alias-wire-{}-{}.sock",
         std::process::id(),
         NEXT.fetch_add(1, Ordering::Relaxed)
@@ -284,210 +285,257 @@ fn dispatch_after_preflight_replies(
             .unwrap();
         let mut decoder = FrameDecoder::new();
         let mut bytes = [0; 8192];
-        let mut requests = Vec::new();
-        loop {
-            while let Some(request) = decoder.next_frame::<Request>().unwrap() {
-                requests.push(request);
-            }
-            if requests.len() == 2 {
-                break;
-            }
-            let n = stream.read(&mut bytes).unwrap();
-            assert_ne!(n, 0, "preflight closed before pipelining both reads");
-            decoder.push_bytes(&bytes[..n]);
+        for (expected, reply) in steps {
+            let request = loop {
+                if let Some(request) = decoder.next_frame::<Request>().unwrap() {
+                    break request;
+                }
+                let n = stream.read(&mut bytes).unwrap();
+                assert_ne!(n, 0, "missing {expected}");
+                decoder.push_bytes(&bytes[..n]);
+            };
+            assert_eq!(request.command_name(), expected);
+            stream.write_all(&reply).unwrap();
         }
-        assert!(matches!(requests[0], Request::Handshake(_)));
-        assert!(matches!(requests[1], Request::ShowOptions(_)));
-        for reply in replies {
-            stream.write_all(&encode_frame(&reply).unwrap()).unwrap();
+        // Darwin reports ENOTCONN if the client already closed after refusal.
+        if let Err(error) = stream.shutdown(std::net::Shutdown::Write) {
+            assert_eq!(error.kind(), io::ErrorKind::NotConnected);
         }
-        // Neither an execution offer nor an argv expansion may follow.
-        loop {
-            let n = stream.read(&mut bytes).unwrap();
-            if n == 0 {
-                break;
-            }
-            decoder.push_bytes(&bytes[..n]);
-        }
-        assert!(decoder.next_frame::<Request>().unwrap().is_none());
+        assert!(decoder.remaining_bytes().is_empty());
+        assert_eq!(
+            stream.read(&mut bytes).unwrap(),
+            0,
+            "unexpected extra request"
+        );
     });
-    let argv = [
-        OsString::from("rmux"),
-        OsString::from("-S"),
-        path.as_os_str().to_owned(),
-        OsString::from("list-sessions"),
-    ];
+    let mut argv = os_args(&["rmux", "-S"]);
+    argv.push(path.clone().into());
+    argv.extend(os_args(arguments));
     let TinyInvocation::Direct(command) = TinyInvocation::parse(&argv) else {
-        panic!("direct invocation");
+        panic!("expected direct invocation: {arguments:?}");
     };
     let mut connection = TinyCommandConnection::disconnected(&path);
     let result = command.runtime_alias_dispatch(&argv, &mut connection);
-    drop(connection);
+    assert!(
+        connection.connection.is_none(),
+        "discard the failed connection"
+    );
     server.join().unwrap();
     std::fs::remove_file(path).unwrap();
     result
 }
 
-fn wire_error(got: u32) -> Response {
-    Response::Error(ErrorResponse {
+fn handshake(expansion: bool) -> Vec<u8> {
+    encode_frame(&Response::Handshake(HandshakeResponse {
+        wire_version: RMUX_WIRE_VERSION,
+        capabilities: if expansion {
+            vec![CAPABILITY_CLI_RUNTIME_COMMAND_EXPANSION.to_owned()]
+        } else {
+            vec![]
+        },
+    }))
+    .unwrap()
+}
+
+fn wire_error(got: u32) -> Vec<u8> {
+    encode_frame(&Response::Error(ErrorResponse {
         error: RmuxError::UnsupportedWireVersion {
             got,
             minimum: RMUX_WIRE_VERSION,
             maximum: RMUX_WIRE_VERSION,
         },
-    })
+    }))
+    .unwrap()
+}
+
+fn snapshot(aliases: &str) -> Vec<u8> {
+    encode_frame(&Response::ShowOptions(ShowOptionsResponse {
+        scope: OptionScopeSelector::ServerGlobal,
+        output: CommandOutput::from_stdout(aliases),
+    }))
+    .unwrap()
+}
+
+fn expect_helper(args: &[&str], steps: Vec<(&'static str, Vec<u8>)>) {
+    assert!(
+        matches!(
+            probe(args, steps).unwrap(),
+            RuntimeAliasDispatch::FullHelper
+        ),
+        "{args:?}"
+    );
 }
 
 #[test]
 fn previous_wire_refusal_during_alias_preflight_keeps_full_helper() {
-    let handshake = Response::Handshake(HandshakeResponse {
-        wire_version: RMUX_WIRE_VERSION,
-        capabilities: vec![CAPABILITY_CLI_RUNTIME_COMMAND_EXPANSION.to_owned()],
-    });
-    for replies in [
-        vec![wire_error(1)],
-        vec![wire_error(RMUX_WIRE_VERSION - 1)],
-        vec![handshake, wire_error(1)],
-    ] {
-        assert!(matches!(
-            dispatch_after_preflight_replies(replies),
-            Ok(RuntimeAliasDispatch::FullHelper)
-        ));
-    }
-    // A current or future wire is not a previous version: keep it terminal.
-    for got in [RMUX_WIRE_VERSION, RMUX_WIRE_VERSION + 1] {
-        assert!(dispatch_after_preflight_replies(vec![wire_error(got)]).is_err());
+    for got in 1..RMUX_WIRE_VERSION {
+        let steps = vec![("handshake", vec![]), ("show-options", wire_error(got))];
+        expect_helper(&["list-sessions"], steps);
     }
 }
 
 #[test]
-fn exiting_daemon_keeps_startup_fallback_without_retrying_ordinary_commands() {
-    // Parsing AttachSession intentionally delegates nested callers to the full
-    // helper before connecting. Keep this fake-daemon test outside that context
-    // in a child, without changing the parallel test process's environment.
-    const ISOLATED: &str = "RMUX_TEST_ALIAS_EXIT_ISOLATED";
-    if std::env::var_os(ISOLATED).is_none() {
-        let executable =
-            rmux_os::build_identity::resolve(std::env::current_exe().unwrap().as_os_str())
-                .expect("test executable identity");
-        let output = std::process::Command::new(executable)
+fn previous_wire_refusal_in_alias_snapshot_keeps_full_helper() {
+    let replies = [handshake(true), wire_error(1)].concat();
+    expect_helper(
+        &["ls"],
+        vec![("handshake", vec![]), ("show-options", replies)],
+    );
+}
+
+#[test]
+fn previous_wire_refusal_expanding_a_matching_alias_keeps_full_helper() {
+    let replies = [handshake(true), snapshot("list-sessions=probe")].concat();
+    let steps = vec![
+        ("handshake", vec![]),
+        ("show-options", replies),
+        ("source-file", wire_error(1)),
+    ];
+    expect_helper(&["list-sessions"], steps);
+}
+
+#[test]
+fn previous_wire_refusal_during_direct_expansion_keeps_full_helper() {
+    if run_in_contexts(&["outside"]) {
+        return;
+    }
+    for args in [
+        &["start-server"][..],
+        &["source-file", "input.conf"],
+        &["send-keys", "-t", "demo", "x"],
+    ] {
+        let steps = vec![
+            ("handshake", handshake(true)),
+            ("source-file", wire_error(1)),
+        ];
+        expect_helper(args, steps);
+    }
+}
+
+#[test]
+fn previous_wire_refusal_in_legacy_alias_response_keeps_full_helper() {
+    let steps = vec![
+        ("handshake", handshake(false)),
+        ("show-options", wire_error(1)),
+    ];
+    expect_helper(&["start-server"], steps);
+}
+
+#[test]
+fn previous_wire_frame_in_legacy_alias_probe_keeps_full_helper() {
+    // The decoder rejects the envelope before it can yield a Response::Error.
+    let mut old_frame = snapshot("");
+    old_frame[1] = 1;
+    let steps = vec![("handshake", handshake(false)), ("show-options", old_frame)];
+    expect_helper(&["start-server"], steps);
+}
+
+#[test]
+fn kill_server_keeps_direct_legacy_shutdown() {
+    for steps in [
+        vec![("handshake", wire_error(1))],
+        vec![
+            ("handshake", handshake(true)),
+            ("source-file", wire_error(1)),
+        ],
+        vec![
+            ("handshake", handshake(false)),
+            ("show-options", wire_error(1)),
+        ],
+    ] {
+        assert!(matches!(
+            probe(&["kill-server"], steps),
+            Ok(RuntimeAliasDispatch::Direct)
+        ));
+    }
+}
+
+#[test]
+fn non_previous_versions_and_execution_refusals_stay_terminal() {
+    for got in [0, RMUX_WIRE_VERSION, RMUX_WIRE_VERSION + 1] {
+        for replies in [wire_error(got), [handshake(true), wire_error(got)].concat()] {
+            assert!(probe(
+                &["list-sessions"],
+                vec![("handshake", vec![]), ("show-options", replies)]
+            )
+            .is_err());
+        }
+    }
+    let replies = [handshake(true), snapshot("")].concat();
+    assert!(probe(
+        &["list-sessions"],
+        vec![
+            ("handshake", vec![]),
+            ("show-options", replies),
+            ("runtime-command-execution-v2", wire_error(1))
+        ]
+    )
+    .is_err());
+}
+
+// Isolate nested-session state from the parallel test process.
+fn run_in_contexts(contexts: &[&str]) -> bool {
+    const CHILD: &str = "RMUX_TEST_ALIAS_CONTEXT";
+    if env::var_os(CHILD).is_some() {
+        return false;
+    }
+    let executable =
+        rmux_os::build_identity::resolve(env::current_exe().unwrap().as_os_str()).unwrap();
+    for &context in contexts {
+        let mut child = std::process::Command::new(&executable);
+        child
             .args([
                 "--exact",
-                "tiny_main::tests::runtime_alias_perf::exiting_daemon_keeps_startup_fallback_without_retrying_ordinary_commands",
+                std::thread::current().name().unwrap(),
                 "--nocapture",
             ])
-            .env(ISOLATED, "1")
+            .env(CHILD, context)
             .env_remove("RMUX")
             .env_remove("TMUX")
             .env_remove("RMUX_PANE")
-            .env_remove("TMUX_PANE")
-            .output()
-            .expect("isolated alias exit probe");
-        assert!(
-            output.status.success(),
-            "{}\n{}",
-            String::from_utf8_lossy(&output.stdout),
-            String::from_utf8_lossy(&output.stderr)
-        );
+            .env_remove("TMUX_PANE");
+        if context != "outside" {
+            child.env(context, "outer-session,123,0");
+        }
+        let output = child.output().unwrap();
+        assert!(output.status.success(), "{context}: {output:?}");
+    }
+    true
+}
+
+#[test]
+fn exiting_daemon_keeps_startup_fallback_without_retrying_ordinary_commands() {
+    if run_in_contexts(&["outside"]) {
         return;
     }
-    for command_name in [
-        "start-server",
-        "new-session",
-        "attach-session",
-        "list-sessions",
+    for args in [
+        &["start-server"][..],
+        // Linux new-session validates readiness before probing aliases.
+        #[cfg(not(target_os = "linux"))]
+        &["new-session", "-d"],
+        &["attach-session"],
     ] {
-        for after_handshake in [false, true] {
-            let path = std::env::temp_dir().join(format!(
-                "rmux-alias-exit-{}-{}.sock",
-                std::process::id(),
-                NEXT.fetch_add(1, Ordering::Relaxed)
-            ));
-            let listener = UnixListener::bind(&path).unwrap();
-            let server = std::thread::spawn(move || {
-                let mut stream = accept_probe(listener);
-                stream
-                    .set_read_timeout(Some(std::time::Duration::from_secs(5)))
-                    .unwrap();
-                let mut decoder = FrameDecoder::new();
-                let mut bytes = [0; 8192];
-                loop {
-                    if let Some(request) = decoder.next_frame::<Request>().unwrap() {
-                        match request {
-                            Request::Handshake(_) if after_handshake => {
-                                let reply = Response::Handshake(HandshakeResponse {
-                                    wire_version: RMUX_WIRE_VERSION,
-                                    capabilities: vec![
-                                        CAPABILITY_CLI_RUNTIME_COMMAND_EXPANSION.to_owned()
-                                    ],
-                                });
-                                stream.write_all(&encode_frame(&reply).unwrap()).unwrap();
-                            }
-                            Request::Handshake(_) => break,
-                            Request::SourceFile(_) if command_name != "list-sessions" => break,
-                            Request::ShowOptions(_) if command_name == "list-sessions" => break,
-                            request => panic!("unexpected request before shutdown: {request:?}"),
-                        }
-                    } else {
-                        let n = stream.read(&mut bytes).unwrap();
-                        assert_ne!(n, 0, "client closed before its read-only probe");
-                        decoder.push_bytes(&bytes[..n]);
-                    }
-                }
-                // Model a daemon exiting without answering the read-only probe.
-            });
-            let mut argv = vec![
-                OsString::from("rmux"),
-                OsString::from("-S"),
-                path.as_os_str().to_owned(),
-                OsString::from(command_name),
-            ];
-            if command_name == "new-session" {
-                argv.push(OsString::from("-d"));
-            }
-            let TinyInvocation::Direct(command) = TinyInvocation::parse(&argv) else {
-                panic!("direct invocation");
-            };
-            let mut connection = TinyCommandConnection::disconnected(&path);
-            let result = command.runtime_alias_dispatch(&argv, &mut connection);
-            drop(connection);
-            server.join().unwrap();
-            std::fs::remove_file(path).unwrap();
-            if command_name == "list-sessions" {
-                assert!(
-                    result.is_err(),
-                    "an ordinary command must not restart the daemon"
-                );
-            } else {
-                assert!(matches!(result, Ok(RuntimeAliasDispatch::FullHelper)));
-            }
+        for steps in [
+            vec![("handshake", vec![])],
+            vec![("handshake", handshake(true)), ("source-file", vec![])],
+        ] {
+            expect_helper(args, steps);
         }
+    }
+    for reply in [vec![], handshake(true)] {
+        assert!(probe(
+            &["list-sessions"],
+            vec![("handshake", vec![]), ("show-options", reply)]
+        )
+        .is_err());
     }
 }
 
 #[test]
 fn nested_attach_delegates_without_connecting_to_the_daemon() {
-    const CONTEXT: &str = "RMUX_TEST_NESTED_ATTACH_CONTEXT";
-    let Ok(context) = std::env::var(CONTEXT) else {
-        let executable =
-            rmux_os::build_identity::resolve(std::env::current_exe().unwrap().as_os_str()).unwrap();
-        for context in ["RMUX", "TMUX"] {
-            let output = std::process::Command::new(&executable)
-                .args(["--exact", "tiny_main::tests::runtime_alias_perf::nested_attach_delegates_without_connecting_to_the_daemon", "--nocapture"])
-                .env(CONTEXT, context)
-                .env_remove("RMUX").env_remove("TMUX")
-                .env(context, "outer-session,123,0")
-                .output().unwrap();
-            assert!(
-                output.status.success(),
-                "{context}: {}\n{}",
-                String::from_utf8_lossy(&output.stdout),
-                String::from_utf8_lossy(&output.stderr)
-            );
-        }
+    if run_in_contexts(&["RMUX", "TMUX"]) {
         return;
-    };
-    assert!(matches!(context.as_str(), "RMUX" | "TMUX"));
+    }
     let path = std::env::temp_dir().join(format!("rmux-nested-attach-{}.sock", std::process::id()));
     let listener = UnixListener::bind(&path).unwrap();
     listener.set_nonblocking(true).unwrap();

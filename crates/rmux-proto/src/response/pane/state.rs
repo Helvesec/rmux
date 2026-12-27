@@ -231,3 +231,50 @@ pub struct PaneForegroundStateResponse {
     /// Best-effort foreground state. `None` means the pane disappeared.
     pub state: Option<ForegroundStateDto>,
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn pane_state_terminal_wire_indices_and_exit_details_match_0_11_0() {
+        for reason in [
+            PaneStateClosedReason::Exited,
+            PaneStateClosedReason::DiedKept,
+        ] {
+            for (exit_status, exit_signal) in [
+                (Some(0), None),
+                (Some(37), None),
+                (None, Some(15)),
+                (None, None),
+                (Some(-1073741510), None),
+            ] {
+                let event = PaneStateEventDto::Exited {
+                    revision: 19,
+                    pane_id: PaneId::new(42),
+                    reason,
+                    exit_status,
+                    exit_signal,
+                };
+                let payload = bincode::serialize(&event).unwrap();
+                assert_eq!(&payload[..4], &5_u32.to_le_bytes());
+                let decoded: PaneStateEventDto = bincode::deserialize(&payload).unwrap();
+                assert_eq!(decoded, event);
+                let frame = crate::encode_frame(&event).unwrap();
+                assert_eq!(
+                    crate::decode_frame::<PaneStateEventDto>(&frame).unwrap(),
+                    event
+                );
+            }
+        }
+        let legacy = PaneStateEventDto::Closed {
+            revision: 19,
+            pane_id: PaneId::new(42),
+            reason: PaneStateClosedReason::Killed,
+        };
+        assert_eq!(
+            &bincode::serialize(&legacy).unwrap()[..4],
+            &4_u32.to_le_bytes()
+        );
+    }
+}

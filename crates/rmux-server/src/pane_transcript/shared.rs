@@ -10,8 +10,15 @@ use super::PaneTranscript;
 /// Guards preserve callers' critical sections; the mutex itself stays private.
 #[derive(Clone, Debug)]
 pub(crate) struct SharedPaneTranscript {
-    inner: Arc<Mutex<PaneTranscript>>,
+    inner: Arc<SharedTranscriptInner>,
     pane_id: PaneId,
+}
+
+// Field order matters: the transcript is freed before its retirement ticket.
+#[derive(Debug)]
+struct SharedTranscriptInner {
+    transcript: Mutex<PaneTranscript>,
+    heap_relief: std::sync::OnceLock<Arc<crate::pane_memory::DestroyedPaneMemory>>,
 }
 
 /// Panic payload of [`SharedPaneTranscript::lock`] on a poisoned transcript.
@@ -83,15 +90,30 @@ fn unavailable_pane_is_answered() -> bool {
 impl SharedPaneTranscript {
     pub(super) fn new(pane_id: PaneId, transcript: PaneTranscript) -> Self {
         Self {
-            inner: Arc::new(Mutex::new(transcript)),
+            inner: Arc::new(SharedTranscriptInner {
+                transcript: Mutex::new(transcript),
+                heap_relief: std::sync::OnceLock::new(),
+            }),
             pane_id,
+        }
+    }
+
+    /// Arm allocator relief only after committed pane destruction. Readers and
+    /// subscribers may still own the buffers: the shared ticket waits for both.
+    pub(crate) fn retire_memory(&self, output: Option<&crate::pane_io::PaneOutputSender>) {
+        let ticket = self
+            .inner
+            .heap_relief
+            .get_or_init(|| Arc::new(crate::pane_memory::DestroyedPaneMemory));
+        if let Some(output) = output {
+            output.retain_destroyed_pane_memory(Arc::clone(ticket));
         }
     }
 
     /// Ordinary reads and writes fail fast on a poisoned transcript. The panic
     /// carries [`PaneTranscriptUnavailable`] rather than a message.
     pub(crate) fn lock(&self) -> MutexGuard<'_, PaneTranscript> {
-        match self.inner.lock() {
+        match self.inner.transcript.lock() {
             Ok(guard) => guard,
             Err(_) => std::panic::panic_any(PaneTranscriptUnavailable {
                 pane_id: self.pane_id,
@@ -103,7 +125,7 @@ impl SharedPaneTranscript {
     /// locking. A request checks it before it commits a change whose aftermath
     /// reads this transcript through [`Self::lock`].
     pub(crate) fn ensure_available(&self) -> Result<(), PaneTranscriptUnavailable> {
-        if self.inner.is_poisoned() {
+        if self.inner.transcript.is_poisoned() {
             return Err(PaneTranscriptUnavailable {
                 pane_id: self.pane_id,
             });
@@ -165,7 +187,7 @@ impl SharedPaneTranscript {
     /// instead of failing every request, without serving its state, while the
     /// pane's own operations keep failing fast through [`Self::lock`].
     pub(crate) fn lock_for_cross_pane_sweep(&self) -> Option<MutexGuard<'_, PaneTranscript>> {
-        self.inner.lock().ok()
+        self.inner.transcript.lock().ok()
     }
 
     /// Format observation under the policy of how the request reached the pane.
@@ -186,6 +208,7 @@ impl SharedPaneTranscript {
     /// Preview discards a poisoned initial read; its caller owns the fallback.
     pub(crate) fn preview_screen(&self) -> Option<Screen> {
         self.inner
+            .transcript
             .lock()
             .ok()
             .map(|transcript| transcript.clone_presentation_screen())
@@ -193,13 +216,14 @@ impl SharedPaneTranscript {
 
     fn recover(&self) -> MutexGuard<'_, PaneTranscript> {
         self.inner
+            .transcript
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner())
     }
 
     #[cfg(test)]
     pub(crate) fn lock_unavailable_for_test(&self) -> bool {
-        self.inner.try_lock().is_err()
+        self.inner.transcript.try_lock().is_err()
     }
 
     #[cfg(test)]

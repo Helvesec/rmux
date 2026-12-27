@@ -16,6 +16,7 @@
 %unlinked-window-renamed
 %window-pane-changed
 %pane-mode-changed
+%pane-exited
 %layout-change
 %session-changed
 %session-renamed

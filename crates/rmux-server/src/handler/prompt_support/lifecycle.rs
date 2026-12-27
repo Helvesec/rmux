@@ -320,17 +320,19 @@ impl RequestHandler {
                     .options
                     .resolve(Some(&session_name), OptionName::StatusKeys),
             );
-            let aliases = if matches!(event, PromptInputEvent::Tab) {
-                state
-                    .options
-                    .resolve_array_values(None, OptionName::CommandAlias)
+            let (aliases, status) = if matches!(event, PromptInputEvent::Tab) {
+                (
+                    state
+                        .options
+                        .resolve_array_values(None, OptionName::CommandAlias),
+                    state
+                        .options
+                        .resolve(Some(&session_name), OptionName::Status)
+                        .map(str::to_owned),
+                )
             } else {
-                Vec::new()
+                (Vec::new(), None)
             };
-            let status = state
-                .options
-                .resolve(Some(&session_name), OptionName::Status)
-                .map(str::to_owned);
             (separators, status_keys, aliases, status)
         };
         let history_limit = {
@@ -365,12 +367,10 @@ impl RequestHandler {
                 status_keys,
                 CommandCompletionContext {
                     aliases: &aliases,
-                    menu_height: crate::status_lines::prompt_completion_menu_height(
-                        active.client_size,
-                        crate::status_lines::status_line_count(
-                            status.as_deref(),
-                            active.client_size.rows,
-                        ),
+                    size: active.client_size,
+                    status_lines: crate::status_lines::status_line_count(
+                        status.as_deref(),
+                        active.client_size.rows,
                     ),
                 },
             );

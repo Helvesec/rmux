@@ -103,6 +103,23 @@ class GateTests(unittest.TestCase):
         self.assertEqual(q.qualification_errors(value, q.digest(value["manifest"]), require_r6=False), [])
         self.assertTrue(q.qualification_errors(value, q.digest(value["manifest"])))
 
+    def test_exit_status_requires_integer_zero(self):
+        for field, diagnostic in (
+            ("returncode", "failed/timeout attempt: "),
+            ("raw_wait_status", "driver, timing, polling or actual wait differs: "),
+        ):
+            for status, accepted in ((0, True), (False, False), (0.0, False), (1, False)):
+                with self.subTest(field=field, status=status):
+                    value = specimen()
+                    attempt = value["attempts"][0]
+                    target = attempt if field == "returncode" else attempt["driver"]
+                    target[field] = status
+                    errors = q.qualification_errors(value, q.digest(value["manifest"]), require_r6=False)
+                    if accepted:
+                        self.assertEqual(errors, [])
+                    else:
+                        self.assertIn(diagnostic + str(attempt["identity"]), errors)
+
     def test_every_canary_uses_native_gate(self):
         good = specimen()
         frozen = q.digest(good["manifest"])

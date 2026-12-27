@@ -13,6 +13,21 @@ static TEMP_COUNTER: AtomicUsize = AtomicUsize::new(0);
 
 #[cfg(unix)]
 #[test]
+fn diagnostic_default_check_preserves_endpoint_selection() {
+    let _guard = ENV_LOCK.lock().expect("endpoint environment lock");
+    let default = default_endpoint().expect("default endpoint");
+    assert!(is_default_endpoint(default.as_path()).expect("check default"));
+    let named = endpoint_for_label("diagnostic-private").expect("named endpoint");
+    assert!(!is_default_endpoint(named.as_path()).expect("check named"));
+    let private = Path::new("/private/diagnostic/default");
+    let explicit = resolve_endpoint(Some(OsStr::new("default")), Some(private))
+        .expect("-S takes precedence over -L");
+    assert_eq!(explicit.as_path(), private);
+    assert!(!is_default_endpoint(private).expect("check explicit"));
+}
+
+#[cfg(unix)]
+#[test]
 fn default_endpoint_uses_the_spec_layout() {
     let path = default_endpoint().expect("default endpoint").into_path();
     let path_string = path.to_string_lossy();
@@ -102,9 +117,14 @@ fn rmux_tmpdir_wins_over_tmux_tmpdir() {
 #[cfg(windows)]
 #[test]
 fn default_endpoint_uses_a_user_scoped_named_pipe() {
-    let path = default_endpoint()
-        .expect("default named-pipe endpoint")
-        .into_path();
+    let (sid, integrity) = windows_endpoint_identity().expect("Windows identity");
+    let key = crate::windows_endpoint_naming::endpoint_key(OsStr::new("default"), &sid, integrity);
+    let path = crate::windows_endpoint_naming::pipe_path(
+        &sid,
+        integrity,
+        &key,
+        &crate::windows_endpoint_naming::random_nonce().expect("nonce"),
+    );
     let path = path.to_string_lossy();
 
     assert!(path.starts_with(r"\\.\pipe\rmux-S-"));

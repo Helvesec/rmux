@@ -107,6 +107,30 @@ fn explicit_endpoint_variants_bypass_sdk_environment() {
     );
 }
 
+#[test]
+fn named_endpoints_preserve_transport_resolution_and_bypass_sdk_environment() {
+    let _lock = lock_env();
+    let _endpoint = EnvGuard::set(SDK_ENDPOINT_ENV, "definitely-not-a-discovered-endpoint");
+    let label = format!("sdk-private-{}", std::process::id());
+    let first = RmuxEndpoint::for_label(&label).expect("resolve named endpoint");
+    assert!(!first.is_default());
+    assert_eq!(
+        first,
+        super::local_endpoint_into_sdk(rmux_ipc::endpoint_for_label(&label).unwrap())
+    );
+    assert_ne!(
+        first,
+        RmuxEndpoint::for_label(format!("{label}-other")).unwrap()
+    );
+    assert_eq!(
+        RmuxBuilder::new()
+            .endpoint(first.clone())
+            .resolved_endpoint()
+            .unwrap(),
+        first
+    );
+}
+
 #[cfg(unix)]
 #[test]
 fn unix_endpoint_precedence_uses_explicit_then_sdk_env_then_default() {
@@ -361,8 +385,13 @@ fn windows_endpoint_precedence_uses_explicit_then_sdk_env_then_default() {
     );
 
     env::set_var(SDK_ENDPOINT_ENV, r"\\.\pipe\not-rmux");
-    let fallback = expect_windows_endpoint(RmuxBuilder::new().resolved_endpoint());
-    assert!(fallback.starts_with(r"\\.\pipe\rmux-"));
+    // IPC tests the default prefix in a private store. Check that SDK conversion preserves it.
+    let private = format!(r"\\.\pipe\rmux-sdk-fixture-{}", std::process::id());
+    let local = rmux_ipc::LocalEndpoint::from_path(PathBuf::from(&private));
+    let fallback = super::resolve_endpoint_with_default(&RmuxEndpoint::Default, || {
+        Ok(super::local_endpoint_into_sdk(local))
+    });
+    assert_eq!(expect_windows_endpoint(fallback), private);
 }
 
 fn lock_env() -> MutexGuard<'static, ()> {

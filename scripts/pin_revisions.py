@@ -72,7 +72,7 @@ def _git(repository, *arguments):
                                 capture_output=True, timeout=10, check=False)
     except (OSError, subprocess.TimeoutExpired) as error:
         raise ValueError("pin revision Git history unavailable") from error
-    if result.returncode:
+    if type(result.returncode) is not int or result.returncode != 0:
         raise ValueError("pin revision Git history unavailable")
     return result.stdout
 
@@ -190,15 +190,17 @@ def _snapshots(original, repository, commit):
     reachable = set(_git(repository, "rev-list", "--full-history", commit).splitlines())
     state = copy.deepcopy(original)
     snapshots = [copy.deepcopy(state)]
+    inactive = {}
     for row in rows:
         if _proof(repository, row["proof"], row).encode() not in reachable:
+            inactive[row["pin"]] = row["new_ast_sha256"]
             continue
         pin = state["preserved_definitions"][row["pin"]]
         if pin["ast_sha256"] != row["old_ast_sha256"]:
             raise ValueError("pin revision does not extend historical AST")
         pin["ast_sha256"] = row["new_ast_sha256"]
         snapshots.append(copy.deepcopy(state))
-    return snapshots
+    return snapshots, inactive
 
 
 def at_epoch(original, repository, epoch):
@@ -208,15 +210,26 @@ def at_epoch(original, repository, epoch):
     reachable = set(_git(repository, "rev-list", "--full-history", "HEAD").splitlines())
     if epoch.encode() not in reachable:
         raise ValueError("population epoch is not in validated Git history")
-    return _snapshots(original, repository, epoch)[-1]
+    snapshots, _ = _snapshots(original, repository, epoch)
+    return snapshots[-1]
 
 
 def resolve(projection, original, repository, *, current=False):
     """Match a sealed historical state, or require the current activated state."""
-    snapshots = _snapshots(original, repository, "HEAD")
+    snapshots, inactive = _snapshots(original, repository, "HEAD")
     # Imported lazily to avoid an import cycle with the archive byte reader.
-    from provenance_archive import public_projection
+    from provenance_archive import public_projection, same_projection
     candidates = snapshots[-1:] if current else snapshots
-    if not any(projection == public_projection(snapshot) for snapshot in candidates):
-        raise ValueError("public historical projection differs: undeclared or stale AST revision")
-    return snapshots[-1]
+    if any(same_projection(projection, public_projection(snapshot)) for snapshot in candidates):
+        return snapshots[-1]
+
+    error = "public historical projection differs: undeclared or stale AST revision"
+    if inactive:
+        # Diagnose the published, fully revised projection only. Never add it
+        # to the accepted snapshots or hide an unrelated change behind ancestry.
+        declared = public_projection(snapshots[-1])
+        for name, sha256 in inactive.items():
+            declared["preserved_definitions"][name]["ast_sha256"] = sha256
+        if same_projection(projection, declared):
+            error += " (pin commits outside HEAD ancestry: " + ", ".join(inactive) + ")"
+    raise ValueError(error)

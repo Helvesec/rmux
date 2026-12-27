@@ -1,6 +1,10 @@
 #![cfg_attr(not(windows), allow(dead_code))]
 
 #[cfg(windows)]
+#[path = "../../../tests/support/private_endpoint.rs"]
+mod private_endpoint;
+
+#[cfg(windows)]
 use std::collections::BTreeSet;
 #[cfg(windows)]
 use std::error::Error;
@@ -87,6 +91,8 @@ struct CliHarness {
 #[cfg(windows)]
 impl CliHarness {
     fn new(label: &str) -> TestResult<Self> {
+        // A cold binary lookup can wait for Cargo while other tests need the console.
+        rmux_binary()?;
         let serial_guard = windows_cli_serial::acquire(label)?;
         Ok(Self {
             _serial_guard: serial_guard,
@@ -112,13 +118,26 @@ impl CliHarness {
 
     fn run(&self, args: &[&str]) -> TestResult<Output> {
         let mut command = Command::new(rmux_binary()?);
-        command.arg("-L").arg(&self.label).args(args);
+        command
+            .arg("-S")
+            .arg(private_endpoint::socket_path(&self.label))
+            .arg("-L")
+            .arg(&self.label)
+            .args(args);
         Ok(command.output()?)
     }
 
     fn spawn_attach(&self, target: &str) -> TestResult<AttachChild> {
         let spawned = ChildCommand::new(rmux_binary()?)
-            .args(["-L", &self.label, "attach-session", "-t", target])
+            .args([
+                "-L",
+                &self.label,
+                "-S",
+                &private_endpoint::socket_path(&self.label),
+                "attach-session",
+                "-t",
+                target,
+            ])
             .size(TerminalSize::new(100, 30))
             .spawn()?;
         Ok(AttachChild {
@@ -136,6 +155,8 @@ impl CliHarness {
             return;
         };
         let _ = Command::new(binary)
+            .arg("-S")
+            .arg(private_endpoint::socket_path(&self.label))
             .arg("-L")
             .arg(&self.label)
             .arg("kill-server")

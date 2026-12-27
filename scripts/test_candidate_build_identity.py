@@ -516,9 +516,21 @@ class HardLinkedCompilerProxy(unittest.TestCase):
         previous = Path.cwd()
         try:
             os.chdir(source)
-            with patch.dict(os.environ, env, clear=True), patch.object(native, 'install'), \
-                    patch.object(native, 'validate'):
+            # Simulated Windows must not impose its disk floor on the fixture host.
+            with patch.dict(os.environ, env, clear=True), patch.object(native, 'install') as install, \
+                    patch.object(native, 'validate'), patch.object(guard.shutil, 'disk_usage', \
+                    return_value=SimpleNamespace(free=50 * 1024**3)) as disk:
+                # The production guard still refuses a shortage before any bootstrap.
+                with patch.object(guard.shutil, 'disk_usage', \
+                        return_value=SimpleNamespace(free=50 * 1024**3 - 1)) as low_disk, \
+                        patch.object(guard.support('candidate_identity_manifest'), 'initialize') as initialize:
+                    with self.assertRaisesRegex(guard.IdentityError, 'native build disk floor not met'):
+                        guard.prepare()
+                    low_disk.assert_called_once_with(source)
+                    initialize.assert_not_called()
+                    install.assert_not_called()
                 qualified = guard.prepare()
+                disk.assert_called_once_with(source)
                 self.assertEqual(qualified['RMUX_IDENTITY_RUSTC'], str(toolchain))
                 # validate_context() asks the same selection, so the bound context holds.
                 with patch.dict(os.environ, qualified, clear=True):
@@ -530,7 +542,57 @@ class HardLinkedCompilerProxy(unittest.TestCase):
         # An explicit RUSTC naming the proxy reaches the wrapper verbatim.
         self.assertEqual(native.invoked_compiler(str(proxy), str(toolchain)), str(toolchain))
         self.assertEqual(native.invoked_compiler(str(toolchain), str(toolchain)), str(toolchain))
-        self.assertEqual(native.invoked_compiler('rustc', str(toolchain)), 'rustc')
+        self.assertEqual(native.invoked_compiler('rustc', str(toolchain)), str(toolchain))
+
+
+class WindowsCargoCompiler(unittest.TestCase):
+    def test_bare_rustc_uses_the_bound_compiler_for_argv_and_unit_provenance(self):
+        """Exercise the Windows selector and real unit checks, stopping before compilation."""
+        script = Path(__file__).resolve().with_name('candidate_identity.py')
+        spec = importlib.util.spec_from_file_location('identity', script)
+        guard = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(guard)
+        units = guard.support('candidate_identity_units')
+        source = Path(tempfile.mkdtemp(prefix='cargo-compiler-')).resolve()
+        compiler = source / 'rustc.exe'
+        compiler.write_bytes(b'bound compiler')
+        for name in ('Cargo.toml', 'Cargo.lock', 'lib.rs'):
+            (source / name).touch()
+        target, dependency, decoys = source / 'target', source / 'dependency', source / 'decoys'
+        for directory in (target, dependency, decoys):
+            directory.mkdir()
+        for name in ('rustc', 'rustc.exe'):
+            (decoys / name).write_bytes(b'decoy')
+        self.addCleanup(os.chdir, Path.cwd())
+        guard.os = SimpleNamespace(name='nt', environ=os.environ)
+        guard.context = lambda: (source, 'a' * 40, target)
+        guard.source_identity = guard.target_identity = guard.tracked_input = lambda *args: None
+        env = dict(RMUX_IDENTITY_RUSTC=str(compiler), PATH=str(decoys))
+        args = ['--crate-type', 'lib', str(source / 'lib.rs'), '-o', str(target / 'lib.rlib')]
+        with patch.dict(os.environ, env, clear=True), patch.object(
+                units, 'compile_observed', return_value=0) as observed:
+            cases = [(dependency, 'rustc'), (decoys, 'rustc'), (decoys, 'rustc.exe'),
+                     (decoys, 'RUSTC.EXE'), (decoys, str(compiler))]
+            for cwd, spelling in cases:
+                with self.subTest(cwd=cwd.name, spelling=spelling):
+                    os.chdir(cwd)
+                    observed.reset_mock()
+                    self.assertEqual(guard.rustc_wrapper([spelling, *args]), 0)
+                    observed.assert_called_once()
+                    _, argv, unit, *_ = observed.call_args.args
+                    self.assertEqual(argv[0], str(compiler))
+                    self.assertEqual(unit['graph']['compiler'], str(compiler))
+                    self.assertEqual(unit['graph']['compiler_sha256'],
+                                     hashlib.sha256(b'bound compiler').hexdigest())
+            observed.reset_mock()
+            with patch.object(subprocess, 'check_output', return_value=str(dependency)):
+                for foreign in ('./rustc.exe', str(decoys / 'rustc.exe')):
+                    with self.assertRaisesRegex(guard.IdentityError, 'unqualified unit compiler'):
+                        guard.rustc_wrapper([foreign, *args])
+            os.environ['RMUX_IDENTITY_RUSTC'] = 'rustc.exe'
+            with self.assertRaises(OSError):
+                guard.rustc_wrapper(['rustc', *args])
+            observed.assert_not_called()
 
 
 if __name__ == '__main__':

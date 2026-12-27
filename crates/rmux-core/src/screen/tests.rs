@@ -3550,3 +3550,25 @@ fn writing_on_wide_padding_clears_owner_cell() {
     assert_eq!(screen.cursor_position(), (2, 0));
     assert_no_wide_cell_fragments(&screen);
 }
+
+#[test]
+fn large_clipboard_uses_configured_parser_limit_and_fragments() {
+    for terminator in [b"\x07".as_slice(), b"\x1b\\".as_slice()] {
+        let mut sequence = b"\x1b]52;c;".to_vec();
+        sequence.resize(10 * 1024 * 1024, b'A');
+        sequence.extend_from_slice(terminator);
+        let mut parser = InputParser::new();
+        parser.set_input_buffer_limit(32 * 1024 * 1024);
+        let mut screen = new_screen(10, 2, 0);
+        for fragment in sequence.chunks(65521) {
+            parser.parse(fragment, &mut screen);
+        }
+        let events = screen.take_terminal_passthrough();
+        assert_eq!(
+            events.len(),
+            1,
+            "configured OSC52 must survive the screen queue"
+        );
+        assert_eq!(events[0].payload(), sequence);
+    }
+}

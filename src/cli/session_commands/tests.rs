@@ -87,6 +87,25 @@ fn env_pair(name: &str, value: &str) -> (OsString, OsString) {
 
 #[cfg(windows)]
 #[test]
+fn windows_full_cli_uses_trusted_tiny_client_shell_handoff() {
+    let launcher = std::env::current_exe().unwrap();
+    assert_eq!(
+        super::internal_client_shell_handoff(Some(launcher), Some("pwsh.exe".into())).as_deref(),
+        Some("pwsh.exe")
+    );
+}
+
+#[cfg(windows)]
+#[test]
+fn windows_full_cli_ignores_untrusted_client_shell_handoff() {
+    assert_eq!(
+        super::internal_client_shell_handoff(None, Some("pwsh.exe".into())),
+        None
+    );
+}
+
+#[cfg(windows)]
+#[test]
 fn windows_full_cli_filters_internal_handoff_environment() {
     let environment = windows_invoking_client_environment(
         [

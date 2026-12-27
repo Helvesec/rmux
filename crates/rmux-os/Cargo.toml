@@ -14,11 +14,11 @@ categories = ["os", "command-line-interface"]
 test-seams = []
 
 [dependencies]
-rmux-types = { path = "../rmux-types", version = "0.11.0" }
+rmux-types = { path = "../rmux-types", version = "0.11.1" }
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2.185"
-rustix = { version = "1.1.4", features = ["process", "termios"] }
+rustix = { version = "1.1.4", features = ["event", "fs", "process", "termios"] }
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61.2", features = [
@@ -27,6 +27,8 @@ windows-sys = { version = "0.61.2", features = [
     "Win32_Security_Authorization",
     "Win32_Storage_FileSystem",
     "Win32_System_Console",
+    "Win32_System_DataExchange",
+    "Win32_UI_WindowsAndMessaging",
     "Win32_System_Diagnostics_Debug",
     "Win32_System_Diagnostics_ToolHelp",
     "Win32_System_JobObjects",

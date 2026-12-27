@@ -11,3 +11,6 @@ target/release-artifacts/**/logs/*.out -text -diff
 scripts/source-inventory/population-additions.jsonl merge=union
 
 # Manual Windows console captures preserve terminal spacing.
+
+# Byte-exact system ConPTY captures used by parser regression tests.
+crates/rmux-core/src/terminal_screen/fixtures/conpty-*.bin binary

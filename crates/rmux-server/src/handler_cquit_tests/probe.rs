@@ -110,28 +110,45 @@ def publish(path, body):
     os.replace(temporary, path)
 
 
+def measure(asked):
+    try:
+        # Read identity again with the measurement, never from the startup pin.
+        return dict(size(), pid=os.getpid(), ppid=os.getppid(), birth=birth(),
+                    label=asked["label"], nonce=asked["nonce"], at_ns=time.time_ns())
+    except BaseException as error:  # noqa: BLE001 - the failure is the answer
+        return {"pid": os.getpid(), "label": asked.get("label"),
+                "nonce": asked.get("nonce"), "error": repr(error)}
+
+
 publish(directory / "identity.json",
         {"pid": os.getpid(), "ppid": os.getppid(), "birth": birth(), "api": API,
          "at_ns": time.time_ns()})
 sys.stdout.write(marker + "\r\n")
 sys.stdout.flush()
 
+# A renamed file can be visible while Windows still denies a conflicting
+# open. Retry file access on the next poll, keeping even a failed measurement
+# intact until its answer is published. Rust still bounds each exchange.
+pending = {}
 while not (directory / "finish").exists():
     for request in sorted(directory.glob("*.ask")):
         answer = request.with_suffix(".json")
-        if answer.exists():
-            continue
-        asked = json.loads(request.read_text())
         try:
-            # Sounded again, here, through the same functions the identity was
-            # published with: an answer carries the process it was measured by,
-            # not a sentence written once at startup.
-            body = dict(size(), pid=os.getpid(), ppid=os.getppid(), birth=birth(),
-                        label=asked["label"], nonce=asked["nonce"], at_ns=time.time_ns())
-        except BaseException as error:  # noqa: BLE001 - the failure is the answer
-            body = {"pid": os.getpid(), "label": asked.get("label"),
-                    "nonce": asked.get("nonce"), "error": repr(error)}
-        publish(answer, body)
+            if answer.exists():
+                continue
+            if answer not in pending:
+                pending[answer] = measure(json.loads(request.read_text()))
+            publish(answer, pending[answer])
+            del pending[answer]
+        except (OSError, ValueError) as error:
+            # Keep the failing operation visible if Rust reaches its deadline.
+            phase = "publish" if answer in pending else "read"
+            try:
+                request.with_suffix(".error").write_text(f"{phase}: {error!r}")
+            except OSError:
+                pass  # The directory itself may be inaccessible.
+            if not isinstance(error, PermissionError):
+                raise
     time.sleep(0.02)
 "#;
 
@@ -251,9 +268,14 @@ fn exclusive_directory(name: &str) -> ScratchPath {
     ScratchPath::adopt(directory)
 }
 
-async fn pin_probe_producer(handler: &RequestHandler, directory: &Path, marker: &str) {
+async fn pin_probe_producer(
+    handler: &RequestHandler,
+    directory: &Path,
+    marker: &str,
+    source: &str,
+) {
     let script = directory.join("probe.py");
-    std::fs::write(&script, PROBE_SOURCE).expect("the probe program is written");
+    std::fs::write(&script, source).expect("the probe program is written");
     let command = format!(
         "{} {} {} {}",
         python(),
@@ -361,9 +383,13 @@ impl ProbedPane {
 
     /// A session whose first pane holds a producer that can be asked its width.
     pub(super) async fn new_session(handler: &RequestHandler, name: &str) -> (SessionName, Self) {
+        Self::start(handler, name, PROBE_SOURCE).await
+    }
+
+    async fn start(handler: &RequestHandler, name: &str, source: &str) -> (SessionName, Self) {
         let directory = exclusive_directory(name);
         let marker = format!("CQ9RDY-{name}-0");
-        pin_probe_producer(handler, &directory, &marker).await;
+        pin_probe_producer(handler, &directory, &marker, source).await;
         let session = new_session(handler, name).await;
         let target = PaneTarget::with_window(session.clone(), 0, 0);
         handler
@@ -414,7 +440,9 @@ impl ProbedPane {
             }
             assert!(
                 Instant::now() < deadline,
-                "the producer never answered the measurement {stem}"
+                "the producer never answered the measurement {stem}, last file error: {}",
+                std::fs::read_to_string(answer.with_extension("error"))
+                    .unwrap_or_else(|_| "none recorded".to_owned())
             );
             sleep(Duration::from_millis(20)).await;
         }
@@ -515,6 +543,43 @@ impl ProbedPane {
 mod tests {
     use super::{validate_birth, BirthPolicy};
     use serde_json::json;
+
+    #[tokio::test]
+    async fn transient_file_conflicts_keep_the_same_measurement() {
+        // Refuse the first read and the first answer rename in the real pane.
+        // Save the bytes at the failed rename to detect a second measurement.
+        let faults = r#"
+import sys
+from pathlib import Path
+
+def conflict(event, args):
+    if event == "open" and str(args[0]).endswith("001-before-copy.ask"):
+        witness = Path(args[0]).with_suffix(".denied")
+        if not witness.exists():
+            witness.touch()
+            raise PermissionError("request temporarily busy")
+    if event == "os.rename" and str(args[1]).endswith("001-before-copy.json"):
+        witness = Path(args[1]).with_suffix(".first")
+        if not witness.exists():
+            witness.write_bytes(Path(args[0]).read_bytes())
+            raise PermissionError("answer temporarily busy")
+
+sys.addaudithook(conflict)
+"#;
+        let handler = super::RequestHandler::new();
+        let source = format!("{faults}{}", super::PROBE_SOURCE);
+        let (session, probe) = super::ProbedPane::start(&handler, "cquit-busy", &source).await;
+        let answer = probe.measure("before-copy").await;
+        assert!(probe.directory.join("001-before-copy.denied").exists());
+        let first = std::fs::read(probe.directory.join("001-before-copy.first")).unwrap();
+        assert_eq!(
+            serde_json::from_slice::<serde_json::Value>(&first).unwrap(),
+            answer
+        );
+        let pane = super::PaneTarget::with_window(session, 0, 0);
+        probe.verify_identity(&handler, &pane).await;
+        probe.finish();
+    }
 
     /// A birth is a pin only once it is a reading.
     ///

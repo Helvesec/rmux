@@ -51,7 +51,7 @@ class CoreRatchetTests(unittest.TestCase):
                                    else b'# unknown sibling must stay unclassified\n')
             git(fixture, 'add', 'tests')
             git(fixture, '-c', 'user.name=Sidney Sissaoui',
-                '-c', 'user.email=shideneyu@gmail.com', 'commit', '-qm', 'fixture')
+                '-c', 'user.email=fixture@example.invalid', 'commit', '-qm', 'fixture')
             revision = git(fixture, 'rev-parse', 'HEAD').decode().strip()
             # This Git fixture has no Rust: its exact parser population is empty.
             report = scan(fixture, revision, None, policy, canonical(policy).encode(),
@@ -68,11 +68,12 @@ class CoreRatchetTests(unittest.TestCase):
         repo = Path(__file__).resolve().parents[2]
         revision = os.environ.get('SOURCE_RATCHET_REVISION') or git(
             repo, 'rev-parse', 'HEAD').decode().strip()
-        raw = read_tree(repo, revision)[
-            'scripts/source-inventory/declarations.json']['data']
         parser = Path(os.environ['SOURCE_SYNTAX']).resolve()
-        reports = [scan(repo, sha, parser, json.loads(raw), raw)
-                   for sha in (BASELINE, revision)]
+        reports = []
+        for sha in (BASELINE, revision):
+            # Bind each tree to its own reviewed document blobs and source roles.
+            raw = git(repo, 'show', sha + ':scripts/source-inventory/declarations.json')
+            reports.append(scan(repo, sha, parser, json.loads(raw), raw))
         for report in reports:
             self.assertEqual(report['errors'], [])
         before, after = ({row['path']: row for row in report['files']}

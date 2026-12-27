@@ -6,7 +6,7 @@ pub(crate) mod runtime_execution;
 pub(crate) mod scripting;
 pub(crate) mod server;
 pub(crate) mod session;
-mod source_file_input;
+pub(crate) mod source_file_input;
 pub(crate) mod status;
 pub(crate) mod target;
 pub(crate) mod web;

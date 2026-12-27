@@ -51,7 +51,13 @@ impl PaneOutputState {
                 passthroughs,
             });
             while self.passthroughs.len() > PANE_OUTPUT_PASSTHROUGH_CAPACITY
-                || self.retained_passthrough_bytes > PANE_OUTPUT_PASSTHROUGH_BYTE_CAPACITY
+                || (self.retained_passthrough_bytes > PANE_OUTPUT_PASSTHROUGH_BYTE_CAPACITY
+                    // Retain one oversize clipboard batch for live delivery.
+                    // Its size was admitted by input-buffer-size; the next
+                    // batch evicts it instead of accumulating an unbounded queue.
+                    && !(self.passthroughs.len() == 1
+                        && self.passthroughs[0].passthroughs.iter().all(|event|
+                            event.kind() == rmux_core::TerminalPassthroughKind::Clipboard)))
             {
                 let Some(evicted) = self.passthroughs.pop_front() else {
                     break;

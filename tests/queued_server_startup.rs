@@ -1,5 +1,12 @@
 mod common_cross;
 
+mod support {
+    mod claude_launcher_command;
+    mod harness_endpoint_isolation;
+    #[cfg(unix)]
+    mod private_endpoint;
+}
+
 use std::error::Error;
 
 use common_cross::{assert_success, CrossPlatformHarness};

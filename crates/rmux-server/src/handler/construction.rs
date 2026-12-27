@@ -161,6 +161,7 @@ impl RequestHandler {
         Self {
             state: Arc::new(Mutex::new(state)),
             active_attach: Arc::new(Mutex::new(ActiveAttachState::default())),
+            application_clipboard: Arc::default(),
             clipboard_queries: Arc::new(StdMutex::new(ClipboardQueryState::default())),
             active_attach_epoch: Arc::new(AtomicU64::new(0)),
             active_attach_forwarders: Arc::new(AtomicUsize::new(0)),

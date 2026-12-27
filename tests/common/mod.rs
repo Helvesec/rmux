@@ -2,6 +2,7 @@
 #![allow(unused_imports)]
 
 mod attach;
+mod cleanup_process;
 mod cli;
 #[path = "../support/executable_fixture.rs"]
 pub(crate) mod executable_fixture;
@@ -252,7 +253,8 @@ pub(crate) fn write_hidden_launcher(
     executable_fixture::write_executable(
         &temp_launcher_path,
         format!(
-            "#!/bin/sh\n'{}' \"$@\" >/dev/null 2>&1 &\necho $! > '{}'\nexit 0\n",
+            "#!/bin/sh\n{} '{}' \"$@\" >/dev/null 2>&1 &\necho $! > '{}'\nexit 0\n",
+            cleanup_process::launcher_assignment(pid_path),
             rmux_os::build_identity::cargo_binary(env!("CARGO_BIN_EXE_rmux")),
             pid_path.display()
         ),
@@ -270,10 +272,7 @@ pub(crate) fn terminate_recorded_pid(pid_path: &Path) -> Result<(), Box<dyn Erro
         .parse::<u32>()
         .map_err(|error| format!("invalid daemon pid in '{}': {error}", pid_path.display()))?;
 
-    let status = Command::new("kill").arg(pid.to_string()).status()?;
-    if !status.success() {
-        return Err(format!("failed to terminate daemon pid {pid}: {status}").into());
-    }
+    cleanup_process::terminate_recorded(pid, pid_path)?;
 
     Ok(())
 }
@@ -758,9 +757,9 @@ fn daemon_process_exists(socket_path: &Path) -> Result<bool, Box<dyn Error>> {
     Ok(!daemon_processes(socket_path)?.is_empty())
 }
 
-fn kill_daemon_processes(socket_path: &Path) -> Result<(), Box<dyn Error>> {
+pub(crate) fn kill_daemon_processes(socket_path: &Path) -> Result<(), Box<dyn Error>> {
     for pid in daemon_processes(socket_path)? {
-        let _ = Command::new("kill").arg("-9").arg(pid.to_string()).status();
+        cleanup_process::kill_for_socket(pid, socket_path)?;
     }
     Ok(())
 }

@@ -12,6 +12,20 @@ use super::{
 };
 
 pub(super) const OPTIONS: &[OptionMetadata] = &[
+    // RMUX extension: use the named option path; the published wire enum stays frozen.
+    OptionMetadata {
+        wire_option: None,
+        name: "application-clipboard",
+        aliases: &[],
+        show_mask: SHOW_SERVER,
+        scope_mask: SCOPE_SERVER,
+        global_root: GlobalRoot::Server,
+        value_type: OptionValueType::Choice(&["auto", "off"]),
+        default: DefaultValue::Scalar("auto"),
+        separator: "",
+        is_array: false,
+        effects: EFFECT_NONE,
+    },
     option(
         OptionName::Backspace,
         "backspace",
@@ -228,7 +242,7 @@ pub(super) const OPTIONS: &[OptionMetadata] = &[
         SCOPE_SERVER,
         GlobalRoot::Server,
         OptionValueType::Choice(GET_CLIPBOARD_CHOICES),
-        DefaultValue::Scalar("buffer"),
+        DefaultValue::Scalar("off"),
         "",
         false,
         EFFECT_NONE,
@@ -358,7 +372,7 @@ pub(super) const OPTIONS: &[OptionMetadata] = &[
         SCOPE_SERVER,
         GlobalRoot::Server,
         OptionValueType::Choice(SET_CLIPBOARD_CHOICES),
-        DefaultValue::Scalar("external"),
+        DefaultValue::Scalar("on"),
         "",
         false,
         EFFECT_NONE,

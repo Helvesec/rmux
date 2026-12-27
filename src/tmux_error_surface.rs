@@ -2,7 +2,7 @@ use std::ffi::CStr;
 use std::io::ErrorKind;
 use std::path::Path;
 
-use rmux_client::{default_socket_path, ClientError};
+use rmux_client::{is_default_socket_path, ClientError};
 use rmux_proto::RmuxError;
 
 pub(crate) fn tmux_client_connect_error_message(
@@ -13,11 +13,7 @@ pub(crate) fn tmux_client_connect_error_message(
         return None;
     }
 
-    if default_socket_path()
-        .ok()
-        .as_deref()
-        .is_some_and(|default_path| default_path == socket_path)
-    {
+    if is_default_socket_path(socket_path).unwrap_or(false) {
         return Some(format!("no server running on {}", socket_path.display()));
     }
 

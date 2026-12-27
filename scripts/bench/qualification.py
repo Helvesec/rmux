@@ -130,14 +130,18 @@ def qualification_errors(payload: dict[str, Any], frozen_manifest_sha256: str,
         grouped: dict[str, list[float]] = {o["id"]: [] for o in manifest["operations"]}
         for a in attempts:
             label = str(a["identity"])
-            if a.get("status") != "pass" or a.get("returncode") != 0 or a.get("timeout") is not False:
+            returncode = a.get("returncode")
+            if (a.get("status") != "pass" or type(returncode) is not int
+                    or returncode != 0 or a.get("timeout") is not False):
                 errors.append("failed/timeout attempt: " + label)
                 continue
             value = elapsed_value(a["elapsed_ms"])
             grouped[a["identity"]["operation"]].append(value)
             driver = a["driver"]
+            raw_wait_status = driver.get("raw_wait_status")
             if (driver.get("driver") != "darwin-posix-spawn-kqueue-waitpid"
-                    or driver.get("polling") is not False or driver.get("raw_wait_status") != 0
+                    or driver.get("polling") is not False
+                    or type(raw_wait_status) is not int or raw_wait_status != 0
                     or driver.get("reaped_pid") != a["client_pid"]
                     or not driver["prepared_ns"] <= driver["start_ns"] < driver["end_ns"]):
                 errors.append("driver, timing, polling or actual wait differs: " + label)

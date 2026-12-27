@@ -1,12 +1,13 @@
 //! `suspend-client`: suspend one attached client and drop it if its control channel is gone.
+//! A client refusing exec orders (read-only, sticky) is an error without effect.
 
 use rmux_proto::request::SuspendClientRequest;
 use rmux_proto::{ErrorResponse, Response, SuspendClientResponse};
 
 use crate::handler_support::attached_client_required;
-use crate::pane_io::AttachControl;
+use crate::pane_io::{AttachControl, AttachControlSendError};
 
-use super::super::RequestHandler;
+use super::super::{attach_support::read_only_exec_order_refused, RequestHandler};
 
 impl RequestHandler {
     pub(in crate::handler) async fn handle_suspend_client(
@@ -32,13 +33,25 @@ impl RequestHandler {
                 error: attached_client_required("suspend-client"),
             });
         };
+        if active.refuses_client_exec_orders() {
+            return Response::Error(ErrorResponse {
+                error: read_only_exec_order_refused("suspend-client"),
+            });
+        }
         active.suspended = true;
         let session_name = active.session_name.clone();
-        let stale_client = active
-            .control_tx
-            .send(AttachControl::Suspend)
-            .is_err()
-            .then(|| active.identity(attach_pid));
+        let delivery = active.control_tx.send(AttachControl::Suspend);
+        if delivery
+            .as_ref()
+            .is_err_and(AttachControlSendError::is_exec_order_refused)
+        {
+            // A live client refusing the order is not stale: keep it running.
+            active.suspended = false;
+            return Response::Error(ErrorResponse {
+                error: read_only_exec_order_refused("suspend-client"),
+            });
+        }
+        let stale_client = delivery.is_err().then(|| active.identity(attach_pid));
         drop(active_attach);
         if let Some(stale_client) = stale_client {
             let removed_stale_clients = self

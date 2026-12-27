@@ -220,50 +220,6 @@ fn resolve_runtime_command_with_connection(
     resolve_expanded_runtime_command(connection, socket_path, invocation, expansion)
 }
 
-fn run_canonical_offer(
-    connection: &mut Connection,
-    socket: &Path,
-    canonical: &str,
-    arguments: Vec<String>,
-) -> Result<Option<i32>, ExitFailure> {
-    let parsed = CommandParser::new()
-        .with_command_aliases(std::iter::empty::<String>())
-        .with_exact_commands(RMUX_EXTENSION_COMMANDS)
-        .parse_one_group(canonical)
-        .map_err(|error| ExitFailure::new(1, error.to_string()))?;
-    let commands = parsed.commands();
-    if let [command] = commands {
-        if parsed.assignments().is_empty() {
-            return match command.name() {
-                "source-file" => {
-                    source_file_input::discover(connection, socket, command, arguments)
-                }
-                "new-pane" => new_pane::run_expanded(connection, command, arguments).map(Some),
-                "resize-pane" if resize_pane_position::requests_position(command) => {
-                    resize_pane_position::execute(connection, arguments).map(Some)
-                }
-                "set-pane-placement" => {
-                    set_pane_placement::execute(connection, arguments).map(Some)
-                }
-                _ => Ok(None),
-            };
-        }
-    }
-    if commands.iter().any(|command| command.name() == "new-pane") {
-        return Err(new_pane::batch_error());
-    }
-    if commands.iter().any(resize_pane_position::requests_position) {
-        return Err(resize_pane_position::batch_error());
-    }
-    if commands
-        .iter()
-        .any(|command| command.name() == "set-pane-placement")
-    {
-        return Err(set_pane_placement::batch_error());
-    }
-    Ok(None)
-}
-
 fn resolve_expanded_runtime_command(
     connection: &mut Connection,
     socket_path: &Path,
@@ -325,7 +281,22 @@ fn resolve_expanded_runtime_command(
     };
 
     if control_mode == 0 {
-        if let Some(status) = run_canonical_offer(connection, socket_path, &canonical, arguments)? {
+        if let Some(status) =
+            source_file_input::discover(connection, socket_path, &canonical, arguments.clone())?
+        {
+            return Ok(Some(RuntimeCommandResolution::LegacyServerDispatch(status)));
+        }
+        if let Some(status) = new_pane::discover(connection, &canonical, arguments.clone())? {
+            return Ok(Some(RuntimeCommandResolution::LegacyServerDispatch(status)));
+        }
+        if let Some(status) =
+            resize_pane_position::discover(connection, &canonical, arguments.clone())?
+        {
+            return Ok(Some(RuntimeCommandResolution::LegacyServerDispatch(status)));
+        }
+        if let Some(status) =
+            set_pane_placement::discover(connection, &canonical, arguments.clone())?
+        {
             return Ok(Some(RuntimeCommandResolution::LegacyServerDispatch(status)));
         }
     }
@@ -428,14 +399,14 @@ fn alias_lookup_command_name(group: &[String]) -> Option<&str> {
         .map(String::as_str)
 }
 
-pub(super) fn normalize_alias_fallback_error(error: ExitFailure) -> ExitFailure {
+fn normalize_alias_fallback_error(error: ExitFailure) -> ExitFailure {
     let Some(message) = strip_source_file_stdin_line_prefix(error.message()) else {
         return error;
     };
     ExitFailure::new(error.exit_code(), message.to_owned())
 }
 
-pub(super) fn strip_source_file_stdin_line_prefix(message: &str) -> Option<&str> {
+fn strip_source_file_stdin_line_prefix(message: &str) -> Option<&str> {
     let rest = message.strip_prefix("-:")?;
     let (line, message) = rest.split_once(": ")?;
     line.bytes()

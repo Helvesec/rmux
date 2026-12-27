@@ -26,7 +26,8 @@ class ClosedCoverage(unittest.TestCase):
         self.assertEqual(command["argv"],
                          ["python", "scripts/regression_registry_checks.py", "options-per-option"])
         self.assertEqual(command["population"], dict(options=153, phases=306,
-                         first=["default-shell", "status-interval"], flag_operations_per_phase=58))
+                         first=["default-shell", "status-interval"], flag_operations_per_phase=58,
+                         parity_domain="tmux153", extensions=["named:application-clipboard"], extension_phases=1))
         self.assertEqual(command["recipe"]["driver"], ["python", "-B", "tests/options_bank_linux.py",
                          "per-option", "CONTRACT", "PHASE", "OUTPUT"])
         self.assertEqual(command["recipe"]["timeout_seconds"], 420)
@@ -145,6 +146,25 @@ class OptionsDelegation(unittest.TestCase):
                                      candidate, oracle, self.bank, self.adapter)
             self.assertEqual(caught.exception.filename, str(copied_table))
 
+    def test_extension_requires_qualified_identity_and_its_own_driver(self):
+        from unittest.mock import patch
+        import options_bank_linux_clipboard as clipboard
+        proof = dict(head='current')
+        contract = dict(native_binaries={'candidate': {'path': '/private/rmux'}})
+        with patch.object(options.identity, 'context', return_value=(ROOT, 'current', self.root)), \
+                patch.object(options.identity, 'verify_built', return_value=proof), \
+                patch.object(options.identity, 'record_launch') as launch, \
+                patch.object(clipboard, 'execute', return_value={'status': 'PASS'}) as execute:
+            self.assertEqual(options.extension_phase(contract, self.root, proof), {'status': 'PASS'})
+            launch.assert_called_once_with([proof])
+            execute.assert_called_once_with(contract, self.root)
+        with patch.object(options.identity, 'context', return_value=(ROOT, 'current', self.root)), \
+                patch.object(options.identity, 'verify_built', return_value={'head': 'foreign'}), \
+                patch.object(clipboard, 'execute') as execute:
+            with self.assertRaisesRegex(RuntimeError, 'identity differs'):
+                options.extension_phase(contract, self.root, proof)
+            execute.assert_not_called()
+
     def test_modified_native_plan_is_refused(self):
         path = self.root / "flags.json"
         plan = options.accepted_plan()
@@ -153,26 +173,47 @@ class OptionsDelegation(unittest.TestCase):
         with patch.object(options, "FLAGS", path), self.assertRaisesRegex(RuntimeError, "plan changed"):
             options.accepted_plan()
 
-    def test_complete_independent_inventory_keeps_first_two_and_rejects_loss_or_rename(self):
+    def test_exact_parity_and_named_extension_domains(self):
         from options_bank_linux_spec import fixture
         document, template = fixture()
+        self.bank.inventory_gate(document, template)
         names = options.option_names(document, template, self.bank)
-        self.assertEqual(names[:2], ["default-shell", "status-interval"])
         self.assertEqual(len(names), 153)
-        self.assertEqual(set(names), set(self.bank.canonical_registry_identities()))
-        for defect in ("omit", "rename", "identity", "duplicate"):
+        self.assertEqual(names[:2], ["default-shell", "status-interval"])
+        self.assertNotIn("application-clipboard", names)
+        for defect in ("omit", "rename", "identity", "duplicate", "oracle-omit",
+                       "oracle-extension", "oracle-extra", "oracle-duplicate"):
             broken = copy.deepcopy(document)
             if defect == "omit":
-                broken["options"].pop()
+                broken["options"] = [e for e in broken["options"] if e["name"] != "application-clipboard"]
                 broken["registry_count"] -= 1
             elif defect == "rename":
                 broken["options"][0]["name"] = "renamed"
             elif defect == "identity":
                 broken["options"][0]["id"] = "named:renamed"
-            else:
+            elif defect == "duplicate":
                 broken["options"][0] = broken["options"][1]
+            elif defect == "oracle-omit":
+                broken["oracle"]["ordinary_names"].pop()
+            else:
+                broken["oracle"]["ordinary_names"].append(
+                    "application-clipboard" if defect == "oracle-extension" else
+                    "invented" if defect == "oracle-extra" else broken["oracle"]["ordinary_names"][0])
             with self.subTest(defect=defect), self.assertRaises(self.bank.GateError):
                 options.option_names(broken, template, self.bank)
+
+    def test_native_inventory_keeps_exact_phase_domains(self):
+        from options_bank_linux_spec import fixture
+        document, template = fixture()
+        parity = set(self.bank.option_domains(document)['tmux153'])
+        full = parity | {'application-clipboard'}
+        self.bank.native_inventory_gate(parity, document, 'oracle')
+        self.bank.native_inventory_gate(full, document, 'candidate')
+        for phase, names in [('oracle', full), ('oracle', parity - {'base-index'}),
+                             ('candidate', parity), ('candidate', full | {'invented'}),
+                             ('unknown', full)]:
+            with self.subTest(phase=phase, names=len(names)), self.assertRaises(self.bank.GateError):
+                self.bank.native_inventory_gate(names, document, phase)
 
     def test_mode_dispatches_once_with_private_target(self):
         import regression_registry_checks as checks

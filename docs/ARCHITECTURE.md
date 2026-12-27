@@ -9,7 +9,7 @@ sharing path.
   renders attached sessions.
 - **Daemon**: owns sessions, windows, panes, layouts, hooks, options, buffers,
   status jobs, and process lifecycle.
-- **PTY backend**: uses Unix PTYs on Linux and macOS, and ConPTY on Windows.
+- **PTY backend**: uses Unix PTYs on Linux and macOS, and ConPTY on Windows. System ConPTY can consume DA queries and the ST terminator of `ESC k` even with passthrough requested; the Windows reader ignores the orphan rename introducer to preserve visible output, so `ESC k` window renaming is unavailable on that transport.
 - **Local IPC**: uses owner-scoped Unix sockets on Linux and macOS, and
   per-user named pipes on Windows.
 - **SDK**: provides typed Rust handles for sessions, windows, panes, snapshots,

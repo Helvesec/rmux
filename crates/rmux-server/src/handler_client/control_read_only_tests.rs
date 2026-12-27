@@ -201,25 +201,25 @@ async fn send_keys_without_a_client_after(
 }
 
 #[tokio::test]
-async fn send_keys_without_a_client_follows_the_most_recent_client_read_only_flag() {
-    // tmux 3.7b (measured 2026-11-18): `send-keys` without `-c` from a client
-    // that is not attached judges `cmd_find_current_client()`, the most
-    // recently active client. With a writable `-C attach` first and `-C attach
-    // -r` last it answers `client is read-only`; in the other order it runs.
-    let (plain, parsed) = send_keys_without_a_client_after(true).await;
-    assert!(
-        matches!(&plain, Response::Error(rmux_proto::ErrorResponse { error })
-            if error.to_string().contains("client is read-only")),
-        "the read-only client attached last is the current client: {plain:?}"
-    );
-    assert_read_only_refusal(parsed);
-
-    let (plain, parsed) = send_keys_without_a_client_after(false).await;
-    assert!(
-        matches!(plain, Response::SendKeys(_)),
-        "the writable client attached last is the current client: {plain:?}"
-    );
-    parsed.expect("the writable client attached last is the current client");
+async fn send_keys_without_a_client_ignores_other_clients_read_only_flag() {
+    // tmux 3.7b judged `cmd_find_current_client()` here, so a read-only client
+    // attached last refused keys from a plain CLI. tmux master 90ac7184 judges
+    // the client that ran the command instead: a requester with no client of
+    // its own types the keys whichever client attached last.
+    for read_only_last in [true, false] {
+        let (plain, parsed) = send_keys_without_a_client_after(read_only_last).await;
+        assert!(
+            matches!(plain, Response::SendKeys(_)),
+            "a read-only viewer must not refuse a plain send-keys \
+             (read-only last: {read_only_last}): {plain:?}"
+        );
+        parsed.unwrap_or_else(|error| {
+            panic!(
+                "a read-only viewer must not refuse a parsed send-keys \
+                 (read-only last: {read_only_last}): {error}"
+            )
+        });
+    }
 }
 
 /// Registers a writable and a read-only control client, the read-only one

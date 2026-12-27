@@ -63,3 +63,69 @@ R6 observation, thermal conditions, p99/paired confidence intervals or a complet
 performance campaign. Existing labels retain their original meaning: an
 `attached` split recipe alone does not prove an attached terminal client, and
 the inherited `round_trip` label does not establish application delivery latency.
+
+## Reading the published population
+
+`qualification.population()` checks the historical Git blob and the sealed
+R2 proof. Each published AST revision activates only when its exact commit
+is an ancestor of `HEAD`. A squashed public history can have both objects
+locally and still fail this check. The public archive payload supplies
+comparison data only.
+
+Run `python3 -B scripts/test_public_clone_population.py` from the repository
+root. The probe checks ancestry separately with `git merge-base --is-ancestor`.
+
+* A missing population blob requires the exact refusal
+  `invalid population archive: historical Git size differs or is unavailable`.
+* With verified bytes and proof, a published revision outside the history
+  requires a `QualificationError` naming the affected pins. For both revisions
+  the diagnostic ends with
+  `(pin commits outside HEAD ancestry: relative_or_string, screen_cleanup)`.
+  A different projection, a missing proof or a Git error fails the probe.
+* With both ancestors present, qualification must succeed and match the
+  public schema, 33 operations, 10 public IDs and tool mappings.
+
+A passing refusal check leaves qualification unavailable. The previous
+checkout alias requires the sealed digest and the integer byte count
+`7773`. Both historical and current reads reject `7773.0`.
+
+## Prospective `session_v2` payload captures
+
+The frozen Linux `session` returns after `new-session`, before terminal payload
+consumption is established. Historical `capture_pane_5000_lines` (visible 80x24)
+and `capture_pane_200x50_scrollback_10k` (history 200x50) can therefore time an
+incomplete buffer. Historical observations cannot be assumed comparable to a
+ready buffer, and more repetitions do not repair that setup defect. The original
+recipes, AST pins, population and validator remain unchanged; the validator must
+continue rejecting a readiness change inside the original `session`.
+
+`scripts/bench/session_v2.py` supplies exactly two separately named operations:
+`capture_pane_5000_lines_session_v2` and
+`capture_pane_200x50_scrollback_10k_session_v2`. On Linux they validate the declared
+payload and wait for its full final marker in a visible capture before timing.
+This wait is identical for rmux and tmux and is outside the unchanged capture
+timer. Payload, geometry, measured capture arguments and fixture cleanup retain
+their old meaning. Darwin retains the existing producer acknowledgement; other
+Unix systems retain their prior setup behavior. No native claim for those
+platforms follows from the Linux tests.
+
+This separate module is an opt-in scenario definition, outside the public
+33-cell collector. It does not revise historical IDs, canonical provenance,
+admission or published p50 values. A short A/B compares rmux and tmux using these
+new recipes only, with equal counts, alternating AB/BA order, fresh private
+fixtures, exact binary identities, and retained raw attempts including failures.
+Use this comparison to diagnose setup problems before collecting benchmarks.
+
+Targeted portable checks (no product processes):
+
+```sh
+python3 -B tests/bench_session_v2_spec.py
+```
+
+These checks reproduce the historical missing-readiness failure before the
+versioned wait, exercise both payloads/products and failure cleanup, and prove
+that the old source guard still refuses a mutation of the frozen `session`.
+A real run must use the qualified binaries, scrub inherited multiplexing
+variables, put every command behind a private `-S`, and preserve the exact
+schedule, commands, readiness captures, durations and cleanup results.
+These checks alone do not establish performance differences.

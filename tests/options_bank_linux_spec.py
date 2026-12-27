@@ -15,9 +15,9 @@ import options_bank_linux as adapter
 def fixture():
     contract = json.loads(Path(__file__).with_name('options_bank_contract.json').read_text())
     identities = options_bank.canonical_registry_identities()
-    registry = {'schema': 1, 'registry_count': 153,
+    registry = {'schema': 1, 'registry_count': len(identities),
                 'registry_symbol': 'registry::table::OPTIONS', 'target_os': 'linux',
-                'oracle': {**contract['oracle_identity'], 'ordinary_names': list(identities)},
+                'oracle': {**contract['oracle_identity'], 'ordinary_names': sorted(set(identities) - {'application-clipboard'})},
                 'options': []}
     for name, identity in identities.items():
         registry['options'].append({'name': name, **identity, 'scopes': ['session'],
@@ -27,6 +27,25 @@ def fixture():
 
 
 class PerOptionAcceptance(unittest.TestCase):
+    def test_clipboard_phase_defaults_and_unset(self):
+        for name, oracle, candidate in [('get-clipboard', 'buffer', 'off'),
+                                        ('set-clipboard', 'external', 'on')]:
+            results = []
+            for phase, value in [('oracle', oracle), ('candidate', candidate)]:
+                rows = [dict(role=name + ':' + role, stdout=value + '\n')
+                        for role in ('default', 'inherited', 'value')]
+                with self.assertRaises(RuntimeError):
+                    adapter.clipboard_default(name, phase, oracle, copy.deepcopy(rows))
+                for index in (0, 1):
+                    broken = copy.deepcopy(rows)
+                    broken[index]['stdout'] = (candidate if phase == 'oracle' else oracle) + '\n'
+                    with self.assertRaises(RuntimeError):
+                        adapter.clipboard_default(name, phase, candidate, broken)
+                self.assertEqual(adapter.clipboard_default(name, phase, candidate, rows), value)
+                self.assertEqual(rows[2]['stdout'], value + '\n')
+                results.append(rows[:2])
+            self.assertEqual(*results)
+
     def test_default_shell_append_keeps_a_portable_executable(self):
         registry, contract = fixture()
         plan, _ = adapter.per_option_plan(registry, contract, ['default-shell'])
@@ -213,15 +232,15 @@ class PerOptionAcceptance(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'consumer'):
             adapter.per_option_observations(commands, plan, cells)
 
-    def test_frozen_full_153_option_acceptance(self):
-        """Every ordinary option needs mutations and a downstream consumer."""
+    def test_parity_recipes_exclude_the_explicit_extension(self):
         registry, contract = fixture()
-        names = list(options_bank.canonical_registry_identities())
+        names = options_bank.option_domains(registry)['tmux153']
         self.assertEqual(len(names), 153)
+        with self.assertRaisesRegex(RuntimeError, 'isolated clipboard recipe'):
+            adapter.per_option_plan(registry, contract, names + ['application-clipboard'])
         plan, cells = adapter.per_option_plan(registry, contract, names)
         self.assertEqual(set(cells), set(names))
-        missing = [name for name in names if cells[name]['status'] != 'REQUIRED']
-        self.assertEqual(missing, [], 'Missing ordinary option consumers')
+        self.assertTrue(all(cell['status'] == 'REQUIRED' for cell in cells.values()))
         required = {'default', 'replace', 'effect', 'scope', 'unset',
                     'only-if-unset', 'quiet', 'format'}
         for name in names:
@@ -348,9 +367,9 @@ class PerOptionAcceptance(unittest.TestCase):
 
     def test_first_missing_backspace_option_requires_real_input_consumer(self):
         registry, contract = fixture()
-        first = next(entry['name'] for entry in registry['options']
-                     if entry['name'] not in adapter.PER_OPTION_EFFECTS)
-        self.assertEqual(first, 'backspace')
+        remaining = [entry['name'] for entry in registry['options']
+                     if entry['name'] not in adapter.PER_OPTION_EFFECTS]
+        self.assertEqual(remaining[:2], ['application-clipboard', 'backspace'])
         plan, cells = adapter.per_option_plan(registry, contract, ['backspace'])
         self.assertEqual(cells['backspace']['status'], 'REQUIRED')
         commands = [row['argv'] for row in plan]
@@ -420,7 +439,7 @@ class PerOptionAcceptance(unittest.TestCase):
                 registry['registry_count'] -= 1
                 registry['oracle']['ordinary_names'].pop()
             else:
-                entry = registry['options'][0]
+                entry = next(e for e in registry['options'] if e['name'] in registry['oracle']['ordinary_names'])
                 registry['oracle']['ordinary_names'].remove(entry['name'])
                 entry['name'] = 'renamed-option'
                 registry['oracle']['ordinary_names'].append(entry['name'])
@@ -462,7 +481,10 @@ class PerOptionAcceptance(unittest.TestCase):
 
     def test_independent_152_consumer_remainder(self):
         registry, contract = fixture()
-        names = [entry['name'] for entry in registry['options'] if entry['name'] != 'xterm-keys']
+        # Keep the 152-option remainder separate from xterm-keys and the
+        # explicitly isolated RMUX extension recipe.
+        names = [entry['name'] for entry in registry['options']
+                 if entry['name'] not in ('xterm-keys', 'application-clipboard')]
         self.assertEqual(len(names), 152)
         plan, cells = adapter.per_option_plan(registry, contract, names)
         required = {'default', 'replace', 'effect', 'scope', 'unset', 'only-if-unset', 'quiet', 'format'}
@@ -529,7 +551,7 @@ class PerOptionAcceptance(unittest.TestCase):
             if 'expected_lines' in row:
                 stdout = ''.join(line+'\n' for line in row['expected_lines'])
             if row['role'] == 'public-inventory': stdout = '|'.join(public)+'\n'
-            if row['role'] == 'inventory--g': stdout = ''.join(entry['name']+'\n' for entry in registry['options'])
+            if row['role'] == 'inventory--g': stdout = ''.join(name+'\n' for name in registry['oracle']['ordinary_names'])
             if row['role'] == 'base-index:default': stdout = '0\n'
             command = {'role': row['role'], 'argv': prefix+row['argv'], 'stdout': stdout, 'stderr': '',
                        'pid': 200+len(commands), 'exit_code': 1 if row.get('error') else 0,

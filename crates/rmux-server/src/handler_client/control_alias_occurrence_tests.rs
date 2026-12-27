@@ -246,15 +246,18 @@ async fn deferred_alias_occurrence_notification_identity_matrix() {
         let mut clients = vec![ControlClientSnapshot {
             pid: 73,
             session_name: Some(owner),
+            pane_exited: false,
         }];
         if case == "rename-reuse" {
             clients.push(ControlClientSnapshot {
                 pid: 74,
                 session_name: Some(name),
+                pane_exited: false,
             });
         }
         let identity = (case != "ordinary").then_some((sid, wid));
-        let notifications = collect_control_notifications(&state, &event, None, identity, &clients);
+        let notifications =
+            collect_control_notifications(&state, &event, None, identity, None, &clients);
         assert_eq!(
             notifications.len(),
             usize::from(expected.is_some()),

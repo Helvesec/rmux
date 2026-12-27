@@ -1,3 +1,6 @@
+#[path = "support/private_endpoint.rs"]
+mod private_endpoint;
+
 use std::process::{Command, Output, Stdio};
 
 fn run(args: &[&str], tmux: bool) -> Output {
@@ -5,11 +8,18 @@ fn run(args: &[&str], tmux: bool) -> Output {
         "CARGO_BIN_EXE_rmux"
     )));
     command
+        .arg("-S")
+        .arg(private_endpoint::socket_path(&format!(
+            "r3q-test-{}",
+            std::process::id()
+        )))
         .args(["-N", "-L"])
         .arg(format!("r3q-test-{}", std::process::id()))
         .args(args)
         .env_remove("TMUX")
         .env_remove("RMUX")
+        .env_remove("TMUX_PANE")
+        .env_remove("RMUX_PANE")
         .env_remove("RMUX_INTERNAL_INVOKED_AS_TMUX")
         .stdin(Stdio::null());
     if tmux {

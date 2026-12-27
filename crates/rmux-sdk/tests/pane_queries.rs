@@ -1071,10 +1071,30 @@ async fn issue_94_slot_handles_resolve_visible_indexes_under_base_index_one() ->
 
 #[tokio::test]
 async fn real_pane_exit_status_reaches_state_subscribers() -> TestResult {
+    assert_real_pane_exit_details("pane-exit-status", "exit 37\n", Some(37), None).await
+}
+
+#[tokio::test]
+async fn real_pane_exit_signal_reaches_state_subscribers() -> TestResult {
+    assert_real_pane_exit_details(
+        "pane-exit-signal",
+        "exec sh -c 'kill -TERM $$'\n",
+        None,
+        Some(15),
+    )
+    .await
+}
+
+async fn assert_real_pane_exit_details(
+    name: &str,
+    command: &str,
+    exit_status: Option<i32>,
+    exit_signal: Option<i32>,
+) -> TestResult {
     use rmux_sdk::PaneStateClosedReason::{DiedKept, Exited};
 
     let _lock = LIVE_DAEMON_LOCK.lock().await;
-    let harness = Harness::start("pane-exit-status").await?;
+    let harness = Harness::start(name).await?;
     let rmux = harness.rmux();
     // Keep the daemon alive while the observed session loses its last pane.
     EnsureSession::named(session_name("anchor"))
@@ -1093,13 +1113,13 @@ async fn real_pane_exit_status_reaches_state_subscribers() -> TestResult {
             events.next().await?,
             Some(PaneStateEvent::Snapshot { .. })
         ));
-        pane.send_text("exit 37\n").await?;
+        pane.send_text(command).await?;
         tokio::time::timeout(Duration::from_secs(30), async {
             let event = events.next().await?;
             assert!(
                 matches!(event, Some(PaneStateEvent::Exited {
-                reason: actual, exit_status: Some(37), ..
-            }) if actual == reason),
+                    reason: actual, exit_status: actual_status, exit_signal: actual_signal, ..
+                }) if actual == reason && actual_status == exit_status && actual_signal == exit_signal),
                 "remain-on-exit={remain}: {event:?}"
             );
             assert!(events.next().await?.is_none());

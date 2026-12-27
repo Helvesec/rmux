@@ -127,6 +127,17 @@ impl PaneLifecycleState {
         self.process_command.as_ref()
     }
 
+    #[cfg(unix)]
+    pub(crate) fn shell_launch_script(&self, foreground_pid: u32) -> Option<&str> {
+        match (self.process, self.process_command.as_ref()?) {
+            (
+                PaneLifecycleProcessState::Running { pid: Some(pid) },
+                ProcessCommand::Shell(script),
+            ) if pid == foreground_pid => Some(script),
+            _ => None,
+        }
+    }
+
     pub(crate) fn encoded_command(&self) -> Option<String> {
         self.command.as_deref().map(format_command_field)
     }

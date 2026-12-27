@@ -539,3 +539,41 @@ fn set_environment_unset_takes_precedence_over_clear() {
         assert_eq!(request.mode, Some(SetEnvironmentMode::Unset));
     }
 }
+
+#[test]
+fn isolated_respawn_queues_an_exact_id_and_never_reparses_shell_text() {
+    use rmux_proto::{PaneId, PaneTargetRef, ProcessCommand};
+    let (sessions, session) = select_layout_sessions();
+    let Request::PaneRespawn(request) = parse_targeted_queue_request(
+        "respawnp -c work --isolated alpha:%42 -eA=B -- 'program name'",
+        &sessions,
+        Target::Window(WindowTarget::with_window(session.clone(), 0)),
+    ) else {
+        panic!("expected a stable ID request");
+    };
+    assert_eq!(
+        request.target,
+        PaneTargetRef::by_id(session, PaneId::new(42))
+    );
+    assert!(!request.kill);
+    assert_eq!(request.keep_alive_on_exit, Some(true));
+    assert_eq!(request.start_directory.as_deref(), Some(Path::new("work")));
+    assert_eq!(request.environment, Some(vec!["A=B".into()]));
+    assert_eq!(request.command, None);
+    assert_eq!(
+        request.process_command,
+        Some(ProcessCommand::Argv(vec!["program name".into()]))
+    );
+    for args in [
+        &["--isolated", "alpha:%4"][..],
+        &["--isolated", "alpha:0.0", "run"],
+        &["--isolated", "alpha:%4", "-k", "run"],
+        &["-t", "alpha:0.0", "--isolated", "alpha:%4", "run"],
+        &["--isolated=alpha:%4", "--isolated", "alpha:%4", "run"],
+    ] {
+        assert!(
+            parse_request_result("respawn-pane", args, &sessions).is_err(),
+            "{args:?}"
+        );
+    }
+}

@@ -3,12 +3,12 @@
   "scope": "STATIC_SOURCE_LEDGER_INVENTORY",
   "catalogue": {
     "path": "scripts/tmux-shims/catalogue.json",
-    "sha256": "632e9ab3cdb15491db4bc71d07e182cac830ba10ac10703254ea951e0dacbc66"
+    "sha256": "04993e25f2b153991425385fe09c23015b93e9fd83f7b0dbe1e530c9a0a52a4e"
   },
   "inputs": [
     {
       "path": "tests/reference/tmux_compat/divergences.toml",
-      "sha256": "1eb50815c18617118582b3a09ab82f5ac31ea0d02ef902ce83b9102d01e80284"
+      "sha256": "8ff6432dd155e198e20cb7028d579266709fe7586744484d9e7bce4c562ef31c"
     },
     {
       "path": "docs/validation/reference-contracts.json",
@@ -24,8 +24,8 @@
     }
   ],
   "counts": {
-    "sources": 1076,
-    "divergences": 65
+    "sources": 1099,
+    "divergences": 66
   },
   "check": "python3 scripts/tmux_shim_inventory.py check",
   "runtime_credit": false

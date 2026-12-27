@@ -37,6 +37,15 @@ pub enum RmuxEndpoint {
 }
 
 impl RmuxEndpoint {
+    /// Resolves a top-level `-L` socket name to an explicit platform endpoint.
+    ///
+    /// This uses RMUX's per-user socket or named-pipe namespace, without
+    /// connecting to a daemon. SDK endpoint environment overrides are ignored.
+    /// Windows resolution may create or update private discovery state.
+    pub fn for_label(label: impl AsRef<std::ffi::OsStr>) -> crate::Result<Self> {
+        crate::bootstrap::discovery::resolve_label(label.as_ref())
+    }
+
     /// Returns `true` when this endpoint defers to platform default
     /// resolution.
     #[must_use]

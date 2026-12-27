@@ -300,6 +300,7 @@ impl HandlerState {
         for pane_id in committed_outcome.removed_pane_ids() {
             let _ = self.cancel_starting_pane(&runtime_session_name, *pane_id);
         }
+        removed_outputs.retire_memory();
         removed_outputs.abort_output_readers();
         terminate_removed_terminals(&mut removed_terminals);
         self.remove_pane_lifecycles(committed_outcome.removed_pane_ids());

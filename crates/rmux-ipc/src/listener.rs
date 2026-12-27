@@ -111,14 +111,13 @@ fn bind_rustix_listener(_endpoint: &LocalEndpoint) -> io::Result<LocalListener> 
 
 #[cfg(windows)]
 fn bind_impl(endpoint: &LocalEndpoint) -> io::Result<LocalListener> {
+    use crate::windows_endpoint_reservation::{stale_generation, ReservationIntent};
+    use crate::windows_endpoint_state::reserve_endpoint;
+
     let pipe_name = endpoint.as_pipe_name().to_owned();
-    let reservation =
-        crate::windows_endpoint_state::reserve_managed_endpoint_start(endpoint.as_path())?;
+    let reservation = reserve_endpoint(endpoint.as_path(), ReservationIntent::BindExact)?;
     if reservation.endpoint() != endpoint {
-        return Err(io::Error::new(
-            io::ErrorKind::PermissionDenied,
-            "managed endpoint generation is no longer current",
-        ));
+        return Err(stale_generation());
     }
     let legacy_guard = reservation
         .legacy_endpoint()

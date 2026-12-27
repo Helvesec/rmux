@@ -71,7 +71,7 @@ runs:
         test "$GITHUB_EVENT_NAME" = workflow_dispatch
         case "${RMUX_CANDIDATE_PROFILE:-canonical}" in
           canonical) test "$GITHUB_REF" = refs/heads/main ;;
-          premerge-rehearsal-v1) test "$GITHUB_REF" = refs/heads/release/0.11.0 ;;
+          premerge-rehearsal-v1) test "$GITHUB_REF" = refs/heads/release/0.11.1 ;;
           *) exit 1 ;;
         esac
         test "$GITHUB_RUN_ATTEMPT" = 1

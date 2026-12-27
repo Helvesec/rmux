@@ -58,6 +58,12 @@ def invoked_compiler(spelling, bound):
     An explicit RUSTC naming the proxy reaches the wrapper verbatim: identify
     and run its toolchain binary, which ``prepare()`` bound.
     """
+    # Direct Cargo can pass a bare name from a dependency's working directory.
+    # Use prepare()'s selection for both probes and units, without a new search.
+    if spelling.lower() in ('rustc', 'rustc.exe'):
+        if not Path(bound).is_absolute() or not Path(bound).is_file():
+            raise OSError('absolute bound rustc executable required')
+        return bound
     if not Path(spelling).is_absolute() or Path(spelling).resolve() == Path(bound).resolve():
         return spelling
     return selected_compiler(spelling)
@@ -168,8 +174,9 @@ def final_sink(args, guard):
         raise guard.IdentityError('unknown final-sink fixture action')
     directory = Path(args[0]).resolve(strict=True)
     compiler = Path(args[1]).resolve(strict=True)
+    bound = os.environ['RMUX_IDENTITY_RUSTC']
     if (not directory.is_relative_to(target / 'fixture-inputs')
-            or compiler != Path(os.environ['RMUX_IDENTITY_RUSTC']).resolve(strict=True)):
+            or str(compiler) != str(Path(bound).resolve(strict=True))):
         raise guard.IdentityError('final-sink compiler or directory differs')
     producer = guard.verify_built(parent_executable(), source, head, target)
     if producer['unit']['kind'] != 'rust-test':
@@ -206,6 +213,10 @@ def final_sink(args, guard):
             raise guard.IdentityError('final-sink build refuses an existing executable')
         expected = [str(compiler), '--edition', '2021', '--crate-name', 'rmux_final_sink_child',
                     '--crate-type', 'bin', '-o', str(partial), str(directory / 'main.rs')]
+        # which() can bind rustc.EXE via PATHEXT while resolve() returns rustc.exe.
+        # Only the exact bound spelling may differ in case from the resolved argv[0].
+        if args[1] == bound and bound.lower() == str(compiler).lower():
+            args[1] = str(compiler)
         if args[1:] != expected:
             raise guard.IdentityError('final-sink compilation arguments differ')
         # Witness the compiler at a permanent pathname. The partial name is

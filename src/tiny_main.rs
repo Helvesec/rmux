@@ -6,16 +6,12 @@ use std::ffi::{OsStr, OsString};
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
-#[cfg(not(windows))]
-use rmux_client::attach_terminal_with_initial_bytes;
-#[cfg(unix)]
-use rmux_client::attach_terminal_with_initial_bytes_and_resize_geometry;
-#[cfg(windows)]
-use rmux_client::attach_terminal_with_initial_bytes_and_windows_console_key;
 #[cfg(windows)]
 use rmux_client::connect_for_server_shutdown;
+use rmux_client::AttachTerminalOptions;
 use rmux_client::{
-    connect, connect_or_absent, ensure_server_running_with_config_outcome, resolve_socket_path,
+    attach_terminal_with_options, connect, connect_or_absent,
+    ensure_server_running_with_config_outcome, resolve_socket_path,
     resolve_tmux_compatible_socket_path, wait_for_server_endpoint_cleanup, AttachTransition,
     AutoStartConfig, ClientError, ConnectResult, Connection, EnsuredServerConnection,
     ServerConnectionProvenance, StartServerError,
@@ -45,12 +41,11 @@ mod parse;
 mod runtime_execution;
 mod trace;
 
+use crate::attach_policy::attach_terminal_policy;
 use crate::cli_top_level as top_level;
 use crate::client_terminal::require_attach_terminal;
 use crate::command_alias_snapshot::{decode_command_alias_definitions, definition_matches_name};
-use crate::runtime_command_expansion::{
-    expand_runtime_command_segment, RuntimeCommandExpansionError,
-};
+use crate::runtime_command_expansion::expand_runtime_command_segment;
 use crate::tmux_error_surface::{source_file_error_uses_stdout, tmux_cli_error_message};
 #[cfg(not(windows))]
 use helper::daemon_helper_path;
@@ -458,21 +453,17 @@ fn previous_wire_error(error: &RmuxError) -> Option<u32> {
 }
 
 #[cfg(test)]
-fn incompatible_daemon_error(socket_path: &Path) -> String {
+fn incompatible_daemon_error(socket_path: &Path, is_default: bool) -> String {
     format!(
         "rmux: running daemon on '{}' uses an incompatible protocol.\nrmux: stopping this daemon ends its sessions and running processes. Save your work with the matching client first.\nrmux: run `{}` to stop it, then retry.",
         socket_path.display(),
-        incompatible_daemon_kill_server_command(socket_path)
+        incompatible_daemon_kill_server_command(socket_path, is_default)
     )
 }
 
 #[cfg(test)]
-fn incompatible_daemon_kill_server_command(socket_path: &Path) -> String {
-    if rmux_client::default_socket_path()
-        .ok()
-        .as_deref()
-        .is_some_and(|default_path| default_path == socket_path)
-    {
+fn incompatible_daemon_kill_server_command(socket_path: &Path, is_default: bool) -> String {
+    if is_default {
         return "rmux kill-server".to_owned();
     }
 

@@ -1,6 +1,8 @@
 use rmux_core::{
-    command_parser::{lookup_command, ParsedCommand, ParsedCommands},
-    parse_binding_command_tokens_with_parser, ManagedSessionStore,
+    command_parser::{
+        check_tmux_arguments, lookup_command, CommandArgument, ParsedCommand, ParsedCommands,
+    },
+    command_target_metadata, parse_binding_command_tokens_with_parser, ManagedSessionStore,
 };
 use rmux_proto::{Request, RmuxError, Target};
 
@@ -174,13 +176,20 @@ impl RequestHandler {
                     .await;
                 }
                 Ok(_) => {}
-                Err(error) if should_defer_source_validation_error(&error, command, recursive) => {}
                 Err(error) => {
-                    errors.push(super::super::source_file_context_error(
-                        error,
-                        command,
-                        &validation_context,
-                    ));
+                    // Target resolution may have stopped parsing before a bad flag,
+                    // a missing operand, or a nested hook body was reached.
+                    let syntax_error = command_target_metadata(command.name())
+                        .and_then(|_| target_command_syntax_error(command, &validation_context));
+                    if let Some(error) = syntax_error {
+                        errors.push(error);
+                    } else if !should_defer_source_validation_error(&error, command, recursive) {
+                        errors.push(super::super::source_file_context_error(
+                            error,
+                            command,
+                            &validation_context,
+                        ));
+                    }
                 }
             }
             if fail_fast && !errors.is_empty() {
@@ -464,6 +473,28 @@ impl NestedValidationError {
     }
 }
 
+fn target_command_syntax_error(
+    command: &ParsedCommand,
+    context: &QueueExecutionContext,
+) -> Option<RmuxError> {
+    for argument in command.arguments() {
+        if let CommandArgument::Commands(nested) = argument {
+            for child in nested.commands() {
+                if let Some(error) = target_command_syntax_error(child, context) {
+                    return Some(error);
+                }
+            }
+        }
+    }
+    check_tmux_arguments(command).err().map(|error| {
+        super::super::source_file_context_error(
+            RmuxError::Server(error.to_string()),
+            command,
+            context,
+        )
+    })
+}
+
 fn should_defer_source_validation_error(
     error: &RmuxError,
     command: &ParsedCommand,
@@ -496,6 +527,12 @@ fn is_runtime_target_or_client_lookup_error(message: &str) -> bool {
         || message.contains("no current client")
         || message.contains("no current target")
         || message.contains("no current session")
+        || message.starts_with("target form {mouse} is recognized but deferred")
+        || matches!(
+            message,
+            "set-option requires a target or one of -g, -s, -w, or -p"
+                | "set-window-option requires a window target or -g"
+        )
 }
 
 // Option lookup belongs to execution, even when syntax validation recursively
@@ -513,6 +550,13 @@ fn is_source_runtime_dimension_error(message: &str, command: &ParsedCommand) -> 
     let Ok(entry) = lookup_command(command.name()) else {
         return false;
     };
+    if matches!(entry.name, "split-window" | "join-pane" | "move-pane") {
+        return message.strip_prefix(entry.name).is_some_and(|detail| {
+            detail.starts_with(" -p expects a percentage")
+                || detail.starts_with(" -l expects a percentage")
+                || detail.starts_with(" -l expects an unsigned 32-bit integer:")
+        });
+    }
     if !matches!(entry.name, "new-session" | "resize-window" | "resize-pane") {
         return false;
     }

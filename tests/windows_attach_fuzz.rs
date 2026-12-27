@@ -1,5 +1,8 @@
 #![cfg(windows)]
 
+#[path = "support/private_endpoint.rs"]
+mod private_endpoint;
+
 use std::error::Error;
 use std::io;
 use std::path::{Path, PathBuf};
@@ -96,7 +99,15 @@ fn run_rmux_timeout(binary: &Path, case: &KeyCase, index: usize) -> Result<bool,
         run_rmux(binary, &label, ["set-option", "-g", "status", "off"])?;
 
         let mut attach = ChildCommand::new(binary)
-            .args(["-L", &label, "attach-session", "-t", "fuzz"])
+            .args([
+                "-L",
+                &label,
+                "-S",
+                &private_endpoint::socket_path(&label),
+                "attach-session",
+                "-t",
+                "fuzz",
+            ])
             .size(TerminalSize::new(100, 30))
             .spawn()?;
         let io = attach.master().try_clone_io()?;
@@ -122,6 +133,8 @@ fn run_rmux<const N: usize>(
     args: [&str; N],
 ) -> Result<(), Box<dyn Error>> {
     let status = Command::new(binary)
+        .arg("-S")
+        .arg(private_endpoint::socket_path(label))
         .arg("-L")
         .arg(label)
         .args(args)

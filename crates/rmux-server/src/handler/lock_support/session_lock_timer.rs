@@ -141,6 +141,7 @@ impl RequestHandler {
                         activity,
                         seconds,
                     },
+                    super::ReadOnlyLockTarget::Skip,
                 )
                 .await;
         }

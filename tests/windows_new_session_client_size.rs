@@ -1,5 +1,8 @@
 #![cfg(windows)]
 
+#[path = "support/private_endpoint.rs"]
+mod private_endpoint;
+
 use rmux_pty::{ChildCommand, SpawnedPty, TerminalSize};
 use std::error::Error;
 use std::io;
@@ -30,6 +33,8 @@ fn attached_new_session_uses_client_size_for_window_and_shell_ten_times() -> Tes
             .args([
                 "-L",
                 &label,
+                "-S",
+                &private_endpoint::socket_path(&label),
                 "-f",
                 "NUL",
                 "new-session",
@@ -200,7 +205,14 @@ fn rmux_binary() -> PathBuf {
 
 fn run(label: &str, args: &[&str]) -> TestResult<String> {
     let output = Command::new(rmux_binary())
-        .args(["-L", label, "-f", "NUL"])
+        .args([
+            "-L",
+            label,
+            "-S",
+            &private_endpoint::socket_path(label),
+            "-f",
+            "NUL",
+        ])
         .args(args)
         .stdin(Stdio::null())
         .output()?;

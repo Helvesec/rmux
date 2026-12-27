@@ -294,16 +294,20 @@ fn tiny_connect_error_uses_tmux_shape() {
 #[test]
 fn tiny_incompatible_daemon_message_uses_kill_server_hint() {
     let explicit = std::path::Path::new("/tmp/rmux stale.sock");
-    let explicit_message = incompatible_daemon_error(explicit);
+    let explicit_message = incompatible_daemon_error(explicit, false);
     assert!(explicit_message.contains("uses an incompatible protocol"));
     #[cfg(windows)]
     let expected_hint = "rmux -S \"/tmp/rmux stale.sock\" kill-server";
     #[cfg(not(windows))]
     let expected_hint = "rmux -S '/tmp/rmux stale.sock' kill-server";
-    assert!(explicit_message.contains(expected_hint));
+    assert!(explicit_message.ends_with(&format!(
+        "\nrmux: stopping this daemon ends its sessions and running processes. Save your work with the matching client first.\nrmux: run `{expected_hint}` to stop it, then retry."
+    )));
 
-    let default_socket = rmux_client::default_socket_path().expect("default socket path");
-    let default_message = incompatible_daemon_error(&default_socket);
+    // Formatting coverage uses a private value, never the shared Windows default.
+    // Endpoint discovery has separate private IPC fixtures.
+    let default_socket = std::path::Path::new("/private/tiny-fixture/default");
+    let default_message = incompatible_daemon_error(default_socket, true);
     assert!(default_message.contains("rmux kill-server"));
 }
 
@@ -482,6 +486,7 @@ fn source_file_should_use_tiny(args: &[OsString]) -> bool {
             .all(|path| path.to_str().is_some_and(|path| path != "-"))
 }
 
+mod attach_policy;
 mod commands;
 mod fuzz;
 mod responses;
@@ -491,3 +496,9 @@ mod runtime_alias_perf;
 mod targets;
 #[cfg(windows)]
 mod windows;
+
+#[cfg(target_os = "linux")]
+mod new_session_connection;
+
+#[cfg(unix)]
+mod source_file_input;

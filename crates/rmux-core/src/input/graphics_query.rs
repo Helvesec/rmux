@@ -53,6 +53,21 @@ mod tests {
     }
 
     #[test]
+    fn sixel_capability_can_be_revoked_without_changing_size_queries() {
+        let mut parser = InputParser::new();
+        let mut screen = Screen::new(TerminalSize::new(80, 24), 0);
+        screen.set_sixel_passthrough_available(true);
+        parser.parse(b"\x1b[c", &mut screen);
+        assert_eq!(parser.take_replies(), b"\x1b[?1;2;4c");
+        screen.set_sixel_passthrough_available(false);
+        parser.parse(b"\x1b[c\x1b[?1;1S\x1b[18t\x1b[19t", &mut screen);
+        assert_eq!(
+            parser.take_replies(),
+            b"\x1b[?1;2c\x1b[8;24;80t\x1b[9;24;80t"
+        );
+    }
+
+    #[test]
     fn sixel_capability_can_be_revoked_without_changing_pixel_queries() {
         let mut parser = InputParser::new();
         let mut screen = Screen::new(TerminalSize::new(80, 24), 0);

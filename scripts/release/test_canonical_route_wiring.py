@@ -20,6 +20,14 @@ def steps(text, indent=6):
 
 
 class CanonicalRouteWiringTest(unittest.TestCase):
+    def test_rehearsal_branch_matches_push_triggers_and_entry_checks(self):
+        for name in ('ci', 'msrv'):
+            workflow = read(f'.github/workflows/{name}.yml')
+            self.assertIn('  push:\n    branches:\n      - main\n      - release/0.11.1\n', workflow)
+        for path in ('.github/workflows/ci.yml', '.github/workflows/premerge-rehearsal.yml', ACTION):
+            with self.subTest(path=path):
+                self.assertIn('test "$GITHUB_REF" = refs/heads/release/0.11.1', read(path))
+
     def test_all_five_builds_pass_the_profile_through_step_environment(self):
         workflow = read('.github/workflows/canonical-native-build.yml')
         jobs = re.split(r'(?=^  [\w-]+:\n)', workflow, flags=re.M)
@@ -36,7 +44,7 @@ class CanonicalRouteWiringTest(unittest.TestCase):
         self.assertNotRegex(action, r'(?m)^\s+RMUX_CANDIDATE_PROFILE:')
         self.assertIn('case "${RMUX_CANDIDATE_PROFILE:-canonical}" in\n'
                       '          canonical) test "$GITHUB_REF" = refs/heads/main ;;\n'
-                      '          premerge-rehearsal-v1) test "$GITHUB_REF" = refs/heads/release/0.11.0 ;;\n'
+                      '          premerge-rehearsal-v1) test "$GITHUB_REF" = refs/heads/release/0.11.1 ;;\n'
                       '          *) exit 1 ;;\n        esac', action)
         for guard in ('test "$GITHUB_EVENT_NAME" = workflow_dispatch',
                       'test "$GITHUB_RUN_ATTEMPT" = 1',
@@ -58,7 +66,7 @@ class CanonicalRouteWiringTest(unittest.TestCase):
             self.assertNotIn('\n  if:', step)
         self.assertIn('case "$RMUX_CANDIDATE_PROFILE" in\n'
                       '      canonical) test "$GITHUB_REF" = refs/heads/main ;;\n'
-                      '      premerge-rehearsal-v1) test "$GITHUB_REF" = refs/heads/release/0.11.0 ;;\n'
+                      '      premerge-rehearsal-v1) test "$GITHUB_REF" = refs/heads/release/0.11.1 ;;\n'
                       '      *) exit 1 ;;\n    esac', blocks[0])
         self.assertIn('fetch-depth: 2', blocks[1])
         self.assertIn('persist-credentials: false', blocks[1])
@@ -97,7 +105,7 @@ class CanonicalRouteWiringTest(unittest.TestCase):
         for field in ('candidate_manifest_run_id', 'candidate_manifest_artifact_id',
                       'candidate_manifest_artifact_digest', 'candidate_manifest_sha256'):
             self.assertIn('${{ inputs.' + field + ' }}', wrapper)
-        for marker in ('--kind candidate', '--expected-head-branch release/0.11.0',
+        for marker in ('--kind candidate', '--expected-head-branch release/0.11.1',
                        '--candidate-profile "$RMUX_CANDIDATE_PROFILE"',
                        '--rehearsal-permit "$RMUX_REHEARSAL_PERMIT_FILE"',
                        'verify-candidate-artifacts.py verify-downloaded',

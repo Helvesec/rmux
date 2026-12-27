@@ -527,13 +527,15 @@ pub(super) fn take_pending_live_passthroughs(
     let mut passthroughs = Vec::new();
     let mut item = Some(first.item);
     while let Some(next) = item {
-        let OutputCursorItem::Event(event) = next else {
-            break;
-        };
-        if event.sequence() >= before_sequence {
-            break;
+        if let OutputCursorItem::Event(event) = next {
+            if event.sequence() >= before_sequence {
+                break;
+            }
+            passthroughs.extend(event.into_passthroughs());
         }
-        passthroughs.extend(event.into_passthroughs());
+        // A gap advances the cursor to the retained range. The snapshot
+        // covers missing screen bytes, but not the retained side effects
+        // before its boundary; keep draining those in the same generation.
         item = pane_output
             .try_recv_for_generation(generation)
             .map(|drained| drained.item);

@@ -101,6 +101,28 @@ impl RequestHandler {
             state.options.resolve(None, OptionName::SetClipboard),
             Some("on")
         );
+        // Snapshot the emitting pane's captured session context once, before
+        // hooks or later clients can change routing. Local writes belong to
+        // the event, never to each attached client's terminal relay.
+        let local_clipboard = if set_clipboard_on
+            && !event.clipboard_writes.is_empty()
+            && state
+                .options
+                .resolve_name(None, "application-clipboard")
+                .as_deref()
+                == Some("auto")
+        {
+            state
+                .session_base_environment_for_pane_target(&pane_target)
+                .map(|environment| {
+                    rmux_os::clipboard::ClipboardDestination::for_environment(
+                        environment.raw_environment(),
+                    )
+                })
+                .unwrap_or_default()
+        } else {
+            Vec::new()
+        };
         let mut lifecycle_events = Vec::new();
         if event.title_changed {
             lifecycle_events.push(prepare_unsequenced_lifecycle_event(
@@ -135,6 +157,7 @@ impl RequestHandler {
             identity,
             inactive_refresh_sessions,
             clipboard_writes,
+            local_clipboard,
             lifecycle_events,
             alert_flags,
         })

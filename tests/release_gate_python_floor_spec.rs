@@ -42,18 +42,39 @@ fn describe(script: &str, output: &Output) -> String {
 /// Every release-tooling Python invocation the gate makes, with arguments that
 /// reach the manifest/ledger parse rather than stopping in `argparse`.
 #[cfg(unix)]
-fn release_python_steps(output_dir: &Path) -> Vec<(&'static str, Vec<String>)> {
+fn release_python_steps(output_dir: &Path) -> Vec<(String, Vec<String>)> {
     let intent = output_dir.join("candidate-intent.json");
+    // Interpreter portability always uses the real historical 0.11.0 fixture.
+    // Its own manifest binds the strict checker, independently of this candidate.
+    let fixture = repo_root().join("tests/fixtures/release-history-0.11.0");
+    let scripts = output_dir.join("scripts");
+    fs::create_dir_all(&scripts).expect("create historical checker directory");
+    fs::copy(fixture.join("Cargo.toml"), output_dir.join("Cargo.toml"))
+        .expect("copy historical 0.11.0 manifest");
+    for name in ["check-changelog-release.py", "toml_reader.py"] {
+        fs::copy(repo_root().join("scripts").join(name), scripts.join(name))
+            .expect("copy unchanged release checker");
+    }
+    let release_changelog = output_dir.join("CHANGELOG-release.md");
+    fs::copy(fixture.join("CHANGELOG"), &release_changelog)
+        .expect("copy real historical 0.11.0 changelog");
+    let historical_checker = scripts.join("check-changelog-release.py");
     let sha = "0".repeat(40);
     vec![
-        ("scripts/toml_reader.py", vec!["--self-test".to_owned()]),
         (
-            "scripts/check-changelog-release.py",
-            vec!["CHANGELOG.md".to_owned()],
+            "scripts/toml_reader.py".to_owned(),
+            vec!["--self-test".to_owned()],
         ),
-        ("scripts/check-tmux-release-ledger.py", Vec::new()),
         (
-            "scripts/release/validate-candidate-intent.py",
+            historical_checker.to_string_lossy().into_owned(),
+            vec![release_changelog.to_string_lossy().into_owned()],
+        ),
+        (
+            "scripts/check-tmux-release-ledger.py".to_owned(),
+            Vec::new(),
+        ),
+        (
+            "scripts/release/validate-candidate-intent.py".to_owned(),
             vec![
                 "--expected-source-sha".to_owned(),
                 sha.clone(),
@@ -132,8 +153,8 @@ fn release_gate_python_steps_run_without_tomllib() {
     );
 
     for (script, args) in release_python_steps(&shim) {
-        let output = run_with(&interpreter, script, &args, Some(&shim));
-        assert!(output.status.success(), "{}", describe(script, &output));
+        let output = run_with(&interpreter, &script, &args, Some(&shim));
+        assert!(output.status.success(), "{}", describe(&script, &output));
     }
 
     fs::remove_dir_all(&shim).expect("remove tomllib shim directory");
@@ -178,8 +199,8 @@ fn release_gate_python_steps_run_with_macos_system_python() {
     let outputs = temp_dir("release-gate-system-python");
 
     for (script, args) in release_python_steps(&outputs) {
-        let output = run_with(&interpreter, script, &args, None);
-        assert!(output.status.success(), "{}", describe(script, &output));
+        let output = run_with(&interpreter, &script, &args, None);
+        assert!(output.status.success(), "{}", describe(&script, &output));
     }
 
     fs::remove_dir_all(&outputs).expect("remove system-python output directory");

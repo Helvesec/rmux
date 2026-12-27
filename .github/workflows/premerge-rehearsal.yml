@@ -77,7 +77,7 @@ jobs:
             *) exit 1 ;;
           esac
           test "$GITHUB_EVENT_NAME" = workflow_dispatch
-          test "$GITHUB_REF" = refs/heads/release/0.11.0
+          test "$GITHUB_REF" = refs/heads/release/0.11.1
           test "$GITHUB_SHA" = "$RMUX_EXPECTED_SOURCE_SHA"
           test "$GITHUB_RUN_ATTEMPT" = 1
 

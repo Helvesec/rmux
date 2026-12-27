@@ -210,6 +210,12 @@ pub(crate) struct PipePaneArgs {
 
 #[derive(Debug, Clone, Args)]
 pub(crate) struct RespawnPaneArgs {
+    /// Run COMMAND and arguments directly on a fresh PTY (ConPTY on Windows).
+    /// Requires an exited pane, preserves its ID and enables remain-on-exit.
+    /// Use -- before COMMAND. Cannot be combined with -k or -t.
+    #[arg(long, value_name = "SESSION:%ID", allow_hyphen_values = true,
+          conflicts_with_all = ["kill", "target"], requires = "command")]
+    pub(crate) isolated: Option<rmux_core::command_parser::IsolatedPane>,
     #[arg(short = 'c', allow_hyphen_values = true)]
     pub(crate) start_directory: Option<PathBuf>,
     #[arg(short = 'e')]

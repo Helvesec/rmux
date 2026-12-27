@@ -139,6 +139,9 @@ const EXECUTE_BIT_MODES_THAT_RUN_NOTHING: &[(&str, usize)] = &[
         2,
     ),
     ("src/cli/diagnose_tests.rs", 1),
+    ("src/tiny_main/tests/new_session_connection.rs", 1),
+    ("src/tiny_main/tests/source_file_input.rs", 1),
+    ("tests/acceptance_cli_matrix.rs", 1),
     ("tests/apt_repository_safety_spec.rs", 1),
     ("tests/cli_surface.rs", 1),
     ("tests/common/cli.rs", 2),
@@ -146,6 +149,7 @@ const EXECUTE_BIT_MODES_THAT_RUN_NOTHING: &[(&str, usize)] = &[
     ("tests/race_bootstrap.rs", 6),
     ("tests/socket_dropin.rs", 2),
     ("tests/unix_default_config_identity.rs", 1),
+    ("tests/unix_startup_config_acceptance.rs", 1),
     ("xtask/src/msrv/context_tests.rs", 1),
     // A file whose mode only Git reads.
     ("tests/release_proof_adversarial_spec.rs", 1),
@@ -270,4 +274,34 @@ fn every_program_a_test_writes_goes_through_the_executable_fixture_writer() {
          and list in EXECUTE_BIT_MODES_THAT_RUN_NOTHING only what runs nothing:\n{}",
         mismatches.join("\n")
     );
+}
+
+/// Directory exceptions are exact counts, not permission to write programs.
+#[test]
+fn directory_mode_inventory_still_rejects_programs_outside_the_writer() {
+    let root = fixture_root("mode-inventory");
+    let tests = root.join("tests");
+    fs::create_dir_all(&tests).expect("create scanner fixtures");
+    let listed_path = "tests/acceptance_cli_matrix.rs";
+    let directory = format!("fs::DirBuilder::new().mode({}).create(&root)?;\n", "0o700");
+    let program = format!(
+        "fs::write(&tool, b\"#!/bin/sh\\nexit 0\\n\")?;\n\
+         fs::set_permissions(&tool, fs::Permissions::from_mode({}))?;\n",
+        "0o700"
+    );
+    fs::write(root.join(listed_path), &directory).expect("write directory fixture");
+    let listed: BTreeMap<_, _> = EXECUTE_BIT_MODES_THAT_RUN_NOTHING.iter().copied().collect();
+    let mut found = BTreeMap::new();
+    count_test_execute_bit_modes(&root, &root, &mut found);
+    assert_eq!(found[listed_path], listed[listed_path]);
+
+    fs::write(root.join(listed_path), format!("{directory}{program}"))
+        .expect("add a program to a listed source");
+    fs::write(tests.join("unlisted_program.rs"), &program).expect("write unlisted program");
+    found.clear();
+    count_test_execute_bit_modes(&root, &root, &mut found);
+    assert_eq!(found[listed_path], listed[listed_path] + 1);
+    assert_eq!(found["tests/unlisted_program.rs"], 1);
+    assert!(!listed.contains_key("tests/unlisted_program.rs"));
+    fs::remove_dir_all(root).expect("remove scanner fixtures");
 }

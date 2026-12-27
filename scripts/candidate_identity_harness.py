@@ -3,9 +3,9 @@ import hashlib
 import json
 from pathlib import Path
 
-HEAD = 'd2977a2ff564249d75dcbb53f73912af9fbcebe9'
+HEAD = '2ccbfde5f77d213c424bc8ecaaa80415ecbc5b4d'
 SCRIPT_SHA256 = 'f99fa4b8ec57ce742baafe205bddf83542f701543d4e17bb122841ea20941a17'
-MANIFEST_SHA256 = '42eace034eece187fd92df8a544a887733042f4c0ab09a194235a18a570f5295'
+MANIFEST_SHA256 = 'fc6741b4027f457ab79d9b5e869557482dc8c63edc77fadedb9a072e4cc008c6'
 
 
 def validate(g, script, script_sha256, candidate_head):

@@ -21,7 +21,7 @@ class ConsumerDeclarationTests(unittest.TestCase):
         cls.repo = Path(tempfile.mkdtemp(dir=audit))
         git(cls.repo, 'init', '-q')
         git(cls.repo, 'config', 'user.name', 'Sidney Sissaoui')
-        git(cls.repo, 'config', 'user.email', 'shideneyu@gmail.com')
+        git(cls.repo, 'config', 'user.email', 'fixture@example.invalid')
         for name, text in {
             'Cargo.toml': '[package]\nname="fixture"\nversion="0.1.0"\nedition="2021"\n',
             'src/lib.rs': '',
@@ -104,6 +104,77 @@ class ConsumerDeclarationTests(unittest.TestCase):
             add_consumer(admitted, self.row)
         undeclared = add_consumer(admitted, dict(self.row, consumer='tests/undeclared.rs:mod'))
         self.assertNotEqual(admitted, undeclared)
+
+
+class LinuxGnuAdmissionTests(unittest.TestCase):
+    """The authorized new group is one sealed transition, never a wider consumer rule."""
+    EPOCH = 'D570-39119d50-linux-gnu-common'
+    CONDITION = {'all': ['target_env = "gnu"', 'target_os = "linux"']}
+    GROUP = dict(role='tests', module_dir='tests/common', condition=CONDITION,
+                 ancestry=[True, CONDITION], consumers=['tests/pane_memory_release.rs:mod'])
+
+    def transition(self):
+        import relocation_chain as chain
+        from model import digest
+        registry = json.loads(Path(chain.__file__).with_name('proof-epochs-d570.json').read_bytes())
+        proof, = [row for row in registry['entries'] if row['epoch'] == self.EPOCH]
+        entry, = [row for row in chain.semantic_activations() if row['proof_epoch'] == self.EPOCH]
+        self.assertEqual(entry['revision'], '39119d50baf1d9dff678256c530e54cadc616edb')
+        self.assertEqual(entry['proof_sha256'], proof['sha256'])
+        self.assertEqual(proof['sha256'], digest(canonical(
+            {k: v for k, v in proof.items() if k != 'sha256'}).encode()))
+        self.assertEqual(chain.PROOF_ROOTS[-1], proof['sha256'])
+        self.assertEqual(entry['consumer_additions'], [])
+        return proof
+
+    def test_only_exact_linux_gnu_group_is_added(self):
+        proof = self.transition()
+        old, = proof['semantic_removals']
+        new, = proof['semantic_additions']
+        self.assertEqual(old['count'], 1)
+        self.assertEqual(new['count'], 1)
+        self.assertEqual(new['key'][:2], old['key'][:2])
+        self.assertEqual(old['key'][0], 'tests/common/mod.rs')
+        self.assertEqual(len(old['key'][2]), 3)
+        self.assertEqual(len(new['key'][2]), 4)
+        self.assertEqual([g for g in new['key'][2] if g not in old['key'][2]], [self.GROUP])
+        self.assertEqual([g for g in new['key'][2] if g != self.GROUP], old['key'][2])
+
+    def test_wider_conditions_and_false_identities_still_refuse(self):
+        import copy
+        from collections import Counter
+        from relocation_chain import validate_descendant
+        proof = self.transition()
+        item, = proof['semantic_additions']
+        path, attribute, groups = item['key']
+        row = dict(path=path, counts={'tests': 1}, physical_lines=1,
+                   semantic_attributes=[attribute], consumers=groups)
+        admitted = Counter({canonical(item['key']): 1})
+        record = dict(sizes=[], after={})
+        validate_descendant(dict(files=[row]), {path: {}}, record, admitted)
+        mutations = [dict(condition=c) for c in (True, 'unix', 'target_os = "linux"',
+                     'target_env = "gnu"', {'any': self.CONDITION['all']})]
+        mutations += [dict(ancestry=[self.CONDITION]), dict(role='production'),
+                      dict(module_dir='tests/other'), dict(consumers=[]),
+                      dict(consumers=['tests/other.rs:mod']),
+                      dict(consumers=self.GROUP['consumers'] + ['tests/other.rs:mod'])]
+        for mutation in mutations:
+            with self.subTest(mutation=mutation):
+                changed = copy.deepcopy(row)
+                group = next(g for g in changed['consumers'] if g == self.GROUP)
+                group.update(mutation)
+                with self.assertRaisesRegex(ValueError, 'descendant semantic attribute/cfg/consumer identity differs'):
+                    validate_descendant(dict(files=[changed]), {path: {}}, record, admitted)
+
+    def test_altered_activation_cannot_self_certify(self):
+        import copy
+        import relocation_chain as chain
+        self.transition()
+        changed = copy.deepcopy(chain.SEMANTIC_ACTIVATIONS)
+        changed[-1]['revision'] = '0' * 40
+        with patch.object(chain, 'SEMANTIC_ACTIVATIONS', changed):
+            with self.assertRaisesRegex(ValueError, 'altered semantic activation'):
+                chain.semantic_activations()
 
 
 if __name__ == '__main__':

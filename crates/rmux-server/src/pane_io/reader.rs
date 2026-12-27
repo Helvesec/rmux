@@ -362,9 +362,18 @@ async fn read_pane_output(
     let pane_reader = open_pane_writer(pane_master)?;
     let mut buffer = vec![0_u8; READ_BUFFER_SIZE];
     let mut readiness = PaneReadinessState::default();
-    let mut read_bytes_since_heap_trim = 0_usize;
     let mut sustained_reads = SustainedReadCoalescer::default();
     let mut activity_alert_throttle = PaneActivityAlertThrottle::default();
+    // Order each probe with display and publication probes under the same
+    // transcript lock. An admission wait can outlast a foreground handoff.
+    let sample_foreground = || {
+        let mut transcript = transcript.lock_for_output_mutation();
+        let group = rmux_os::process::unix::foreground_pid(pane_reader.get_ref().as_fd());
+        if pane_output.accepts_generation(generation) {
+            transcript.observe_foreground_group(group);
+        }
+        group
+    };
 
     loop {
         if !pane_output
@@ -374,8 +383,6 @@ async fn read_pane_output(
             return Ok(());
         }
         let bytes_read = read_from_pane(&pane_reader, &mut readiness, &mut buffer).await?;
-        let foreground_group =
-            rmux_os::process::unix::foreground_pid(pane_reader.get_ref().as_fd());
         if bytes_read == 0 {
             if readiness.startup_eio_exhausted() {
                 warn!(
@@ -398,8 +405,13 @@ async fn read_pane_output(
             return Ok(());
         }
 
+        let foreground_group = sample_foreground();
+        #[cfg(test)]
+        foreground_first_report_tests::handoff_after_read(pane_reader.get_ref(), foreground_group);
+
         let sustained_small_reads = sustained_reads.should_yield(bytes_read);
 
+        let mut foreground = ForegroundReads::first(foreground_group);
         let mut bytes = Vec::with_capacity(bytes_read.saturating_mul(4));
         bytes.extend_from_slice(&buffer[..bytes_read]);
         let mut batch_reads = 1_usize;
@@ -408,6 +420,7 @@ async fn read_pane_output(
                 match try_read_available_from_pane(&pane_reader, &mut buffer)? {
                     Some(0) | None => break,
                     Some(next_read) => {
+                        foreground.record(bytes.len(), sample_foreground());
                         batch_reads = batch_reads.saturating_add(1);
                         bytes.extend_from_slice(&buffer[..next_read]);
                         if next_read < PANE_READ_BATCH_TRIGGER_BYTES
@@ -435,10 +448,7 @@ async fn read_pane_output(
                 status_terminal: Some(pane_reader.get_ref()),
                 emit_no_bell_alert,
             },
-            PaneReadBatch {
-                bytes,
-                foreground_group,
-            },
+            PaneReadBatch { bytes, foreground },
             published_bytes >= PANE_BLOCKING_PARSE_MIN_BYTES || sustained_small_reads,
         )
         .await?;
@@ -446,11 +456,6 @@ async fn read_pane_output(
         write_parser_replies_to_pane(&pane_reader, replies).await?;
         if !pane_output.wait_for_control_admission(generation).await {
             return Ok(());
-        }
-        read_bytes_since_heap_trim = read_bytes_since_heap_trim.saturating_add(published_bytes);
-        if read_bytes_since_heap_trim >= PANE_READ_BYTES_BEFORE_HEAP_TRIM {
-            read_bytes_since_heap_trim = 0;
-            maybe_trim_process_heap_after(PANE_READ_BYTES_BEFORE_HEAP_TRIM);
         }
         // Ring consumers must copy this publication before another ready PTY
         // batch can rotate it away. A short, unsaturated burst can fill the
@@ -474,6 +479,12 @@ fn read_pane_output_blocking(
     pane_alert_callback: Option<PaneAlertCallback>,
     pane_exit_callback: Option<PaneExitCallback>,
 ) -> io::Result<()> {
+    // Inspect the effective API after spawn fallbacks, not the passthrough
+    // label: system ConPTY can still consume ST. The companion keeps its
+    // existing parser semantics, as do synthetic publications and Unix PTYs.
+    transcript
+        .lock_for_output_mutation()
+        .set_system_conpty_output(pane_master.uses_system_conpty());
     let pane_reader = pane_master.into_io();
     let mut buffer = vec![0_u8; READ_BUFFER_SIZE];
 
@@ -526,7 +537,6 @@ mod transcript_policy_tests;
 mod program_status_tests;
 
 #[cfg(all(test, unix))]
-#[path = "reader/foreground_first_report_tests.rs"]
 mod foreground_first_report_tests;
 
 #[cfg(test)]
@@ -546,11 +556,6 @@ mod rqss_tests;
 
 #[cfg(test)]
 mod rqm_tests;
-
-#[cfg(unix)]
-mod heap_trim;
-#[cfg(unix)]
-use heap_trim::{maybe_trim_process_heap_after, PANE_READ_BYTES_BEFORE_HEAP_TRIM};
 
 #[cfg(all(test, unix))]
 mod rename_admission_tests;

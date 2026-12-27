@@ -239,8 +239,12 @@ pub(super) fn run_new_session(
     original_args: &[OsString],
     socket_path: &Path,
     request: NewSessionExtRequest,
+    command_connection: &mut TinyCommandConnection,
 ) -> Result<i32, String> {
-    let mut connection = connect_with_validated_startup(socket_path)?;
+    let mut connection = match command_connection.take_reusable(socket_path) {
+        Some(connection) => connection,
+        None => connect_with_validated_startup(socket_path)?,
+    };
 
     let response = connection.new_session_extended(request);
     if response_needs_full_helper(&response, RetryPolicy::DecodeOnly) {

@@ -85,6 +85,9 @@ impl RequestHandler {
                 .expect("attached client checked above");
             if let Some(size_sequence) = size_sequence {
                 active.set_declared_client_size(size);
+                if let Some(prompt) = active.prompt.as_mut() {
+                    prompt.resize_completion_menu(size);
+                }
                 active.client_pixels = geometry.pixels;
                 active.size_sequence = size_sequence;
             }
@@ -181,39 +184,6 @@ impl RequestHandler {
                 }
             }
             state.set_attached_terminal_geometry(&resized_session, geometry);
-        }
-        // Reconcile before the resize redraw, using the same capacity as input
-        // and rendering. Keep the initial client-size capture independent of state.
-        {
-            let state = self.state.lock().await;
-            let mut active_attach = self.active_attach.lock().await;
-            if state
-                .sessions
-                .session(&resized_session)
-                .is_some_and(|session| session.id() == resized_session_id)
-            {
-                if let Some(active) = active_attach.by_pid.get_mut(&attach_pid).filter(|active| {
-                    active.session_name == resized_session
-                        && active.session_id == resized_session_id
-                        && expected_identity.is_none_or(|identity| identity.matches_active(active))
-                        && !active.closing.load(std::sync::atomic::Ordering::SeqCst)
-                }) {
-                    if let Some(prompt) = active.prompt.as_mut() {
-                        let status = state
-                            .options
-                            .resolve(Some(&resized_session), rmux_proto::OptionName::Status);
-                        prompt.reconcile_completion_menu(
-                            crate::status_lines::prompt_completion_menu_height(
-                                active.client_size,
-                                crate::status_lines::status_line_count(
-                                    status,
-                                    active.client_size.rows,
-                                ),
-                            ),
-                        );
-                    }
-                }
-            }
         }
         if let Some(identity) = expected_identity {
             let current = {

@@ -102,8 +102,8 @@ python3 -B -m unittest discover -s scripts/release -p 'test_publication*.py'
 ```
 
 These fixtures cover stable and RC references across the major-one line,
-out-of-contract references, signature validation boundaries and topological
-publication arguments. Cryptographic verification and Cargo execution are
+out-of-contract references, signature validation boundaries and workspace
+selection and publication order. Cryptographic verification and Cargo execution are
 substituted in the fixtures. Record this as an inert check; the actual Cargo
 rehearsal, native gates and rehearsal with production identities remain unplayed
 until each has its own execution evidence.
@@ -114,10 +114,13 @@ dev-dependency that declares a version is also an edge: Cargo keeps it in the
 packaged manifest and resolves it on crates.io, so its crate is published first.
 Only a path-only dev-dependency is excluded, because Cargo strips it. The
 candidate crate set then checks every packaged manifest: a workspace crate that
-it names must precede it in the order. It reuses `publish-crate-set.py` for clean exact-SHA checkout validation
-and the Cargo publication arguments. Every selected crate is invoked once, in
-topological order, as `cargo publish --dry-run --locked --package NAME`. It has
-no live publication option and never calls the publisher's registry writer.
+it names must precede it in the order. The harness reuses the clean exact-SHA
+checkout validation from `publish-crate-set.py`. It runs
+`cargo package --workspace --exclude xtask --locked` followed by
+`cargo publish --dry-run --workspace --exclude xtask --locked`, excluding all
+non-publishable members discovered in the workspace. Cargo can then resolve
+unpublished workspace dependencies together. The release writer still publishes
+one crate at a time in dependency order.
 
 Cargo receives fresh HOME/USERPROFILE and CARGO_HOME directories, private target
 and temporary directories, no inherited tokens, SSH agent or Rust wrappers, and
@@ -131,24 +134,21 @@ be read to resolve dependencies. No registry, GitHub, tag, or release write is
 part of this phase.
 
 Retain `publication-dry-run.json` and `logs/*.log`. The JSON binds source SHA,
-reference, package version, Cargo path, graph, command and exit code per crate.
-An ordinary crate failure is recorded and the remaining crates are attempted;
-the harness exits nonzero after the complete population. An infrastructure or
-space failure marks the report `interrupted` and leaves evidence in place.
+reference, package version, Cargo path and graph. Each entry in `workspace_steps`
+records a command, its exit code and its log. Crates in `results` share the
+last workspace step's verdict. On failure, the harness stops and exits nonzero.
+Use the failing step's log to diagnose the cause. An infrastructure or space
+failure marks the report `interrupted` and leaves evidence in place.
 Recheck source cleanliness after Cargo verification.
 
-Space checks occur before and after each crate: stop below **35 GiB free** or
+Space checks occur before and after each workspace command. Stop below **35 GiB free** or
 above **6 GiB** in the private rehearsal target. Monitor disk while a Cargo
 command is running and interrupt if either bound is crossed; never delete
 another target or credentials to continue. Full build admission requires at
 least 24 GiB available after the host's reserved capacity.
 
-Unpublished internal dependencies can fail verification even in topological
-order: a dry-run does not upload its predecessor. Keep the actual Cargo error
-and failing crate as a causal observation. Do not publish a predecessor, add
-`--no-verify`, edit dependency expectations, or claim the population passed.
-Resolve first-publication policy before real publication; keep the local
-observation separate from the RC rehearsal acceptance.
+Do not publish a predecessor, add `--no-verify` or edit dependency expectations
+to make a rehearsal pass. Keep local evidence separate from RC acceptance.
 
 ## Candidate rehearsal
 
@@ -182,18 +182,22 @@ before publication. Do not promote an RC manifest as a different stable referenc
 
 If the canonical set introduces a new crate name, agree on first-publication
 authority before approving any upload. Trusted Publishing cannot create the
-name. Never publish `rmux-bootstrap` ahead of its workspace dependencies.
+name. Never publish a new crate ahead of its workspace dependencies.
 
 For authorized onboarding, wait for the stable publication receipt, then use
-the receipt-bound source, Cargo toolchain and canonical crate set. Follow its
-`publish_order` through the new name: dry-run each package, compare its
-generated archive hash against the manifest, then publish and redownload it
-before advancing. Skip an existing version only if its bytes match. Stop on
-any mismatch. Configure Trusted Publishing for the new name, revoke the
-onboarding credential and resume the regular writer; it verifies existing
-bytes and completes the remaining packages. Never run two writers concurrently.
-If authority, receipt or hashes are missing, defer the whole channel before
-the first upload. Local rehearsal does not grant registry authority.
+the receipt-bound source, Cargo toolchain and canonical crate set. If authority,
+receipt or hashes are missing, defer the whole channel before the first upload.
+Local rehearsal does not grant registry authority.
+
+Never run two writers concurrently. Keep the regular writer on hold during
+onboarding. Follow the manifest's `publish_order` through the last new name.
+Skip an existing version only if its bytes match the canonical archive. For
+missing versions, dry-run each package, compare its generated archive hash
+against the manifest, then publish and redownload it before advancing.
+Verify the downloaded bytes against the same hash. Stop on any mismatch.
+Configure Trusted Publishing for each new name, revoke the onboarding credential
+and resume the regular writer. It verifies existing bytes and completes the
+remaining packages.
 
 Use a clean `main` checkout at the final candidate SHA. First inspect the
 promotion plan (it reads authenticated GitHub metadata, so it is **not** the

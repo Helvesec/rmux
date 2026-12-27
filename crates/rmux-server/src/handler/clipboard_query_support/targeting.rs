@@ -40,7 +40,6 @@ pub(super) fn resolve_pending_clipboard_target(
                 && active.session_id == pending.attach.session_id()
                 && !active.suspended
                 && !active.closing.load(Ordering::SeqCst)
-                && !active.render_stream
                 && active.can_write
                 && !active.flags.contains(ClientFlags::READONLY)
                 && !active.clipboard_queries_desynchronized
@@ -61,7 +60,6 @@ pub(super) fn most_recent_clipboard_attach(
             .filter(|(_, active)| {
                 !active.suspended
                     && !active.closing.load(Ordering::SeqCst)
-                    && !active.render_stream
                     && active.can_write
                     && !active.flags.contains(ClientFlags::READONLY)
                     && !active.clipboard_queries_desynchronized

@@ -1,5 +1,8 @@
 #![cfg(windows)]
 
+#[path = "support/private_endpoint.rs"]
+mod private_endpoint;
+
 use std::error::Error;
 use std::io;
 use std::process::{Command, Output, Stdio};
@@ -127,7 +130,15 @@ struct AttachGuard {
 impl AttachGuard {
     fn spawn(label: &str, session: &str) -> Result<Self, Box<dyn Error>> {
         let child = ChildCommand::new(rmux_binary())
-            .args(["-L", label, "attach-session", "-t", session])
+            .args([
+                "-L",
+                label,
+                "-S",
+                &private_endpoint::socket_path(label),
+                "attach-session",
+                "-t",
+                session,
+            ])
             .size(TerminalSize::new(100, 30))
             .spawn()?;
         wait_for_attach_client(label, session, ATTACH_READY_TIMEOUT)?;
@@ -371,7 +382,7 @@ fn wait_for_child_exit(child: &mut SpawnedPty, timeout: Duration) -> bool {
 
 fn rmux_command(label: &str) -> Command {
     let mut command = Command::new(rmux_binary());
-    command.args(["-L", label]);
+    command.args(["-L", label, "-S", &private_endpoint::socket_path(label)]);
     command
 }
 

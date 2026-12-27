@@ -2,9 +2,9 @@ name: PowerPC without 64-bit atomics
 
 on:
   push:
-    branches: [main, release/0.11.0]
+    branches: [main, release/0.11.1]
   pull_request:
-    branches: [main, release/0.11.0]
+    branches: [main, release/0.11.1]
   workflow_dispatch:
 
 permissions:

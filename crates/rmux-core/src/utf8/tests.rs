@@ -29,6 +29,16 @@ fn utf8_config_with(codepoint_widths: &[&str], vs16_wide: bool) -> Utf8Config {
 }
 
 #[test]
+fn status_literal_hash_uses_the_configured_hash_width() {
+    let config = utf8_config_with(&["U+0023=2"], true);
+    let status = config.clone().with_status_literal_hash();
+    assert_eq!(text_width("a\0b", &status), text_width("a#b", &config));
+    assert_eq!(text_width("a\0b", &status), 4);
+    assert_eq!(text_width("a\0b", &config), 3);
+    assert_eq!(status.clone().with_status_literal_hash(), status);
+}
+
+#[test]
 fn codepoint_width_overrides_accept_ranges_and_literal_characters() {
     let config = utf8_config_with(&["U+8868=1", "🧪=1", "U+1F600-U+1F64F=1"], true);
 

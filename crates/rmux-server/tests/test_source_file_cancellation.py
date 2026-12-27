@@ -85,19 +85,31 @@ class SourceFileCancellation(unittest.TestCase):
             child.stdin.write(text.encode())
             child.stdin.close()
             child.stdin = None
+        elif route == 'pull':
+            child = self.spawn('source-file', str(config), stdin=subprocess.PIPE)
+            # Keep the pipe open until new-pane has created its input pane.
+            # Eager stdin reads would block before the second pane exists.
+            deadline = time.monotonic() + 5
+            while len(self.success('list-panes', '-F', '#{pane_id}').splitlines()) < 2:
+                self.assertIsNone(child.poll(), 'source exited before stdin demand')
+                self.assertLess(time.monotonic(), deadline, 'input pane never created')
+                time.sleep(.02)
+            self.assertEqual(self.run_cli('show-environment', '-g', 'ENTERED')[0], 1)
+            child.stdin.close()
+            child.stdin = None
+        elif route == 'input':
+            payload = self.directory / 'input.bin'
+            payload.write_bytes(b'payload\x00\xff\n')
+            with payload.open('rb') as redirected:
+                child = self.spawn('source-file', str(config), stdin=redirected)
         else:
-            child = self.spawn('source-file', str(config),
-                               stdin=subprocess.PIPE if route == 'pull' else subprocess.DEVNULL)
-            if route == 'pull':
-                # A foreground consumer reads EOF, then the source reaches its gate.
-                child.stdin.close()
-                child.stdin = None
+            child = self.spawn('source-file', str(config))
         self.wait_for_marker()
         self.assertIsNone(child.poll(), 'source must still be pending')
         return child
 
     def check_disconnect(self, route):
-        text = ('new-pane -dI\n' if route == 'pull' else '')
+        text = ('new-pane -dI\n' if route in ('input', 'pull') else '')
         text += ('set-environment -g ENTERED yes\nwait-for gate\n'
                  'set-environment -g AFTER_DISCONNECT yes\n')
         child = self.source(text, route)
@@ -116,6 +128,9 @@ class SourceFileCancellation(unittest.TestCase):
 
     def test_file_disconnect_cancels_after_reading_stdin(self):
         self.check_disconnect('pull')
+
+    def test_file_disconnect_cancels_after_consuming_redirected_stdin(self):
+        self.check_disconnect('input')
 
     def test_code_stdin_disconnect_still_cancels(self):
         self.check_disconnect('stdin')

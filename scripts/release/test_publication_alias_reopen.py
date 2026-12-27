@@ -13,8 +13,8 @@ class PublicationAliasReopenTest(fixture.PublicationInertAliasTest):
     def assert_reopen_blocked(self, boundary):
         expected = {
             "metadata": [],
-            "first-publish": ["metadata"],
-            "second-publish": ["metadata", "publish"],
+            "package": ["metadata"],
+            "publish": ["metadata", "package"],
         }[boundary]
         for name in ("config", "config.toml"):
             with self.subTest(boundary=boundary, name=name):
@@ -44,18 +44,19 @@ class PublicationAliasReopenTest(fixture.PublicationInertAliasTest):
                     report = json.loads((self.args.target_dir /
                                          "publication-dry-run.json").read_text())
                     self.assertEqual(report["status"], "interrupted")
-                    self.assertEqual([item["name"] for item in report["results"]],
-                                     ["a"] if boundary == "second-publish" else [])
+                    self.assertEqual(report["results"], [])
+                    self.assertEqual([step["command"][1] for step in report["workspace_steps"]],
+                                     expected[1:])
             config.unlink()
 
     def test_inline_reopen_is_refused_before_metadata(self):
         self.assert_reopen_blocked("metadata")
 
-    def test_inline_reopen_is_refused_before_first_publish(self):
-        self.assert_reopen_blocked("first-publish")
+    def test_inline_reopen_is_refused_before_package(self):
+        self.assert_reopen_blocked("package")
 
-    def test_inline_reopen_is_refused_before_second_publish(self):
-        self.assert_reopen_blocked("second-publish")
+    def test_inline_reopen_is_refused_before_publish(self):
+        self.assert_reopen_blocked("publish")
 
     def test_only_one_explicit_table_and_assignment_are_allowed(self):
         invalid = [

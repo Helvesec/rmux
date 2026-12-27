@@ -1,7 +1,9 @@
+use std::fs::File;
 use std::io::{self, Read, Write};
-use std::os::fd::AsRawFd;
+use std::os::fd::{AsRawFd, OwnedFd};
+use std::os::unix::net::UnixStream;
 use std::path::Path;
-use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
+use std::process::{Child, ChildStdin, Command, Stdio};
 
 use rustix::event::{PollFd, PollFlags};
 use serde_json::{json, Value};
@@ -14,7 +16,7 @@ const MAX_REPLY: usize = 32768;
 pub(super) struct Oracle {
     child: Child,
     input: ChildStdin,
-    output: ChildStdout,
+    output: File,
     request: Vec<u8>,
     written: usize,
     response: Vec<u8>,
@@ -36,16 +38,29 @@ impl Oracle {
     }
 
     pub(super) fn spawn(command: &mut Command) -> io::Result<Self> {
+        Self::spawn_with_output(command, None)
+    }
+
+    fn spawn_with_output(
+        command: &mut Command,
+        stream: Option<(File, UnixStream)>,
+    ) -> io::Result<Self> {
+        let (reader, stdout) = match stream {
+            Some((reader, writer)) => (Some(reader), Stdio::from(OwnedFd::from(writer))),
+            None => (None, Stdio::piped()),
+        };
         let mut child = command
             .env_remove("NODE_OPTIONS")
             .env_remove("NODE_PATH")
             .stdin(Stdio::piped())
-            .stdout(Stdio::piped())
+            .stdout(stdout)
             .stderr(Stdio::null())
             .spawn()
             .map_err(|error| io::Error::new(error.kind(), format!("{PREREQUISITE}: {error}")))?;
         let input = child.stdin.take().expect("piped stdin");
-        let output = child.stdout.take().expect("piped stdout");
+        let output = reader.unwrap_or_else(|| {
+            File::from(OwnedFd::from(child.stdout.take().expect("piped stdout")))
+        });
         let oracle = Self {
             child,
             input,
@@ -62,7 +77,7 @@ impl Oracle {
             rows: Vec::new(),
         };
         for fd in [oracle.input.as_raw_fd(), oracle.output.as_raw_fd()] {
-            // SAFETY: these are live owned pipe descriptors, not shared PTYs.
+            // SAFETY: these are live owned descriptors, not shared PTYs.
             let flags = unsafe { libc::fcntl(fd, libc::F_GETFL) };
             if flags == -1
                 || unsafe { libc::fcntl(fd, libc::F_SETFL, flags | libc::O_NONBLOCK) } == -1

@@ -14,6 +14,7 @@ use super::pane_alert_coalescer::{flush_delay, pause_before_flush_dispatch};
 use crate::pane_io::{PaneAlertCallback, PaneAlertEvent, PaneEffectSink};
 use crate::pane_state_journal::PaneStateChange;
 
+mod copy_messages;
 mod prepare;
 mod window_renames;
 
@@ -30,6 +31,7 @@ pub(in crate::handler) struct PreparedPaneAlertEvent {
     identity: StablePaneAlertIdentity,
     inactive_refresh_sessions: Vec<SessionId>,
     clipboard_writes: Vec<Vec<u8>>,
+    local_clipboard: Vec<rmux_os::clipboard::ClipboardDestination>,
     lifecycle_events: Vec<UnsequencedLifecycleEvent>,
     alert_flags: Option<AlertFlags>,
 }
@@ -385,6 +387,11 @@ impl RequestHandler {
             // tmux stores an inbound OSC 52 write before queuing the
             // pane-set-clipboard hook, so the hook can observe the new buffer.
             for content in prepared.clipboard_writes {
+                self.application_clipboard
+                    .write(&prepared.local_clipboard, &content)
+                    .await;
+                self.report_application_copy(&prepared.identity, &content)
+                    .await;
                 let _ = self.store_buffer(None, content).await;
             }
             // Buffer storage publishes its own lifecycle events. Do not reserve

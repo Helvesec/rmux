@@ -41,4 +41,40 @@
 {"path": "crates/rmux-pty/src/backend/windows/bounded_write/drain.rs", "introduced_commit": "0e293c1bf5105e51f20443d7a16a91c752aeb16a", "counts": {"production": 90}, "physical_lines": 90}
 {"path":"crates/rmux-server/tests/queue_inventory/python.rs","introduced_commit":"c0be533ceb60a28e8d1248f36a14eb1a392df72d","counts":{"tests":96},"physical_lines":96}
 {"path":"crates/rmux-server/tests/queue_inventory/python_tests.rs","introduced_commit":"c0be533ceb60a28e8d1248f36a14eb1a392df72d","counts":{"tests":141},"physical_lines":141}
-{"path": "src/tiny_main/tests/runtime_alias_perf.rs", "introduced_commit": "e7191cb1dfb290e0d5e1bba40e17666b77784f34", "counts": {"tests": 334}, "physical_lines": 334}
+{"path": "crates/rmux-client/src/connection/capabilities_tests.rs", "introduced_commit": "c2f0cbdfaa8b59381ef6d924d0a4127b286fea5f", "counts": {"tests": 162}, "physical_lines": 162}
+{"path": "src/tiny_main/tests/runtime_alias_perf.rs", "introduced_commit": "c2f0cbdfaa8b59381ef6d924d0a4127b286fea5f", "counts": {"tests": 240}, "physical_lines": 240}
+{"path":"crates/rmux-core/src/input/graphics_query.rs","introduced_commit":"8e63045a61794ed47c5f9528936a815580fede0c","counts":{"production":18,"tests":51},"physical_lines":69}
+{"path":"crates/rmux-os/src/clipboard.rs","introduced_commit":"6c44777894c791170bc0c4cd4957d89142c652d2","counts":{"production":112,"tests":29},"physical_lines":141}
+{"path":"crates/rmux-os/src/clipboard/windows.rs","introduced_commit":"6c44777894c791170bc0c4cd4957d89142c652d2","counts":{"production":68},"physical_lines":68}
+{"path":"crates/rmux-os/src/terminal/recovery.rs","introduced_commit":"aad62c078938b05cc416f89e65c47019651e1227","counts":{"production":12,"tests":2},"physical_lines":14}
+{"path":"crates/rmux-os/src/terminal/recovery/linux.rs","introduced_commit":"aad62c078938b05cc416f89e65c47019651e1227","counts":{"production":137},"physical_lines":137}
+{"path":"crates/rmux-os/src/terminal/recovery/tests.rs","introduced_commit":"aad62c078938b05cc416f89e65c47019651e1227","counts":{"tests":20},"physical_lines":20}
+{"path":"crates/rmux-os/src/terminal/recovery/unsupported.rs","introduced_commit":"aad62c078938b05cc416f89e65c47019651e1227","counts":{"production":14},"physical_lines":14}
+{"path":"crates/rmux-server/src/handler/alert_support/pane_events/copy_messages.rs","introduced_commit":"1825d65ef71b143512d5f09e5a0f6673e32434cf","counts":{"production":48},"physical_lines":48}
+{"path":"crates/rmux-server/src/handler/application_clipboard.rs","introduced_commit":"6c44777894c791170bc0c4cd4957d89142c652d2","counts":{"production":72,"tests":17},"physical_lines":89}
+{"path":"crates/rmux-server/src/handler_alert_tests/application_clipboard.rs","introduced_commit":"6c44777894c791170bc0c4cd4957d89142c652d2","counts":{"tests":425},"physical_lines":425}
+{"path":"crates/rmux-server/src/handler_theme/sixel_tests.rs","introduced_commit":"8e63045a61794ed47c5f9528936a815580fede0c","counts":{"tests":131},"physical_lines":131}
+{"path":"crates/rmux-server/src/pane_io/terminal_recovery.rs","introduced_commit":"d85371bcea229cb105973f36edb4e7f64208473b","counts":{"production":25},"physical_lines":25}
+{"path":"crates/rmux-server/src/pane_io/tests/clipboard_refresh_gap.rs","introduced_commit":"11a1ca939f6c9b13219dadad5215849b790d5f9e","counts":{"tests":86},"physical_lines":86}
+{"path":"crates/rmux-server/src/pane_terminals/sixel.rs","introduced_commit":"8e63045a61794ed47c5f9528936a815580fede0c","counts":{"production":24},"physical_lines":24}
+{"path":"tests/attach_sigkill_restore.rs","introduced_commit":"d85371bcea229cb105973f36edb4e7f64208473b","counts":{"tests":289},"physical_lines":289}
+{"counts":{"production":150,"tests":49},"introduced_commit":"7387dc61b7b9fdbfbc479988c2013ef66c9fc33e","path":"crates/rmux-client/src/attach/policy.rs","physical_lines":199}
+{"counts":{"tests":408},"introduced_commit":"7387dc61b7b9fdbfbc479988c2013ef66c9fc33e","path":"crates/rmux-client/src/attach/unix/hardened_policy_tests.rs","physical_lines":408}
+{"counts":{"tests":119},"introduced_commit":"c9dedfb3d1ce8f06d11421e6905098526a3d317e","path":"crates/rmux-client/src/attach/unix/unlock_tests.rs","physical_lines":119}
+{"counts":{"tests":147},"introduced_commit":"7387dc61b7b9fdbfbc479988c2013ef66c9fc33e","path":"crates/rmux-client/src/attach/windows/hardened_action_tests.rs","physical_lines":147}
+{"counts":{"tests":104},"introduced_commit":"18a2c25067eaf0984f27b852d48f7f713d8101ab","path":"crates/rmux-server/src/exec_order_inventory_tests.rs","physical_lines":104}
+{"counts":{"production":85,"tests":64},"introduced_commit":"e8c4c6539ad20f20c3dc2a197d6c8fc51aa103cd","path":"crates/rmux-server/src/handler/attach_support/attached_flags.rs","physical_lines":149}
+{"counts":{"tests":597},"introduced_commit":"18a2c25067eaf0984f27b852d48f7f713d8101ab","path":"crates/rmux-server/src/hardened_exec_orders_tests.rs","physical_lines":597}
+{"counts":{"production":53,"tests":87},"introduced_commit":"e8c4c6539ad20f20c3dc2a197d6c8fc51aa103cd","path":"crates/rmux-server/src/pane_io/attach_control/exec_order.rs","physical_lines":140}
+{"counts":{"production":32,"tests":57},"introduced_commit":"7387dc61b7b9fdbfbc479988c2013ef66c9fc33e","path":"src/attach_policy.rs","physical_lines":89}
+{"counts":{"tests":45},"introduced_commit":"7387dc61b7b9fdbfbc479988c2013ef66c9fc33e","path":"src/tiny_main/tests/attach_policy.rs","physical_lines":45}
+{"counts":{"tests":475},"introduced_commit":"7387dc61b7b9fdbfbc479988c2013ef66c9fc33e","path":"tests/attach_read_only_hardening.rs","physical_lines":475}
+{"counts":{"tests":445},"introduced_commit":"45d0959dc4ec875f83b333d30d3ceb1141ceaa49","path":"src/tiny_main/tests/new_session_connection.rs","physical_lines":445}
+{"path":"crates/rmux-server/src/pane_io/tests/stalled_terminal.rs","introduced_commit":"277747f350da319bacbac77e6b079b27ceecb776","counts":{"tests":159},"physical_lines":159}
+{"path":"crates/rmux-server/src/handler/prompt_support/name_completion.rs","introduced_commit":"45705fc5ba5db448ac7a20ca8ae293216b9c4f12","counts":{"production":195},"physical_lines":195}
+{"path":"crates/rmux-server/src/handler_prompt_tests/completion.rs","introduced_commit":"45705fc5ba5db448ac7a20ca8ae293216b9c4f12","counts":{"tests":359},"physical_lines":359}
+{"path":"crates/rmux-server/src/renderer/status/prompt/completion.rs","introduced_commit":"45705fc5ba5db448ac7a20ca8ae293216b9c4f12","counts":{"production":64},"physical_lines":64}
+{"path":"crates/rmux-core/src/command_parser/isolated_pane.rs","introduced_commit":"497a18c55db80074e3eff12d07d85e6bbe472e5a","counts":{"production":46},"physical_lines":46}
+{"path":"tests/support/windows_cleanup.rs","introduced_commit":"09d45e05570ac1a4f6418fb946c2deee2f538a71","counts":{"tests":191},"physical_lines":191}
+{"path":"tests/support/windows_key.rs","introduced_commit":"5e076478fa7cbd3ebd9bd4c4682c1c07f4679ee7","counts":{"tests":235},"physical_lines":235}
+{"path":"tests/tmux_compat_surface_matrix/choose_client_rows.rs","introduced_commit":"02f7ecb2b88fda87b85a627bafdbb0b4566379e2","counts":{"tests":140},"physical_lines":140}

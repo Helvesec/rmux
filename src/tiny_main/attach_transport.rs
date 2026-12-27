@@ -32,6 +32,7 @@ pub(super) fn run_attach_session(
         request.target = Some(attach_resolved_session(response)?);
     }
     require_attach_terminal().map_err(str::to_owned)?;
+    let policy = attach_terminal_policy(&request);
 
     let attach_resize_geometry = connection
         .supports_capability(CAPABILITY_ATTACH_RESIZE_GEOMETRY)
@@ -72,26 +73,15 @@ pub(super) fn run_attach_session(
     match transition {
         AttachTransition::Upgraded(upgrade) => {
             let (stream, initial_bytes) = upgrade.into_parts();
+            let options = AttachTerminalOptions::new().with_policy(policy);
             #[cfg(unix)]
-            let attached = if attach_resize_geometry {
-                attach_terminal_with_initial_bytes_and_resize_geometry(stream, initial_bytes)
-            } else {
-                attach_terminal_with_initial_bytes(stream, initial_bytes)
-            };
+            let options = options.with_resize_geometry(attach_resize_geometry);
             #[cfg(windows)]
-            let attached = {
+            let options = {
                 let _ = attach_resize_geometry;
-                attach_terminal_with_initial_bytes_and_windows_console_key(
-                    stream,
-                    initial_bytes,
-                    attach_windows_console_key,
-                )
+                options.with_windows_console_key(attach_windows_console_key)
             };
-            #[cfg(all(not(unix), not(windows)))]
-            let attached = {
-                let _ = attach_resize_geometry;
-                attach_terminal_with_initial_bytes(stream, initial_bytes)
-            };
+            let attached = attach_terminal_with_options(stream, initial_bytes, options);
             match attached {
                 Ok(()) => Ok(0),
                 // tmux exits 1 after `[server exited]`; the banner is the whole report.

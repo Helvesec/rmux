@@ -93,6 +93,7 @@ impl TerminalSceneProjection {
         self.geometry
     }
 
+    #[cfg(feature = "web")]
     pub(super) fn has_floating_panes(&self) -> bool {
         self.scene
             .panes()
@@ -100,6 +101,7 @@ impl TerminalSceneProjection {
             .any(|pane| pane.layer() != ResolvedPaneLayer::Tiled)
     }
 
+    #[cfg(feature = "web")]
     pub(super) fn pane_ids_rear_to_front(&self) -> Vec<PaneId> {
         self.scene
             .panes()

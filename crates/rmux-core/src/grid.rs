@@ -10,6 +10,7 @@ use crate::style::Style;
 mod cell;
 mod history;
 mod history_bytes;
+mod history_rows;
 mod reflow;
 mod render;
 mod resize;
@@ -40,6 +41,7 @@ pub(crate) fn render_cell_state_ansi(
 }
 
 use history::{compacted_history, history_line_content_bytes};
+use history_rows::HistoryRows;
 
 /// Captured grid content rendered as logical lines.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -147,7 +149,7 @@ pub(crate) struct Grid {
     history_enabled: bool,
     history_stamp: i64,
     history_stamp_remaining: u16,
-    history: VecDeque<GridLine>,
+    history: HistoryRows,
     history_content_bytes: usize,
     visible: VecDeque<GridLine>,
 }
@@ -171,7 +173,7 @@ impl Grid {
             history_enabled: hlimit != 0,
             history_stamp: 0,
             history_stamp_remaining: 0,
-            history: VecDeque::new(),
+            history: HistoryRows::new(),
             history_content_bytes: 0,
             visible: (0..sy).map(|_| GridLine::new(sx)).collect(),
         }
@@ -553,7 +555,7 @@ impl Grid {
             .history
             .range(start..)
             .cloned()
-            .collect::<VecDeque<_>>();
+            .collect::<HistoryRows>();
         let history_content_bytes = retained.iter().map(history_line_content_bytes).sum();
         Self {
             sx: self.sx,

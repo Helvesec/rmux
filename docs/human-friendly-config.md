@@ -121,19 +121,35 @@ To avoid an external command entirely, `set-clipboard on` routes copies to the
 outer terminal over OSC 52 instead; that payload is base64, so it is immune to
 code pages end to end.
 
-`set-clipboard` defaults to `external`, matching tmux. That mode allows
-RMUX-initiated copies, such as `set-buffer -w`, to reach the outer terminal,
-but deliberately ignores OSC 52 clipboard writes emitted by programs running
-inside panes. To let trusted pane applications update the clipboard, opt in
-explicitly:
+`set-clipboard` defaults to `on`: pane applications can store OSC 52 copies
+in RMUX buffers and relay them to an attached terminal with OSC 52 support,
+including over SSH. This deliberately differs from tmux 3.7b's `external`
+default. To ignore application writes while keeping RMUX selections enabled:
 
 ```tmux
-set -s set-clipboard on
+set -s set-clipboard external
 ```
 
-The attached terminal (including a terminal reached over SSH) must also support
-OSC 52. Enabling `on` lets pane output replace the outer clipboard, so keep the
-safer `external` default when that trust is not appropriate.
+`application-clipboard auto` (the default) also writes admitted UTF-8 copies
+to an available local backend using the emitting session's environment.
+`application-clipboard off` disables that local write and preserves terminal
+relay. Missing or failed backends preserve buffers and relay; `copy-command`
+is independent. Raw DCS passthrough does not enter this local write path.
+
+Clipboard **reads** are disabled by default, matching measured tmux 3.7b
+`get-clipboard off`. With `set-clipboard on`, opt in with
+`set -s get-clipboard buffer` (RMUX's latest buffer), `request` (query an eligible
+attached terminal), or `both` (query and also store its reply). The terminal
+must support and permit OSC 52 reads; Neovim's OSC 52 provider uses the same
+pane query path. `external` and `off` keep application queries silent.
+Writable native CLI render attachments are eligible for `request`/`both`;
+read-only, suspended, closing, stale, wrong-session and desynchronized clients
+are excluded.
+
+If a clipboard request goes unanswered, check whether the outer terminal
+allows OSC 52 reads. Large copies can fail intermittently on macOS. See the
+[clipboard compatibility matrix](tmux-compat-decisions.md#clipboard-policy-target-0111)
+for results by terminal and platform.
 
 One practical flow is:
 
@@ -143,6 +159,87 @@ One practical flow is:
 4. press `y`, `Enter`, or a custom `C-c` binding to copy and exit
 
 This keeps shell `Ctrl+C` behavior unchanged outside copy-mode while still giving a fast copy shortcut inside copy-mode.
+
+## Read-only attachments
+
+In RMUX 0.11.1, either command attaches a read-only viewer.
+
+```sh
+rmux attach-session -r -t work
+rmux attach-session -f read-only -t work
+```
+
+The full CLI, the tiny attach path and `new-session -A` when it attaches all
+select the same local protection from their attach request. `readonly` is
+also accepted as a spelling of the read-only flag. An ordinary attach keeps
+its existing behavior.
+
+### What the viewer refuses
+
+A protected client never runs a command delivered through detach-and-exec or
+locking, and never obeys a server suspension order. With an older daemon,
+including 0.11.0, detach-and-exec restores the terminal and finishes the attach
+successfully (exit 0) without running the command. Lock/suspend orders are
+answered with `Unlock`; the viewer does not run the lock command or suspend.
+This protects the viewer locally, independently of whether the daemon has
+been updated. On Unix, input/output resume before that acknowledgement so an
+immediate server reply is not lost.
+
+The updated daemon also refuses to enqueue these orders for a client that
+has been read-only during its current attachment:
+
+| Requested action | Result for a protected client |
+| --- | --- |
+| `detach-client -t client -E command` | Plain detach; caller receives `client is read-only: -E refused, client detached without command`. |
+| `detach-client -a -E command` or `-s session -E command` | Protected clients detach without executing; ordinary clients retain `-E` behavior. |
+| `lock-client -t client` | Error `client is read-only: lock-client refused`; no lock or suspension. |
+| `suspend-client -t client` | Error `client is read-only: suspend-client refused`; no suspension. |
+| `lock-session`, `lock-server`, or automatic `lock-after-time` | Skip protected clients and continue locking eligible ordinary clients. |
+
+Plain detach and display updates remain available. This is protection against
+these server-to-client command/suspend orders; read-only attachment is not a
+sandbox for applications running in panes or a new daemon access-control role.
+
+### Protection lasts for the attachment
+
+Local protection is selected when the terminal attaches. A positive
+`read-only` or `readonly` token makes that policy permanent for the client
+process, even if a later `!read-only` cancels the server flag in the same
+request. The local selector also treats `restricted-writer` conservatively as
+a hardening token; the current daemon does not accept it as a client flag, so
+use `-r` or `read-only` for a working CLI invocation.
+
+On the daemon, entering read-only later through `refresh-client -f`,
+`switch-client -r`, `server-access -r` or a nested `attach-session` also
+permanently refuses execution orders for that attach generation. Clearing the
+read-only flag, switching sessions or restoring write access does not clear
+this refusal. An originally ordinary client's local policy is not retroactively
+changed by the daemon; the updated daemon supplies the later refusal. To
+obtain ordinary command handling again, end the protected attachment and
+make a fresh ordinary attachment, subject to current server permissions.
+
+### Updating clients and embedding the terminal
+
+| Components updated | Protection supplied |
+| --- | --- |
+| CLI/tiny client only | A read-only attach request selects local refusal even with a 0.11.0 daemon. |
+| Daemon only | Refuses execution orders for registered clients that become read-only, including older clients. |
+| Both | Local request policy and daemon attach-generation refusal both apply. |
+
+The client and daemon protections for read-only attachments add no wire
+messages and leave the wire version unchanged. To avoid mixing 0.11.0 and
+0.11.1, [upgrade the client, daemon and SDK together](release/0.11.1.md#before-upgrading).
+
+`rmux-client` embedders can use `attach_terminal_with_options` with
+`AttachTerminalOptions::new().with_policy(AttachTerminalPolicy::hardened())`.
+Existing terminal entry points and default options retain `ordinary()`;
+embedding code must opt in. Optional resize/Windows console-key capabilities
+still require daemon negotiation before enabling them. See the
+[policy API](../crates/rmux-client/src/attach/policy.rs) and
+[CLI request selector](../src/attach_policy.rs).
+
+For platform-specific limitations, including the Windows 10 launcher issue,
+see the [0.11.1 release notes](release/0.11.1.md#known-limitations).
 
 ## Window vs pane mental model
 

@@ -15,6 +15,8 @@ mod macos_impl;
 #[cfg(windows)]
 mod windows_process;
 #[cfg(target_os = "linux")]
+pub use linux_impl::command_name_after_shell_launch;
+#[cfg(target_os = "linux")]
 use linux_impl::{
     command_name_impl, current_path_impl, environment_impl, executable_path_impl, fd_path_impl,
     is_live_impl, raw_environment_impl,
@@ -151,6 +153,20 @@ pub fn descendant_command_names(pid: u32) -> Vec<String> {
 pub mod unix {
     use super::*;
 
+    #[cfg(target_os = "linux")]
+    pub use super::linux_impl::{foreground_command, USES_LAUNCH_SCRIPT};
+    #[cfg(target_os = "macos")]
+    pub use super::macos_impl::{foreground_command, USES_LAUNCH_SCRIPT};
+
+    /// What the foreground process name tells us about a shell launch.
+    #[derive(Debug, PartialEq, Eq)]
+    pub enum ForegroundCommand {
+        /// The observed command can be used directly, even after exec into the same shell.
+        Identified(String),
+        /// The executable name alone cannot distinguish the shell from its launcher.
+        PossibleLauncher(String),
+    }
+
     /// Returns the foreground process id for a terminal file descriptor.
     #[must_use]
     pub fn foreground_pid(fd: BorrowedFd<'_>) -> Option<u32> {
@@ -182,6 +198,22 @@ fn linux_cwd_path_string(path: PathBuf) -> String {
         .to_owned()
 }
 
+// Keep procfs I/O in linux_impl. Unix tests can replay argv snapshots without /proc.
+#[cfg(any(target_os = "linux", all(test, unix)))]
+fn parse_linux_cmdline(cmdline: &[u8], launch: Option<(&str, &str)>) -> Option<String> {
+    let mut args = cmdline.split(|byte| *byte == 0);
+    if let Some((shell, script)) = launch {
+        if args
+            .clone()
+            .eq([shell.as_bytes(), b"-c", script.as_bytes(), b""])
+        {
+            return None;
+        }
+    }
+    let first = args.find(|segment| !segment.is_empty())?;
+    window_name_from_process_name(std::str::from_utf8(first).ok()?)
+}
+
 #[cfg(target_os = "linux")]
 mod linux_impl {
     use std::collections::HashMap;
@@ -189,9 +221,9 @@ mod linux_impl {
     use std::io;
     use std::path::PathBuf;
 
+    use super::unix::ForegroundCommand;
     use super::{
         environment_from_nul_entries, linux_cwd_path_string, raw_environment_from_nul_entries,
-        window_name_from_process_name,
     };
 
     pub(super) fn current_path_impl(pid: u32) -> io::Result<Option<String>> {
@@ -210,7 +242,7 @@ mod linux_impl {
     /// Linux 7.0). Report no name instead; callers then fall back to the
     /// pane's own command, as tmux does.
     pub(super) fn command_name_impl(pid: u32) -> io::Result<Option<String>> {
-        Ok(command_name_from_linux_cmdline(pid))
+        Ok(command_name_from_linux_cmdline(pid, None))
     }
 
     pub(super) fn executable_path_impl(pid: u32) -> io::Result<Option<String>> {
@@ -221,12 +253,29 @@ mod linux_impl {
         }
     }
 
-    fn command_name_from_linux_cmdline(pid: u32) -> Option<String> {
+    /// Like `command_name`, but returns no name while the original
+    /// `shell -c script` launcher still holds the PID. Inspect one snapshot:
+    /// an exec can replace the shell with another copy of the same shell.
+    pub fn command_name_after_shell_launch(pid: u32, shell: &str, script: &str) -> Option<String> {
+        command_name_from_linux_cmdline(pid, Some((shell, script)))
+    }
+
+    /// Whether to retain the launch script for a deferred foreground probe.
+    pub const USES_LAUNCH_SCRIPT: bool = true;
+
+    /// Exclude only the original launcher, using the same argv snapshot for the name.
+    pub fn foreground_command(
+        pid: u32,
+        shell: Option<&str>,
+        launch_script: Option<&str>,
+    ) -> Option<ForegroundCommand> {
+        command_name_from_linux_cmdline(pid, shell.zip(launch_script))
+            .map(ForegroundCommand::Identified)
+    }
+
+    fn command_name_from_linux_cmdline(pid: u32, launch: Option<(&str, &str)>) -> Option<String> {
         let cmdline = std::fs::read(format!("/proc/{pid}/cmdline")).ok()?;
-        let first = cmdline
-            .split(|byte| *byte == 0)
-            .find(|segment| !segment.is_empty())?;
-        window_name_from_process_name(std::str::from_utf8(first).ok()?)
+        super::parse_linux_cmdline(&cmdline, launch)
     }
 
     #[cfg(test)]

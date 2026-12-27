@@ -4,6 +4,7 @@ use std::io::Write;
 use std::path::Path;
 
 use rmux_client::Connection;
+use rmux_core::command_parser::CommandParser;
 use rmux_proto::{
     Response, RuntimeCommandExecutionResponse, RuntimeCommandExecutionV2Request,
     RuntimeCommandIntent,
@@ -14,6 +15,29 @@ use super::super::ExitFailure;
 #[cfg(all(test, unix))]
 #[path = "set_pane_placement_tests.rs"]
 mod tests;
+
+pub(super) fn discover(
+    connection: &mut Connection,
+    canonical: &str,
+    original: Vec<String>,
+) -> Result<Option<i32>, ExitFailure> {
+    let parsed = CommandParser::new()
+        .with_command_aliases(std::iter::empty::<String>())
+        .with_exact_commands(rmux_core::command_inventory::RMUX_EXTENSION_COMMANDS)
+        .parse_one_group(canonical)
+        .map_err(|error| ExitFailure::new(1, error.to_string()))?;
+    if !parsed
+        .commands()
+        .iter()
+        .any(|command| command.name() == "set-pane-placement")
+    {
+        return Ok(None);
+    }
+    if parsed.commands().len() != 1 || !parsed.assignments().is_empty() {
+        return Err(batch_error());
+    }
+    execute(connection, original).map(Some)
+}
 
 pub(in crate::cli) fn batch_error() -> ExitFailure {
     ExitFailure::new(
@@ -33,10 +57,7 @@ pub(in crate::cli) fn run(socket: &Path, arguments: Vec<String>) -> Result<i32, 
     )
 }
 
-pub(super) fn execute(
-    connection: &mut Connection,
-    arguments: Vec<String>,
-) -> Result<i32, ExitFailure> {
+fn execute(connection: &mut Connection, arguments: Vec<String>) -> Result<i32, ExitFailure> {
     let offer = RuntimeCommandExecutionV2Request::new(
         arguments,
         std::env::current_dir().ok(),

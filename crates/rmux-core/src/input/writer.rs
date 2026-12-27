@@ -204,6 +204,8 @@ pub trait ScreenWriter {
     }
     /// Handle an OSC 7501 report (not a support query).
     fn osc_program_status(&mut self, data: &str, end: InputEndType) {}
+    /// Handle a report spanning a foreground handoff, if supported.
+    fn osc_ambiguous_program_status(&mut self, data: &str, end: InputEndType) {}
 
     // ─── DCS handlers ──────────────────────────────────────────
     /// Handle DCS passthrough string.

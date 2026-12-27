@@ -63,6 +63,11 @@ impl Screen {
         self.reset_tabs();
         self.title_stack.clear();
         self.program_status.clear();
+        // RIS can erase a prompt, but a running command can itself emit
+        // RIS. Its matching OSC 133 D must still retire post-reset reports.
+        if self.shell_epoch == crate::screen::ShellEpoch::Prompt {
+            self.shell_epoch = crate::screen::ShellEpoch::AwaitPrompt;
+        }
         // RIS closes the open link but keeps the hyperlink table, as tmux
         // 3.7b's `screen_write_reset` does: the saved principal grid and the
         // rows `scroll-on-clear` moved to history still reference its entries.

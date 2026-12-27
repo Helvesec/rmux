@@ -3,20 +3,26 @@
 use std::ops::Range;
 
 use rmux_core::command_parser::COMMAND_TABLE;
+use rmux_proto::TerminalSize;
 
 use super::{byte_index_for_char, ClientPromptState, PromptInputEvent, PromptType};
-use crate::renderer::MenuRenderItem;
+use crate::renderer::{MenuRenderItem, RenderedCompletionMenu};
+use crate::status_lines::prompt_completion_menu_height;
 
 #[derive(Default)]
 pub(super) struct CommandCompletionContext<'a> {
     pub(super) aliases: &'a [String],
-    pub(super) menu_height: usize,
+    pub(super) size: TerminalSize,
+    pub(super) status_lines: u16,
 }
 
 #[derive(Debug)]
 pub(super) struct CommandCompletionMenu {
     range: Range<usize>,
     candidates: Vec<String>,
+    // tmux 3.7b reserves status rows at Tab. A later status change moves
+    // the prompt but does not renumber or hide an open menu's shortcuts.
+    status_lines: u16,
     // Keep all matches for a later grow; shortcuts and selection index this slice.
     visible: Range<usize>,
     selected: Option<usize>,
@@ -36,8 +42,9 @@ impl CommandCompletionMenu {
             .or_else(|| (!self.visible.is_empty()).then_some(0));
     }
 
-    pub(super) fn rendered_items(&self) -> Vec<MenuRenderItem> {
-        self.visible_candidates()
+    pub(super) fn rendered_menu(&self) -> RenderedCompletionMenu {
+        let items = self
+            .visible_candidates()
             .iter()
             .enumerate()
             .map(|(index, name)| MenuRenderItem {
@@ -46,15 +53,23 @@ impl CommandCompletionMenu {
                 selected: self.selected == Some(index),
                 separator: false,
             })
-            .collect()
+            .collect();
+        RenderedCompletionMenu {
+            items,
+            status_lines: self.status_lines,
+        }
     }
 }
 
 impl ClientPromptState {
-    pub(in crate::handler) fn reconcile_completion_menu(&mut self, height: usize) {
+    pub(in crate::handler) fn resize_completion_menu(&mut self, size: TerminalSize) {
+        let Some(menu) = self.completion_menu.as_mut() else {
+            return;
+        };
+        let height = prompt_completion_menu_height(size, menu.status_lines);
         if height == 0 {
             self.completion_menu = None;
-        } else if let Some(menu) = self.completion_menu.as_mut() {
+        } else {
             menu.reconcile(height);
         }
     }
@@ -106,16 +121,19 @@ impl ClientPromptState {
         if common.len() > word.len() {
             self.replace_completed_name(start..end, &common);
         } else {
-            if context.menu_height == 0 {
+            let height = prompt_completion_menu_height(context.size, context.status_lines);
+            if height == 0 {
                 return false;
             }
-            self.completion_menu = Some(CommandCompletionMenu {
+            let mut menu = CommandCompletionMenu {
                 range: start..end,
+                status_lines: context.status_lines,
                 visible: 0..candidates.len(),
                 candidates,
                 selected: Some(0),
-            });
-            self.reconcile_completion_menu(context.menu_height);
+            };
+            menu.reconcile(height);
+            self.completion_menu = Some(menu);
         }
         true
     }

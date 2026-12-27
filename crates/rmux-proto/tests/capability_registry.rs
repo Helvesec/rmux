@@ -9,6 +9,30 @@ use rmux_proto::{
 };
 
 #[test]
+fn requires_matches_exact_ids_without_negotiating_them() {
+    let request = HandshakeRequest::requiring(["future.unknown", CAPABILITY_WEB_SHARE]);
+    assert!(request.requires("future.unknown"));
+    assert!(request.requires(CAPABILITY_WEB_SHARE));
+    assert!(!request.requires("future"));
+    assert!(!request.requires("FUTURE.UNKNOWN"));
+    assert!(!request.enables_connection_capability("future.unknown"));
+    assert!(!HandshakeRequest::current().requires(CAPABILITY_WEB_SHARE));
+}
+
+#[test]
+fn reference_lists_capabilities_in_registry_order() {
+    let mut rows = include_str!("../REGISTRY.md")
+        .lines()
+        .skip_while(|line| !line.starts_with("| `"))
+        .take_while(|line| line.starts_with("| `"));
+    for entry in CAPABILITY_REGISTRY {
+        let id = rows.next().and_then(|row| row.split('`').nth(1));
+        assert_eq!(id, Some(entry.id), "regenerate REGISTRY.md");
+    }
+    assert_eq!(rows.next(), None, "unexpected capability in REGISTRY.md");
+}
+
+#[test]
 fn registry_projects_advertisement_negotiation_and_stable_error_codes() {
     let baseline = capabilities_for_features(false);
     assert_eq!(baseline, SUPPORTED_CAPABILITIES);

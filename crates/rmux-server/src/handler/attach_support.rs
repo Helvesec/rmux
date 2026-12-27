@@ -186,6 +186,7 @@ async fn pause_before_generic_render_delivery(attach_pid: u32) {
     pause.release.notified().await;
 }
 
+mod attached_flags;
 mod control_delivery;
 mod detach_lifecycle;
 mod overlay_delivery;
@@ -212,6 +213,9 @@ mod switch_commit;
 mod transient_message;
 
 pub(crate) use crate::client_flags::ClientFlags;
+pub(in crate::handler) use attached_flags::{
+    read_only_detach_exec_refused, read_only_exec_order_refused,
+};
 #[cfg(test)]
 pub(in crate::handler) use input_path::test_barrier;
 pub(in crate::handler) use input_path::{
@@ -336,7 +340,7 @@ impl RequestHandler {
                     active.client_size,
                     active.client_pixels,
                     active.render_stream,
-                    active.flags,
+                    active.flags.get(),
                 )
             })
     }
@@ -1231,6 +1235,12 @@ mod tests {
         let closing = Arc::new(AtomicBool::new(false));
         let persistent_overlay_epoch = Arc::new(AtomicU64::new(7));
         let uid = current_owner_uid();
+        let control_tx = crate::pane_io::AttachControlSender::new(
+            control_tx,
+            Arc::clone(&control_backlog),
+            ATTACH_CONTROL_BACKLOG_LIMIT,
+            Arc::clone(&closing),
+        );
         let mut active = ActiveAttach {
             theme: crate::theme::ClientTheme::default(),
             pan: Default::default(),
@@ -1241,13 +1251,11 @@ mod tests {
             session_id: rmux_proto::SessionId::new(1),
             last_session: None,
             last_session_id: None,
-            flags: ClientFlags::default(),
-            control_tx: crate::pane_io::AttachControlSender::new(
-                control_tx,
-                Arc::clone(&control_backlog),
-                ATTACH_CONTROL_BACKLOG_LIMIT,
-                Arc::clone(&closing),
+            flags: super::attached_flags::AttachedClientFlags::new(
+                ClientFlags::default(),
+                &control_tx,
             ),
+            control_tx,
             control_backlog,
             _read_demand: crate::pane_io::PaneOutputReadDemandRegistry::default()
                 .acquire_unrestricted(),

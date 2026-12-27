@@ -2,9 +2,12 @@ use std::fs::File;
 use std::io::{self, Read};
 use std::time::{Duration, Instant};
 
+use chrono::{DateTime, Local, NaiveTime, TimeZone};
 use rmux_core::{input::InputParser, Screen};
 use rmux_proto::TerminalSize;
 use rustix::event::{poll, PollFd, PollFlags, Timespec};
+
+use crate::support::AttachedClientDeadline;
 
 mod oracle;
 
@@ -101,37 +104,53 @@ fn copy_position(row: &str) -> Option<(usize, usize)> {
     Some((offset.parse().ok()?, total.parse().ok()?))
 }
 
-pub(super) fn comparable_rows(viewport: &CopyViewport) -> Vec<String> {
-    let mut rows = viewport.rows();
-    if rows.len() == 24 {
-        // Bind normalization to the actual fixture fields, not arbitrary
-        // clock-shaped text anywhere in the header or status.
-        if copy_position(&rows[0]).is_some() {
-            if let Some((prefix, _)) = rows[0].rsplit_once(" [") {
-                if prefix.trim_start().len() == 5 {
-                    let start = prefix.len() - 5;
-                    normalize_clock(&mut rows[0], start);
-                }
-            }
-        }
-        if rows[23].starts_with("[alpha] 0:bash*") {
-            if let Some((prefix, suffix)) = rows[23].rsplit_once("\" ") {
-                // Default tmux status: quoted hostname, HH:MM, DD-Mon-YY.
-                if suffix.len() == 15 && suffix.as_bytes()[5] == b' ' {
-                    let start = prefix.len() + 2;
-                    normalize_clock(&mut rows[23], start);
-                }
-            }
-        }
+fn header_parts(row: &str) -> Option<(&str, &str)> {
+    copy_position(row)?;
+    let (prefix, position) = row.rsplit_once(" [")?;
+    let clock = prefix.trim_start();
+    let time = NaiveTime::parse_from_str(clock, "%H:%M").ok()?;
+    if time.format("%H:%M").to_string() != clock {
+        return None;
     }
-    rows
+    Some((prefix.strip_suffix(clock)?, position))
 }
 
-fn normalize_clock(row: &mut String, start: usize) {
-    let clock = &row.as_bytes()[start..start + 5];
-    if clock[2] == b':' && [0, 1, 3, 4].into_iter().all(|i| clock[i].is_ascii_digit()) {
-        row.replace_range(start..start + 5, "HH:MM");
+fn status_prefix<'a>(row: &'a str, stamps: &[String; 2]) -> Option<&'a str> {
+    let (prefix, stamp) = row.rsplit_once("\" ")?;
+    let host = prefix
+        .strip_prefix("[alpha] 0:bash* ")?
+        .trim_start_matches(' ')
+        .strip_prefix('"')?;
+    if host.is_empty() || host.contains('"') || !stamps.iter().any(|s| s == stamp) {
+        return None;
     }
+    Some(prefix)
+}
+
+fn rows_match(left: &[String], right: &[String], now: DateTime<impl TimeZone>) -> bool {
+    if left.len() != 24 || right.len() != 24 || left[1..23] != right[1..23] {
+        return false;
+    }
+    if left[0] != right[0]
+        && header_parts(&left[0])
+            .zip(header_parts(&right[0]))
+            .is_none_or(|(a, b)| a != b)
+    {
+        return false;
+    }
+    if left[23] == right[23] {
+        return true;
+    }
+
+    // The entire attached scenario lasts at most 30 s, so only the two
+    // endpoint minutes are possible. Check each full local timestamp before
+    // comparing the rest of the status, even when the date rolls over.
+    let latest = now.naive_local();
+    let earliest = (now - AttachedClientDeadline::LIMIT).naive_local();
+    let stamps = [earliest, latest].map(|t| t.format("%H:%M %d-%b-%y").to_string());
+    status_prefix(&left[23], &stamps)
+        .zip(status_prefix(&right[23], &stamps))
+        .is_some_and(|(a, b)| a == b)
 }
 
 /// Service both nonblocking PTYs until the fixture transition is visible on
@@ -186,11 +205,15 @@ fn observe(
         if rmux_drained
             && tmux_drained
             && observed.iter().all(|viewport| viewport.ready(phase))
-            && comparable_rows(&observed[0]) == comparable_rows(&observed[1])
+            && rows_match(
+                &observed[0].oracle.rows,
+                &observed[1].oracle.rows,
+                Local::now(),
+            )
         {
             eprintln!(
                 "completed {phase:?} viewport matches tmux: {:?}",
-                comparable_rows(&observed[1])
+                observed[1].oracle.rows
             );
             return Ok(());
         }

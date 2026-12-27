@@ -1,5 +1,80 @@
 # Changelog
 
+## 0.11.1
+
+See the [upgrade instructions and known limitations](docs/release/0.11.1.md)
+before restarting RMUX. Stopping a server ends its sessions and the
+programs running in them.
+
+Upgrade the client, server and apps that use `rmux-sdk` together.
+The wire envelope still declares version 9, but unchanged version
+numbers alone do not prove interchangeability with published 0.11.0.
+
+### Changed
+
+- On Linux, macOS and Windows, `respawn-pane --isolated SESSION:%ID -- program`
+  starts a command directly on a fresh terminal in an exited pane (#273).
+- Read-only viewers now refuse server requests to run commands on detach
+  or lock, or to suspend the client. A detach still disconnects the viewer.
+  The protection lasts until the viewer reconnects, even if write access
+  returns. Apps embedding `rmux-client` must opt in with
+  [`AttachTerminalPolicy::hardened()`](docs/human-friendly-config.md#read-only-attachments).
+- Apps can now copy text from a pane by default. `set-clipboard` changed
+  from `external` to `on`. Set it back to `external` to ignore app copies
+  and keep copying your own selections. Clipboard reads now default to
+  `get-clipboard off` instead of `buffer`.
+- The new `application-clipboard auto` setting also tries to copy text on
+  the server using `wl-copy` or `xclip` on Linux, `pbcopy` on macOS or the
+  Windows clipboard. Set it to `off` to keep only the RMUX buffer and
+  terminal forwarding for app copies. The copy message shows the source
+  pane and character count even if the system clipboard write fails.
+- Control clients can opt in to `%pane-exited` notifications across all
+  sessions with `refresh-client -f pane-exited`.
+- The build now uses `x25519-dalek` 3.0.0, `curve25519-dalek` 5.1.0 and
+  `pin-project-lite` 0.2.19.
+
+### Fixed
+
+- On macOS, the server retains less memory after you close panes with
+  large scrollback histories. RMUX now stores scrollback in blocks of
+  256 lines. (#276)
+- On Linux, `#{pane_current_command}` shows `bash` after a script runs
+  `unset TMUX` and then `exec bash`. It used to show `unset`. In control
+  mode, only `send-keys` accepts more than 1,000 arguments, including long
+  `send-keys -H` lists, within the 16 KiB command-line limit. Thanks to
+  slchenchn for both reports in #277.
+- A read-only viewer no longer blocks `send-keys` from a separate script.
+  `send-keys -c` still checks the named client. Thanks to Pandurangaraju M
+  for #275.
+- JSON output from `list-panes` and `list-windows` preserves separators,
+  newlines and Unicode text.
+- In control mode, pane output stays outside command replies. Format
+  subscriptions use the subscribing client's settings and track each
+  index where a window is linked.
+- You can cancel a window snapshot read even when a named pipe is waiting
+  for a writer. Checking a script with `source-file -n` leaves the pipe closed.
+- In grouped sessions, window options and hooks follow the window when
+  you move it. Unlinking it frees the old index for reuse.
+- RMUX displays OSC 7501 titles and messages as plain text. Session
+  status uses the pane numbers you see on screen.
+- On Unix, RMUX accepts a valid OSC 7501 `blocked` report as soon as it
+  completes, even during a foreground handoff. No prior query is needed.
+- App copies that fit `input-buffer-size` no longer face a second 8 MiB
+  limit. The default input limit remains 1 MiB.
+- Slow terminals can stay connected while output catches up. On Linux,
+  RMUX tries to restore terminal settings after a client crash.
+- On Windows, text following an incomplete title sequence from the system
+  console stays visible. RMUX also retries certain console attachment errors.
+
+### Known limitations
+
+- Windows 10 still needs native testing for the launcher issue (#238).
+  Windows 11 results cannot confirm Windows 10 behavior.
+- A shared terminal cannot identify who wrote a queued report. A stale
+  question can remain visible. See the
+  [program status limits](docs/program-status.md#shared-terminals-and-isolation).
+- Large copies on macOS can still fail intermittently.
+
 ## 0.11.0
 
 ### Terminal

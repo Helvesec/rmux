@@ -70,12 +70,13 @@ const INTERNAL_REQUEST_COMMANDS: [&str; 53] = [
     "send-keys-ext2",
     "spread-layout",
     "shutdown-if-idle",
+    // Negotiated stdin data/reader claims are consumed by the listener, not
+    // command-family dispatch. SourceFileInputV1 remains covered below.
+    "source-file-input-data-v1",
+    "source-file-relay-v1",
     "sdk-wait-output",
     "sdk-wait-for-output-ref",
     "sdk-wait-for-output",
-    // Source stdin exchange frames are consumed by the listener, not commands.
-    "source-file-input-data-v1",
-    "source-file-relay-v1",
     "subscribe-pane-state",
     "subscribe-pane-output-ref",
     "set-hook-mutation",

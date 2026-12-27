@@ -34,12 +34,16 @@ impl CliCommandWindow<'_> {
     /// Runs one CLI command to completion under the window's lock.
     pub(crate) fn run(&self, args: &[&str]) -> Result<Output, Box<dyn Error>> {
         Ok(self
-            .base_command()
-            .args(args)
+            .harness
+            .command(args)
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
             .output()?)
+    }
+
+    pub(crate) fn command_on_socket(&self, socket: &std::path::Path) -> Command {
+        self.harness.command_on_socket(socket)
     }
 
     /// The harness command, for a background command armed inside the window.

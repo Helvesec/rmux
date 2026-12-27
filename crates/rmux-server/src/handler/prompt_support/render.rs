@@ -35,7 +35,7 @@ mod tests {
             input: "0123456789".to_owned(),
             cursor: 10,
             command_prompt: true,
-            completion_menu: Vec::new(),
+            completion_menu: None,
         };
         let (left, right) = rendered_prompt_input(&prompt, 12, &utf8);
         assert_eq!(left, "search ");
@@ -50,7 +50,7 @@ mod tests {
             input: "i".to_owned(),
             cursor: 1,
             command_prompt: true,
-            completion_menu: Vec::new(),
+            completion_menu: None,
         };
         let (left, right) = rendered_prompt_input(&prompt, 0, &utf8);
         assert_eq!(left, "");
@@ -65,7 +65,7 @@ mod tests {
             input: "hello".to_owned(),
             cursor: 5,
             command_prompt: true,
-            completion_menu: Vec::new(),
+            completion_menu: None,
         };
         let (left, right) = rendered_prompt_input(&prompt, 10, &utf8);
         assert_eq!(left, "cmd: ");
@@ -80,7 +80,7 @@ mod tests {
             input: "A表B".to_owned(),
             cursor: 3,
             command_prompt: true,
-            completion_menu: Vec::new(),
+            completion_menu: None,
         };
         let (left, right) = rendered_prompt_input(&prompt, 3, &utf8);
         assert_eq!(left, "");

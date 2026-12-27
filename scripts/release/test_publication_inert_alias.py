@@ -49,7 +49,10 @@ class PublicationInertAliasTest(unittest.TestCase):
                 {"id": name, "name": name, "version": "1.2.3",
                  "publish": None, "dependencies": []} for name in ("a", "b")]}
             return subprocess.CompletedProcess(command, 0, json.dumps(metadata), "")
-        self.assertEqual(command[1:], ["publish", "--dry-run", "--locked", "--package", command[-1]])
+        self.assertIn(command[1:], [
+            ["package", "--workspace", "--locked"],
+            ["publish", "--dry-run", "--workspace", "--locked"],
+        ])
         return subprocess.CompletedProcess(command, 0, "", "")
 
     def execute(self, cargo=None):
@@ -71,7 +74,7 @@ class PublicationInertAliasTest(unittest.TestCase):
         report = self.execute()
         self.assertEqual(report["status"], "success")
         self.assertEqual(report["publish_order"], ["a", "b"])
-        self.assertEqual([call[1] for call in self.calls], ["metadata", "publish", "publish"])
+        self.assertEqual([call[1] for call in self.calls], ["metadata", "package", "publish"])
         self.assertEqual([result["exit_code"] for result in report["results"]], [0, 0])
 
     def test_only_exact_alias_value_and_table_are_inert(self):
@@ -134,9 +137,9 @@ class PublicationInertAliasTest(unittest.TestCase):
         (self.source / ".cargo").symlink_to(target, target_is_directory=True)
         self.assert_refused()
 
-    def test_guard_is_rechecked_after_metadata_and_between_publications(self):
+    def test_guard_is_rechecked_after_metadata_and_after_packaging(self):
         config = self.config()
-        for trigger in ("metadata", "publish"):
+        for trigger in ("metadata", "package"):
             with self.subTest(trigger=trigger):
                 config.write_text(ALIAS)
                 self.calls = []

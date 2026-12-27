@@ -1,8 +1,8 @@
 """The shipped release policy must cover every tracked script, and only those it lists."""
 import importlib.util
 import json
-import re
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -15,15 +15,22 @@ CONTRACT = ROOT / ".github/release/candidate-contract.json"
 PARSER_ENVIRONMENT_TEST = "scripts/source-inventory/test_parser_environment.py"
 THIS_TEST = "scripts/test_release_policy_coverage.py"
 REQUIRED_DEPENDENCIES = (
+    "scripts/bench/session_v2.py",
+    "scripts/installed_wire_endpoint.py",
+    "scripts/source_inventory_replay.py",
+    "scripts/test_candidate_windows_final_sink.py",
+    "scripts/test_package_signing.py",
     PARSER_ENVIRONMENT_TEST,
     THIS_TEST,
-    "scripts/installed_wire_endpoint.py",
+    "scripts/test-windows-candidate-context.ps1",
     "scripts/qualification_tests.py",
-    "scripts/source_inventory_replay.py",
     "scripts/test_qualification_tests.py",
-    "scripts/test_release_cargo_proxy.py",
     "scripts/source-inventory/population-additions.jsonl",
     "scripts/source-inventory/proof-epochs-d570.json",
+    "scripts/source-inventory/public-epoch-declarations.json",
+    "scripts/source-inventory/public-source-view.json",
+    "scripts/source-inventory/public_epoch.py",
+    "scripts/source-inventory/test_public_source_view.py",
     "scripts/source-inventory/relocation-proofs/pass263.json",
     "scripts/source-inventory/relocation-proofs/pass264.json",
     "scripts/source-inventory/relocation-proofs/review263.txt",
@@ -36,6 +43,9 @@ REQUIRED_DEPENDENCIES = (
     "scripts/test_bench_collect.py",
     "scripts/bench/publication.py",
     "scripts/bench/test_publication.py",
+    "scripts/test_cleanup_identity.py",
+    "scripts/test_public_clone.py",
+    "scripts/test_public_clone_population.py",
 )
 LS_FILES = ["git", "ls-files", "-z"]
 
@@ -57,10 +67,15 @@ class ReleasePolicyCoverage(unittest.TestCase):
     def policy_paths(self):
         return json.loads(CONTRACT.read_text(encoding="utf-8"))["policy_paths"]
 
+    def test_shipped_policy_covers_every_workflow_reachable_file(self):
+        self.validator.validate_candidate()
+
     def ci_job(self, name):
         workflow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
-        return re.search(r"^  " + name + r":\n(.*?)(?=^  [\w-]+:|\Z)",
-                         workflow, re.M | re.S).group(1)
+        match = re.search(r"^  " + name + r":\n(.*?)(?=^  [\w-]+:|\Z)",
+                          workflow, re.M | re.S)
+        self.assertIsNotNone(match, f"missing CI job {name}")
+        return match.group(1)
 
     def test_source_gate_runner_matches_the_release_verifier_contract(self):
         contract = json.loads(CONTRACT.read_text(encoding="utf-8"))
@@ -75,39 +90,52 @@ class ReleasePolicyCoverage(unittest.TestCase):
         _, labels, _ = verifier.contracted_runner_labels(contract, {name})
         self.assertEqual(labels[name], label)
 
-    def test_bootstrap_runs_in_both_unix_suites(self):
-        linux = self.ci_job("linux-tests")
-        self.assertRegex(linux, r"packages: [^\n]*-p rmux-bootstrap\b")
-        self.assertIn("cargo test --locked --no-fail-fast ${{ matrix.packages }}", linux)
-        workflow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
-        macos = workflow[workflow.index("      - name: cargo test parallel-safe portable crates"):]
-        self.assertRegex(macos, r"run: cargo test [^\n]*-p rmux-bootstrap\b[^\n]*--test-threads=1")
+    def test_windows_candidate_source_is_required_outside_candidate_delta(self):
+        contract = self.validator.load(CONTRACT)
+        job = "Windows candidate source tests"
+        self.assertIn(job, contract["runner_policy"]["jobs_by_label"]["windows-latest"])
+        self.assertIn(job, contract["fast_run"]["success_jobs"])
+        self.assertIn(job, contract["qualification_run"]["success_jobs"])
+        self.assertIn(job, contract["candidate_run"]["skipped_jobs"])
+
+    def test_windows_server_lib_has_fast_source_coverage(self):
+        self.validator.validate_windows_coverage()
+        coverage = self.validator.load(CONTRACT.with_name("windows-coverage-contract.json"))
+        server = next(row for row in coverage["steps"] if row["name"] == "server lib tests")
+        self.assertEqual(server["proof"], "fast_exact")
+        self.assertIn("Windows workspace test archive and 18 slices", server["evidence"])
+        self.assertIn("Windows candidate identity and final-sink tests", server["evidence"])
+        self.assertIn("Windows candidate source tests", server["evidence"])
 
     def test_windows_archive_exclusions_have_active_candidate_build_commands(self):
         build = self.ci_job("windows-candidate-source")
+        self.assertIn("name: Windows candidate source tests", build)
         self.assertNotIn("needs:", build)
+        self.assertNotIn("continue-on-error:", build)
         self.assertIn("runs-on: windows-latest", build)
         step = build.split("      - name: Windows candidate identity and final-sink tests\n", 1)[1]
         step = step.split("      - name:", 1)[0]
         self.assertNotRegex(step, r"(?m)^\s+if:")
         self.assertIn('RMUX_ALLOW_INTERNAL_DAEMON_IN_CALLER_JOB: "1"', step)
-        self.assertIn("run: python scripts/candidate_identity.py with -- pwsh -NoProfile -File scripts/test-windows-candidate-context.ps1", step)
+        self.assertIn(
+            "        run: python scripts/candidate_identity.py with -- pwsh -NoProfile "
+            "-File scripts/test-windows-candidate-context.ps1",
+            step.splitlines(),
+        )
         self.assertEqual(step.count("candidate_identity.py with"), 1)
         driver = (ROOT / "scripts/test-windows-candidate-context.ps1").read_text()
         commands = re.findall(r"^cargo (.+)$", driver, re.M)
-        self.assertEqual(len(commands), 4)
         self.assertIn("validate-gate", driver)
         self.assertEqual(driver.count("if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }"), 5)
-        for selection in (
-            "-p rmux --test candidate_identity_children",
-            "-p rmux-server --lib bracketed_paste_final_sink",
-            "-p rmux-server --lib handler::pane_command_tests::respawn_pane_rejects_an_interior_nul_and_the_same_child_keeps_reading",
-            "-p rmux-server --lib test_shell::final_sink::windows_byte_child::tests::",
-        ):
-            self.assertTrue(any(selection in command for command in commands), selection)
-        coverage = json.loads((ROOT / ".github/release/windows-coverage-contract.json").read_text())
-        server = next(row for row in coverage["steps"] if row["name"] == "server lib tests")
-        self.assertIn("Windows candidate identity and final-sink tests", server["evidence"])
+        self.assertEqual(commands, [
+            "test --locked -p rmux --test candidate_identity_children -- --test-threads=1",
+            "test --locked -p rmux-server --lib bracketed_paste_final_sink -- --test-threads=1",
+            "test --locked -p rmux-server --lib handler::pane_command_tests::"
+            "respawn_pane_rejects_an_interior_nul_and_the_same_child_keeps_reading "
+            "-- --exact --test-threads=1",
+            "test --locked -p rmux-server --lib test_shell::final_sink::windows_byte_child::tests:: "
+            "-- --test-threads=1",
+        ])
 
     @unittest.skipUnless(shutil.which("pwsh"), "PowerShell is required for the driver fixture")
     def test_windows_candidate_driver_propagates_failures_and_keeps_one_context(self):
@@ -124,7 +152,9 @@ class ReleasePolicyCoverage(unittest.TestCase):
         & $env:CANDIDATE_DRIVER
         exit $LASTEXITCODE
         '''
-        for identity_exit, fail_call, expected_exit, calls in ((0, 0, 0, 4), (0, 2, 17, 2), (23, 0, 23, 0)):
+        cases = [(0, 0, 0, 4), (23, 0, 23, 0)]
+        cases.extend((0, call, 17, call) for call in range(1, 5))
+        for identity_exit, fail_call, expected_exit, calls in cases:
             with self.subTest(identity_exit=identity_exit, fail_call=fail_call):
                 env = dict(os.environ, RMUX_IDENTITY_PYTHON="Check-Identity", RMUX_IDENTITY_SCRIPT="fixture",
                            CARGO_TARGET_DIR="one-private-candidate-target", IDENTITY_EXIT=str(identity_exit),
@@ -136,9 +166,6 @@ class ReleasePolicyCoverage(unittest.TestCase):
                 self.assertEqual(len(rows), calls)
                 self.assertTrue(all(row["target"] == env["CARGO_TARGET_DIR"] for row in rows))
                 self.assertTrue(all(row["argv"][0] == "test" for row in rows))
-
-    def test_shipped_policy_covers_every_workflow_reachable_file(self):
-        self.validator.validate_candidate()
 
     def test_web_share_validator_is_prepared_before_writer_token(self):
         action = (ROOT / ".github/actions/release-owned-repository-publish/action.yml").read_text()
@@ -157,6 +184,48 @@ class ReleasePolicyCoverage(unittest.TestCase):
         declarations = json.loads((ROOT / "scripts/source-inventory/declarations.json").read_text())
         self.assertIn("scripts/release/receipt_recovery_artifacts.py", declarations["files"]["tooling"])
         self.assertNotIn("scripts/release/unlisted_recovery.py", declarations["files"]["tooling"])
+
+    def test_bootstrap_runs_in_both_unix_suites(self):
+        workflow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        linux = workflow.split("\n  linux-tests:\n", 1)[1].split("\n  linux-source-gates:", 1)[0]
+        macos = workflow.split("\n  platform-runtime:\n", 1)[1].split("\n  windows-", 1)[0]
+        with self.subTest(job="linux-tests"):
+            self.assertRegex(linux, r"(?m)^          - group: core\n            packages: [^\n]*-p rmux-bootstrap(?: |$)")
+            self.assertIn("        run: cargo test --locked --no-fail-fast ${{ matrix.packages }}", linux.splitlines())
+        with self.subTest(job="platform-runtime"):
+            self.assertIn("        run: cargo test --locked --no-fail-fast "
+                          "-p rmux-bootstrap -p rmux-client -- --test-threads=1", macos.splitlines())
+            self.assertEqual(macos.count("-p rmux-bootstrap"), 1)
+
+    def test_source_gates_check_head_before_installing_older_python(self):
+        workflow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        job = workflow.split("\n  linux-source-gates:\n", 1)[1].split("\n  tmux-oracle-linux:", 1)[0]
+        steps = job.split("      - name: Install the release writer Python baseline", 1)[0]
+        steps = steps.split('python-version: "3.12"', 1)[1]
+        for name, commands in (
+            ("Source inventory classification and file size limit", (
+                "cargo build --locked --manifest-path scripts/source-inventory/Cargo.toml",
+                "python -B scripts/source-inventory/inventory.py --repo .",
+                '--revision "$(git rev-parse HEAD)"',
+                '--parser "$CARGO_TARGET_DIR/debug/rmux-source-syntax"',
+                '--output "$SOURCE_INVENTORY_OUT/head.json" --check-size',
+            )),
+            ("Source inventory production ratchet", (
+                "python -B scripts/source-inventory/compare.py --repo .",
+                "--release-baseline scripts/source-inventory/release-ratchets.json",
+                '--after "$SOURCE_INVENTORY_OUT/head.json"',
+                "--budget scripts/source-inventory/budgets.json --check-ratchets",
+            )),
+        ):
+            with self.subTest(step=name):
+                marker = "      - name: " + name + "\n"
+                self.assertIn(marker, steps)
+                steps = steps.split(marker, 1)[1]
+                block = steps.split("      - ", 1)[0]
+                self.assertNotRegex(block, r"(?m)^\s+(if|continue-on-error):")
+                self.assertIn("SOURCE_INVENTORY_OUT: ${{ runner.temp }}/source-inventory", block)
+                for command in commands:
+                    self.assertIn(command, block)
 
     def test_inventory_and_benchmark_dependencies_are_listed(self):
         paths = self.policy_paths()

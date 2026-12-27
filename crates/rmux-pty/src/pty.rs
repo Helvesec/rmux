@@ -1,11 +1,7 @@
 use std::io;
 
 #[cfg(unix)]
-use std::ffi::OsString;
-#[cfg(unix)]
 use std::os::fd::{AsFd, AsRawFd, BorrowedFd, OwnedFd, RawFd};
-#[cfg(unix)]
-use std::os::unix::ffi::OsStringExt;
 #[cfg(unix)]
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -20,7 +16,7 @@ use crate::ProcessId;
 use crate::PtyError;
 use crate::{Result, TerminalGeometry, TerminalSize};
 #[cfg(unix)]
-use rustix::termios::{tcgetattr, ttyname, LocalModes};
+use rustix::termios::{tcgetattr, LocalModes};
 
 mod io_endpoint;
 pub use io_endpoint::PtyIo;
@@ -163,6 +159,14 @@ impl PtyMaster {
         self.io.try_clone()
     }
 
+    /// Returns whether this PTY uses the system ConPTY API after spawn fallbacks.
+    /// Requested passthrough flags do not establish transparent output.
+    #[cfg(windows)]
+    #[must_use]
+    pub fn uses_system_conpty(&self) -> bool {
+        self.io.pty.uses_system_conpty()
+    }
+
     /// Returns whether bracketed paste can use the Windows ConPTY input pipe.
     ///
     /// Retains the historical inbox paste compatibility selection and also
@@ -297,14 +301,12 @@ impl PtyPair {
             let (master, slave) = backend::open_pty_pair()?;
             backend::set_nonblocking(master.as_fd())?;
 
-            // The name of the terminal this pair owns, taken once from the
-            // slave descriptor this process holds right here. Resolving it now
-            // is what makes it independent of anything the child later does to
-            // its own descriptors. A failure leaves it unknown rather than
-            // guessed.
-            let slave_path = ttyname(slave.as_fd(), Vec::new())
-                .ok()
-                .map(|name| PathBuf::from(OsString::from_vec(name.into_bytes())));
+            // The name of the terminal this pair owns, taken once while this
+            // process holds the slave right here. Resolving it now is what
+            // makes it independent of anything the child later does to its
+            // own descriptors. A failure leaves it unknown rather than
+            // guessed. How the kernel is asked is the backend's business.
+            let slave_path = backend::slave_path(master.as_fd(), slave.as_fd());
 
             Ok(Self {
                 master: PtyMaster::new(master).with_slave_path(slave_path),
@@ -374,7 +376,68 @@ impl PtyPair {
 
 #[cfg(all(test, unix))]
 mod tests {
+    use std::ffi::OsString;
+    use std::os::fd::AsFd;
+    use std::os::unix::ffi::OsStringExt;
+    use std::path::PathBuf;
+
+    use rustix::termios::ttyname;
+
     use super::PtyPair;
+
+    /// The name the slave descriptor itself resolves to, through `ttyname`.
+    fn name_from_slave_descriptor(pair: &PtyPair) -> PathBuf {
+        let name = ttyname(pair.slave().as_fd(), Vec::new()).expect("the slave has a name");
+        PathBuf::from(OsString::from_vec(name.into_bytes()))
+    }
+
+    #[test]
+    fn each_pair_names_the_slave_it_holds() {
+        let first = PtyPair::open().expect("first pty pair");
+        let second = PtyPair::open().expect("second pty pair");
+        for pair in [&first, &second] {
+            let expected = name_from_slave_descriptor(pair);
+            assert_eq!(pair.master().slave_path(), Some(expected.as_path()));
+            let clone = pair.master().try_clone().expect("master clone");
+            assert_eq!(clone.slave_path(), Some(expected.as_path()));
+        }
+        assert_ne!(first.master().slave_path(), second.master().slave_path());
+    }
+
+    /// Darwin's `ttyname` reaches the name through `devname_r`, which `lstat`s
+    /// every entry of `/dev`. Allocating a pair must cost less than half that
+    /// walk alone: under load, an allocation containing the walk can appear
+    /// slightly faster than the separately measured walk.
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn opening_a_pair_costs_less_than_walking_dev_for_its_name() {
+        use std::time::{Duration, Instant};
+
+        fn median(mut samples: Vec<Duration>) -> Duration {
+            samples.sort_unstable();
+            samples[samples.len() / 2]
+        }
+
+        const ROUNDS: usize = 31;
+        let mut open = Vec::with_capacity(ROUNDS);
+        let mut walk = Vec::with_capacity(ROUNDS);
+        for _ in 0..ROUNDS {
+            let started = Instant::now();
+            let pair = PtyPair::open().expect("pty pair");
+            open.push(started.elapsed());
+
+            let started = Instant::now();
+            let walked = name_from_slave_descriptor(&pair);
+            walk.push(started.elapsed());
+
+            assert_eq!(pair.master().slave_path(), Some(walked.as_path()));
+        }
+        let (open, walk) = (median(open), median(walk));
+        assert!(
+            2 * open < walk,
+            "opening a pair (median {open:?}) must cost less than half a /dev walk (median {walk:?})"
+        );
+    }
 
     #[test]
     fn startup_slave_guard_transfers_only_to_reader_clone() {

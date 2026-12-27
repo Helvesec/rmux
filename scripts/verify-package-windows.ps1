@@ -1401,7 +1401,7 @@ try {
 
     if ($RunMouseBorderSmoke) {
         InvokeMouseBorderSmoke $binary $daemonBinary $NextestArchive
-        if ($RequireReleaseArtifact -and $NextestArchive) {
+        if ($RequireReleaseArtifact -and -not [string]::IsNullOrWhiteSpace($NextestArchive)) {
             $installDir = Join-Path $tmpRoot "choose-tree/bin"
             & (Join-Path $packageRoot "install.ps1") -InstallDir $installDir
             if ($LASTEXITCODE -ne 0) { Fail "choose-tree package installation failed" }

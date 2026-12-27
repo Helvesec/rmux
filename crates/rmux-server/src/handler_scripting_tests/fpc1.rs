@@ -481,6 +481,7 @@ async fn fpc1_source_and_anchor_replacements_are_refused_then_fresh_work_progres
     assert_ne!(replacement.id(), source_id);
     let replacement_index = replacement.index();
     super::frs1::wait_for_quiet_window_terminals(&handler, &name).await;
+    let dispatch = super::frs1::hold_reader_alert_dispatch(&handler).await;
     let before_stale_commit = super::frs1::window(&handler, &name).await;
     let resize_count = handler
         .state
@@ -489,7 +490,11 @@ async fn fpc1_source_and_anchor_replacements_are_refused_then_fresh_work_progres
         .window_runtime_resize_count_for_test();
     let mut events = handler.subscribe_lifecycle_events();
     pause.release.notify_one();
-    assert!(stale.await.unwrap().is_err());
+    // The stale command must settle without the held reader dispatch.
+    let stale = tokio::time::timeout(Duration::from_secs(5), stale)
+        .await
+        .expect("stale command settles while reader dispatch is held");
+    assert!(stale.unwrap().is_err());
     assert_eq!(
         super::frs1::window(&handler, &name).await,
         before_stale_commit
@@ -503,6 +508,7 @@ async fn fpc1_source_and_anchor_replacements_are_refused_then_fresh_work_progres
             .window_runtime_resize_count_for_test(),
         resize_count
     );
+    drop(dispatch);
     queue(
         &handler,
         &format!("set-pane-placement -t fpc-source-race:0.{replacement_index} floating"),
@@ -561,6 +567,7 @@ async fn fpc1_source_and_anchor_replacements_are_refused_then_fresh_work_progres
         .await
         .unwrap();
     super::frs1::wait_for_quiet_window_terminals(&handler, &name).await;
+    let dispatch = super::frs1::hold_reader_alert_dispatch(&handler).await;
     let current = super::frs1::window(&handler, &name).await;
     let replacement = current
         .panes()
@@ -581,11 +588,16 @@ async fn fpc1_source_and_anchor_replacements_are_refused_then_fresh_work_progres
         .index();
     let before_stale_commit = current.clone();
     pause.release.notify_one();
-    assert!(stale.await.unwrap().is_err());
+    // The stale command must settle without the held reader dispatch.
+    let stale = tokio::time::timeout(Duration::from_secs(5), stale)
+        .await
+        .expect("stale command settles while reader dispatch is held");
+    assert!(stale.unwrap().is_err());
     assert_eq!(
         super::frs1::window(&handler, &name).await,
         before_stale_commit
     );
+    drop(dispatch);
     queue(
         &handler,
         &format!(

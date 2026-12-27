@@ -97,6 +97,7 @@ mod pane_indices;
 #[cfg(any(unix, windows))]
 #[cfg_attr(windows, allow(dead_code))]
 mod pane_io;
+mod pane_memory;
 #[cfg(unix)]
 mod pane_reader_runtime;
 mod pane_recovery;

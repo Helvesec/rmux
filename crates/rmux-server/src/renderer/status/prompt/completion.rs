@@ -9,27 +9,16 @@ pub(super) fn render_completion_menu(
     options: &OptionStore,
     prompt: &RenderedPrompt,
     geometry: StatusGeometry,
-    prompt_y: u16,
 ) -> Vec<u8> {
-    if prompt.completion_menu.is_empty() {
+    let Some(menu) = &prompt.completion_menu else {
         return Vec::new();
-    }
+    };
+    // Input and rendering share the same visible slice, including its shortcuts.
     let size = geometry.terminal_size;
-    let count =
-        prompt
-            .completion_menu
-            .len()
-            .min(crate::status_lines::prompt_completion_menu_height(
-                size,
-                geometry.status_lines,
-            ));
-    if count == 0 {
-        return Vec::new();
-    }
-    let height = count as u16 + 2;
+    let height = menu.items.len() as u16 + 2;
     let utf8 = Utf8Config::from_options(options);
-    let width = prompt
-        .completion_menu
+    let width = menu
+        .items
         .iter()
         .map(|item| text_width(&item.label, &utf8) + 8)
         .max()
@@ -40,10 +29,11 @@ pub(super) fn render_completion_menu(
         .saturating_add(leading)
         .saturating_sub(2);
     let x = x.min(usize::from(size.cols.saturating_sub(width))) as u16;
-    let y = if prompt_y >= height {
-        prompt_y - height
+    let y = if geometry.status_y == Some(0) && menu.status_lines != 0 {
+        menu.status_lines
     } else {
-        geometry.status_lines
+        // tmux anchors the menu above the last row even with multi-line status.
+        size.rows.saturating_sub(1).saturating_sub(height)
     };
     let style = |name| {
         Style::parse(
@@ -69,6 +59,6 @@ pub(super) fn render_completion_menu(
             session.active_window_index(),
             OptionName::MenuBorderLines,
         )),
-        items: prompt.completion_menu[..count].to_vec(),
+        items: menu.items.clone(),
     })
 }

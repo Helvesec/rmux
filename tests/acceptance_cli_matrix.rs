@@ -1,8 +1,16 @@
+#[cfg(all(unix, not(target_has_atomic = "64")))]
+use portable_atomic::AtomicU64;
 use std::error::Error;
 use std::ffi::OsStr;
 use std::fs;
+#[cfg(unix)]
+use std::os::unix::{ffi::OsStrExt, fs::DirBuilderExt};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
+#[cfg(all(unix, target_has_atomic = "64"))]
+use std::sync::atomic::AtomicU64;
+#[cfg(unix)]
+use std::sync::atomic::Ordering;
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
@@ -1114,18 +1122,38 @@ fn normalized_path(path: &str) -> String {
 }
 
 struct AcceptanceHarness {
-    label: String,
+    socket_path: PathBuf,
     tmpdir: PathBuf,
 }
 
 impl AcceptanceHarness {
     fn new(label: &str) -> Result<Self, Box<dyn Error>> {
-        let unique = unique_id(label);
+        // Test descriptions must not determine the length of an AF_UNIX address.
+        let unique = unique_id(if cfg!(unix) { "s" } else { label });
         let tmpdir = std::env::temp_dir().join(&unique);
-        let _ = fs::remove_dir_all(&tmpdir);
-        fs::create_dir_all(&tmpdir)?;
+        #[cfg(unix)]
+        let socket_path = tmpdir.join("s");
+        #[cfg(windows)]
+        let socket_path = rmux_client::socket_path_for_label(&unique)?;
+        #[cfg(unix)]
+        {
+            if socket_path.as_os_str().as_bytes().len() > 100 {
+                return Err(format!(
+                    "acceptance socket exceeds 100 bytes; use a shorter private TMPDIR: {}",
+                    socket_path.display()
+                )
+                .into());
+            }
+            // Exclusive creation avoids deleting or reusing another test's endpoint.
+            fs::DirBuilder::new().mode(0o700).create(&tmpdir)?;
+        }
+        #[cfg(not(unix))]
+        {
+            let _ = fs::remove_dir_all(&tmpdir);
+            fs::create_dir_all(&tmpdir)?;
+        }
         let harness = Self {
-            label: unique,
+            socket_path,
             tmpdir,
         };
         let _ = harness.run(["kill-server"]);
@@ -1169,11 +1197,10 @@ impl AcceptanceHarness {
         let Some(tiny) = tiny_binary() else {
             return self.success_in(cwd, args);
         };
-        let output = Command::new(&tiny)
+        let output = self
+            .command(&tiny)
             .current_dir(cwd)
             .env(TINY_TRACE_ENV, "1")
-            .arg("-L")
-            .arg(&self.label)
             .args(args)
             .output()?;
         assert_success(&output)?;
@@ -1214,13 +1241,21 @@ impl AcceptanceHarness {
         I: IntoIterator<Item = S>,
         S: AsRef<OsStr>,
     {
-        let mut command = Command::new(rmux_binary());
-        command
+        Ok(self
+            .command(rmux_binary())
             .current_dir(cwd)
-            .arg("-L")
-            .arg(&self.label)
-            .args(args);
-        Ok(command.output()?)
+            .args(args)
+            .output()?)
+    }
+
+    // Both clients and Drop must share endpoint selection and environment isolation.
+    fn command(&self, binary: &Path) -> Command {
+        let mut command = Command::new(binary);
+        for name in ["RMUX", "RMUX_PANE", "TMUX", "TMUX_PANE"] {
+            command.env_remove(name);
+        }
+        command.arg("-S").arg(&self.socket_path);
+        command
     }
 
     /// Lists one normalized path per pane for `format`, in `list-panes -a`
@@ -1345,8 +1380,17 @@ fn unique_id(label: &str) -> String {
         .duration_since(UNIX_EPOCH)
         .expect("system clock before epoch")
         .as_nanos();
-    format!("rmux-{label}-{}-{nanos}", std::process::id())
-        .chars()
+    unique_id_at(label, nanos)
+}
+
+fn unique_id_at(label: &str, nanos: u128) -> String {
+    let name = format!("rmux-{label}-{}-{nanos}", std::process::id());
+    #[cfg(unix)]
+    let name = {
+        static NEXT_ID: AtomicU64 = AtomicU64::new(0);
+        format!("{name}-{}", NEXT_ID.fetch_add(1, Ordering::Relaxed))
+    };
+    name.chars()
         .map(|ch| {
             if ch.is_ascii_alphanumeric() || ch == '-' {
                 ch
@@ -1355,6 +1399,17 @@ fn unique_id(label: &str) -> String {
             }
         })
         .collect()
+}
+
+#[cfg(unix)]
+#[test]
+fn acceptance_unique_ids_differ_when_timestamps_repeat() {
+    let first = unique_id_at("s", 42);
+    let second = unique_id_at("s", 42);
+    assert_ne!(
+        first, second,
+        "equal timestamps must not reuse a fixture name"
+    );
 }
 
 #[test]
@@ -1367,4 +1422,33 @@ fn capture_contains_terminal_text_accepts_soft_wrapped_needles() {
         "prompt>rmux_acceptance_marker\n_wrong\n",
         "rmux_acceptance_marker_1234"
     ));
+}
+
+#[cfg(unix)]
+#[test]
+fn acceptance_harness_uses_private_short_socket_and_cleans_up() -> Result<(), Box<dyn Error>> {
+    use std::os::unix::{ffi::OsStrExt, fs::PermissionsExt};
+
+    // The old harness fails in directory creation, before it can launch its -L command.
+    let harness = AcceptanceHarness::new(&"long-test-description-".repeat(20))?;
+    let tmpdir = harness.tmpdir().to_path_buf();
+    let socket = tmpdir.join("s");
+    assert!(socket.as_os_str().as_bytes().len() <= 100);
+    assert_eq!(fs::metadata(&tmpdir)?.permissions().mode() & 0o777, 0o700);
+    harness.success(["new-session", "-d", "-s", "private"])?;
+    assert!(
+        socket.exists(),
+        "the daemon must use the explicit private socket"
+    );
+
+    let cwd = tmpdir.join("caller");
+    fs::create_dir(&cwd)?;
+    let output = harness.run_in(&cwd, ["list-sessions", "-F", "#{session_name}"])?;
+    assert_success(&output)?;
+    assert_eq!(output.stdout, b"private\n");
+
+    drop(harness);
+    assert!(!socket.exists(), "Drop must stop the same private endpoint");
+    assert!(!tmpdir.exists(), "Drop must remove its own fixture");
+    Ok(())
 }

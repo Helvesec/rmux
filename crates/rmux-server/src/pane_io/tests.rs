@@ -4311,3 +4311,5 @@ async fn forward_attach_emits_overlay_control_frames() {
 }
 #[path = "tests/kitty_quarantine.rs"]
 mod kitty_quarantine;
+
+mod clipboard_refresh_gap;
