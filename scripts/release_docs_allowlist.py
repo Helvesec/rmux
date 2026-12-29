@@ -9,7 +9,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 POLICY = ".github/release/docs-allowlist.json"
-RELEASE_REF = "v0.11.0"
+RELEASE_REF = "v0.11.1"
 RELEASE_URL = f"https://github.com/Helvesec/rmux/releases/tag/{RELEASE_REF}"
 BENCHMARK_ASSETS = tuple("docs/benchmarks/" + name for name in (
     "campaign.json", "linux.csv", "macos.csv", "windows.csv",
@@ -33,10 +33,11 @@ def require_object(ref, kind, label):
 
 
 # Exact public history used by both the guide snapshots and the publication receipt.
-PUBLIC_SOURCE = "d9f8563c07478319ed595c56cbe4cbeba1d483a7"
-PUBLIC_RECEIPT = "1b1371c4c9a36010ca728aa380929a0876aaae59"
-PUBLIC_RECEIPT_PATH = ".github/release/publication/v0.11.0.json"
-PUBLIC_TAG = "fbd174b16a5aa846b09089f79ba35fe54fdd9a4e"
+GUIDE_SOURCE = "d9f8563c07478319ed595c56cbe4cbeba1d483a7"
+PUBLIC_SOURCE = "b7078bfc1a43734727078059b1075190c14b7fb6"
+PUBLIC_RECEIPT = "4a07073023857d2feed203bbc9d5a4e0a8b7f346"
+PUBLIC_RECEIPT_PATH = ".github/release/publication/v0.11.1.json"
+PUBLIC_TAG = "f86b36a9382c50e8c431e29757551255e6ff9a85"
 
 
 def archived_documents():
@@ -113,7 +114,7 @@ def archived_documents():
                 or not 0 < row["bytes"] <= 1024 * 1024 or payload.stat().st_size != row["bytes"]):
             raise ValueError("public guide payload size or path differs")
         raw = payload.read_bytes()
-        if (row["source_git_sha"] != PUBLIC_SOURCE
+        if (row["source_git_sha"] != GUIDE_SOURCE
                 or hashlib.sha256(raw).hexdigest() != row["sha256"]
                 or hashlib.sha1(f"blob {len(raw)}\0".encode() + raw).hexdigest() != row["source_blob"]
                 or blob_at(row["source_git_sha"], row["source_path"]) != row["source_blob"]):
@@ -256,9 +257,9 @@ def check():
             for field in ("version", "platform", "reproduction"):
                 if not fields.get(field, {}).get("validations", {}).get("required"):
                     errors.append(f"{path}: required {field} field missing")
-    required = ("rmux-0.11.0", "Web Share is experimental", "https://formulae.brew.sh/formula/rmux", "Scoop",
+    required = (f"rmux-{RELEASE_REF[1:]}", "Web Share is experimental", "https://formulae.brew.sh/formula/rmux", "Scoop",
                 "WinGet", "Chocolatey", "docs/windows.md", "docs/terminal-graphics.md",
-                "rmux-sdk@0.11.0", "docs/benchmarks.md")
+                f"rmux-sdk@{RELEASE_REF[1:]}", "docs/benchmarks.md")
     for value in required:
         if value not in readme:
             errors.append(f"README.md: required release disclosure missing: {value}")
@@ -313,7 +314,7 @@ def check():
             published_urls.add(guide["url"])
     for path in ("README.md", "docs/README.md"):
         text = (ROOT / path).read_text(encoding="utf-8")
-        for url in re.findall(r'(?:https?://[^\s"<>`()]*)?/releases/tag/v0\.11\.0[^\s"<>`()]*', text):
+        for url in re.findall(rf'(?:https?://[^\s"<>`()]*)?/releases/tag/{re.escape(RELEASE_REF)}[^\s"<>`()]*', text):
             if url != release_url:
                 errors.append(f"{path}: release URL requires matching published receipt evidence")
         for url in re.findall(r'https://rmux\.io/docs/[^\s"<>)]*', text):

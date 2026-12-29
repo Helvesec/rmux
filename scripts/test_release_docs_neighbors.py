@@ -167,7 +167,7 @@ class GuideSourceAssertions(unittest.TestCase):
         manifest.write_text(json.dumps(value), encoding="utf-8")
         result = subprocess.run([sys.executable, "scripts/release_docs_allowlist.py"],
                                 cwd=self.repo, capture_output=True, text=True)
-        source = self.policy["external_guides"]["unix_installation"]["source_ref"]
+        source = self.policy["release"]["source_ref"]
         assert_historical_guide_gate(self, result, self.repo, source, present=False)
         manifest.write_bytes(original)
         receipt = self.repo / docs.PUBLIC_RECEIPT_PATH
@@ -175,7 +175,7 @@ class GuideSourceAssertions(unittest.TestCase):
         receipt.write_bytes(original_receipt + b" ")
         self.assert_gate(1, "publication receipt binding differs")
         receipt.write_bytes(original_receipt)
-        for oid in (docs.PUBLIC_SOURCE, docs.PUBLIC_RECEIPT, docs.PUBLIC_TAG):
+        for oid in (docs.GUIDE_SOURCE, docs.PUBLIC_RECEIPT, docs.PUBLIC_TAG):
             with self.subTest(object_id=oid):
                 altered = json.loads(original)
                 altered["guide_source_objects"][oid]["hex"] += "00"
@@ -303,7 +303,7 @@ class PublicationPhase(unittest.TestCase):
         copy_public_guide_witnesses(self.repo)
         self.git("add", ".")
         self.source = self.git("rev-parse", "HEAD")
-        self.url = "https://github.com/Helvesec/rmux/releases/tag/v0.11.0"
+        self.url = "https://github.com/Helvesec/rmux/releases/tag/v0.11.1"
         self.pending = dict(status="pending", url=None, source_ref=None,
                             receipt_ref=None, receipt_path=None)
         self.policy["release"] = dict(self.pending)
@@ -311,7 +311,7 @@ class PublicationPhase(unittest.TestCase):
             target = self.repo / path
             target.write_text(target.read_text().replace(self.url, "release-pending"))
         self.tag = self.git("mktag", content=(
-            f"object {self.source}\ntype commit\ntag v0.11.0\n"
+            f"object {self.source}\ntype commit\ntag v0.11.1\n"
             "tagger Synthetic <fixture@example.invalid> 1700000000 +0000\n\n"
             "Synthetic publication phase fixture, not a signed release.\n"))
         self.receipt = {
@@ -319,7 +319,7 @@ class PublicationPhase(unittest.TestCase):
             "predicate_type": "https://rmux.io/attestations/release-publication-receipt/v1",
             "status": "downstream-authorized", "downstream_authority": True,
             "repository_id": 1239918790, "source_git_sha": self.source,
-            "release": {"id": 1, "ref": "v0.11.0", "kind": "stable",
+            "release": {"id": 1, "ref": "v0.11.1", "kind": "stable",
                         "intent_id": "synthetic-fixture", "tag_object_sha": self.tag,
                         "immutable": True, "created_at": "2023-11-14T22:13:20Z",
                         "published_at": "2023-11-14T22:14:20Z"},
@@ -360,7 +360,7 @@ class PublicationPhase(unittest.TestCase):
                         "workflow_path": ".github/workflows/release-receipt.yml"},
             "verified_at": "2023-11-14T22:15:20Z",
             "asset_count": 2, "sha256sums_sha256": "a" * 64,
-            "assets": [{"id": 1, "name": "rmux-0.11.0-synthetic.tar.gz",
+            "assets": [{"id": 1, "name": "rmux-0.11.1-synthetic.tar.gz",
                         "role": "archive", "size": 1, "digest": "sha256:" + "b" * 64},
                        {"id": 2, "name": "SHA256SUMS", "role": "checksums",
                         "size": 1, "digest": "sha256:" + "a" * 64}],
@@ -481,7 +481,7 @@ class PublicationPhase(unittest.TestCase):
                  ((), "downstream_authority", False), ((), "repository_id", 1),
                  ((), "predicate_type", "unrelated"), ((), "source_git_sha", "f" * 40),
                  (("candidate",), "source_git_sha", "f" * 40),
-                 (("release",), "immutable", False), (("release",), "ref", "v0.11.0-rc.1"),
+                 (("release",), "immutable", False), (("release",), "ref", "v0.11.1-rc.1"),
                  (("release",), "kind", "rc"), (("release",), "tag_object_sha", self.source),
                  (("release",), "tag_object_sha", "f" * 40),
                  (("receipt",), "workflow_id", 316435347.0),
@@ -505,7 +505,7 @@ class PublicationPhase(unittest.TestCase):
         path = self.repo / "README.md"
         original = path.read_text()
         for disclosure in ("Web Share is experimental", "docs/benchmarks.md", "docs/windows.md",
-                           "docs/terminal-graphics.md", "rmux-sdk@0.11.0"):
+                           "docs/terminal-graphics.md", "rmux-sdk@0.11.1"):
             with self.subTest(disclosure=disclosure):
                 path.write_text(original.replace(disclosure, "removed"))
                 self.assert_gate(1)

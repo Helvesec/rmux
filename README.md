@@ -37,7 +37,7 @@
   <a href="#verification"><img src="https://img.shields.io/badge/unsafe-restricted-success.svg" alt="Unsafe policy"></a>
   <a href="https://github.com/Helvesec/rmux/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/Helvesec/rmux/ci.yml?branch=main&amp;event=push&amp;label=CI" alt="CI"></a>
   <a href="https://www.bestpractices.dev/projects/13290"><img src="https://www.bestpractices.dev/projects/13290/badge" alt="OpenSSF Best Practices"></a>
-  <a href="https://github.com/Helvesec/rmux/releases/tag/v0.11.0"><img src="https://img.shields.io/badge/rmux-0.11.0-informational.svg" alt="rmux 0.11.0"></a>
+  <a href="https://github.com/Helvesec/rmux/releases/tag/v0.11.1"><img src="https://img.shields.io/badge/rmux-0.11.1-informational.svg" alt="rmux 0.11.1"></a>
 </p>
 
 </div>
@@ -45,7 +45,7 @@
 <br clear="all">
 
 > [!NOTE]
-> **RMUX 0.11.0 is out.** [Release notes](https://github.com/Helvesec/rmux/releases/tag/v0.11.0).
+> **RMUX 0.11.1 is out.** [Release notes](https://github.com/Helvesec/rmux/releases/tag/v0.11.1).
 >
 >
 > If you have a feature request or want to report anything, please [file an issue](https://github.com/Helvesec/rmux/issues).
@@ -114,22 +114,20 @@ Use `rmux -V` for the installed version.
 | Platform / manager | Command |
 | :--- | :--- |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/install/apple.svg"><img src="docs/install/apple-light.svg" width="28" alt="macOS"></picture> / [Homebrew Core](https://formulae.brew.sh/formula/rmux) (0.11.0) | `brew install rmux` |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/install/windows.svg"><img src="docs/install/windows-light.svg" width="28" alt="Windows"></picture> / WinGet (0.11 pending) | `winget install rmux` |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/install/windows.svg"><img src="docs/install/windows-light.svg" width="28" alt="Windows"></picture> / [WinGet](https://github.com/microsoft/winget-pkgs/pull/520238) (0.10.0) | `winget install rmux` |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/install/windows.svg"><img src="docs/install/windows-light.svg" width="28" alt="Windows"></picture> / Scoop | `scoop bucket add rmux https://github.com/Helvesec/scoop-rmux && scoop install rmux` |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/install/windows.svg"><img src="docs/install/windows-light.svg" width="28" alt="Windows"></picture> / Chocolatey | `choco install rmux` |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/install/windows.svg"><img src="docs/install/windows-light.svg" width="28" alt="Windows"></picture> / [Chocolatey](https://community.chocolatey.org/packages/rmux/0.11.0) (0.11.0) | `choco install rmux` |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/install/linux.svg"><img src="docs/install/linux-light.svg" width="28" alt="Linux"></picture> / APT | See the [APT setup guide](https://rmux.io/docs/get-started/) |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/install/linux.svg"><img src="docs/install/linux-light.svg" width="28" alt="Linux"></picture> / DNF | See the [DNF setup guide](https://rmux.io/docs/get-started/) |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/install/linux.svg"><img src="docs/install/linux-light.svg" width="28" alt="Linux"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="docs/install/apple.svg"><img src="docs/install/apple-light.svg" width="28" alt="macOS"></picture> / Nix | `nix profile install github:Helvesec/rmux/v0.11.0` |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/install/rust.svg"><img src="docs/install/rust-light.svg" width="28" alt="Rust"></picture> / Cargo | `cargo install rmux --version 0.11.0 --locked` |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/install/linux.svg"><img src="docs/install/linux-light.svg" width="28" alt="Linux"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="docs/install/apple.svg"><img src="docs/install/apple-light.svg" width="28" alt="macOS"></picture> / Nix | `nix profile install github:Helvesec/rmux/v0.11.1` |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/install/rust.svg"><img src="docs/install/rust-light.svg" width="28" alt="Rust"></picture> / Cargo | `cargo install rmux --version 0.11.1 --locked` |
 
 Direct downloads (`.tar.gz`, `.deb`, `.rpm`, `.zip`) are available from the
-[v0.11.0 release](https://github.com/Helvesec/rmux/releases/tag/v0.11.0).
+[v0.11.1 release](https://github.com/Helvesec/rmux/releases/tag/v0.11.1).
 Keep the full archive together and run its `install.sh` or `install.ps1`.
 
-The Homebrew tap, APT, DNF, Scoop, Cargo and
-[Chocolatey](https://community.chocolatey.org/packages/rmux/0.11.0) provide 0.11.0.
-[WinGet](https://github.com/microsoft/winget-pkgs/pull/494018) still provides 0.10.0.
-For 0.11.0 on Windows, use Scoop, Chocolatey or the direct download.
+For 0.11.1 on macOS, run `brew install helvesec/rmux/rmux`.
+On Windows, use Scoop or the ZIP.
 See [Windows setup](docs/windows.md) for ZIP installation and removal.
 
 <a id="claude-teammate-mode"></a>
@@ -199,10 +197,10 @@ The Rust SDK connects to your local RMUX server. Create sessions and panes,
 send input, read output, and wait for text or process events.
 
 ```sh
-cargo add rmux-sdk@0.11.0
+cargo add rmux-sdk@0.11.1
 ```
 
-- Rust SDK: [`rmux-sdk`](https://crates.io/crates/rmux-sdk), [0.11 API reference](https://docs.rs/rmux-sdk/0.11.0/rmux_sdk/)
+- Rust SDK: [`rmux-sdk`](https://crates.io/crates/rmux-sdk), [0.11 API reference](https://docs.rs/rmux-sdk/0.11.1/rmux_sdk/)
 - [API reference](https://rmux.io/docs/api/)
 - [Examples](https://rmux.io/docs/examples/)
 - [Repository SDK overview](docs/scripting-sdk.md)
