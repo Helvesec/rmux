@@ -113,10 +113,10 @@ Utilisez `rmux -V` pour connaître la version installée.
 
 | Plateforme / gestionnaire | Commande |
 | :--- | :--- |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="../install/apple.svg"><img src="../install/apple-light.svg" width="28" alt="macOS"></picture> / [Homebrew Core](https://formulae.brew.sh/formula/rmux) (0.11.0) | `brew install rmux` |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="../install/windows.svg"><img src="../install/windows-light.svg" width="28" alt="Windows"></picture> / [WinGet](https://github.com/microsoft/winget-pkgs/pull/520238) (0.10.0) | `winget install rmux` |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="../install/apple.svg"><img src="../install/apple-light.svg" width="28" alt="macOS"></picture> / [Homebrew Core](https://formulae.brew.sh/formula/rmux) (0.11.1) | `brew install rmux` |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="../install/windows.svg"><img src="../install/windows-light.svg" width="28" alt="Windows"></picture> / [WinGet](https://github.com/microsoft/winget-pkgs/tree/master/manifests/h/Helvesec/RMUX/0.11.1) (0.11.1) | `winget install rmux` |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/windows.svg"><img src="../install/windows-light.svg" width="28" alt="Windows"></picture> / Scoop | `scoop bucket add rmux https://github.com/Helvesec/scoop-rmux && scoop install rmux` |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="../install/windows.svg"><img src="../install/windows-light.svg" width="28" alt="Windows"></picture> / [Chocolatey](https://community.chocolatey.org/packages/rmux/0.11.0) (0.11.0) | `choco install rmux` |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="../install/windows.svg"><img src="../install/windows-light.svg" width="28" alt="Windows"></picture> / [Chocolatey](https://community.chocolatey.org/packages/rmux/0.11.1) (0.11.1) | `choco install rmux` |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/linux.svg"><img src="../install/linux-light.svg" width="28" alt="Linux"></picture> / APT | Voir le [guide APT](https://rmux.io/docs/get-started/) |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/linux.svg"><img src="../install/linux-light.svg" width="28" alt="Linux"></picture> / DNF | Voir le [guide DNF](https://rmux.io/docs/get-started/) |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/linux.svg"><img src="../install/linux-light.svg" width="28" alt="Linux"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../install/apple.svg"><img src="../install/apple-light.svg" width="28" alt="macOS"></picture> / Nix | `nix profile install github:Helvesec/rmux/v0.11.1` |
@@ -126,8 +126,6 @@ Les téléchargements directs (`.tar.gz`, `.deb`, `.rpm`, `.zip`) sont disponibl
 sur la [release v0.11.1](https://github.com/Helvesec/rmux/releases/tag/v0.11.1).
 Conservez l'archive complète et lancez son `install.sh` ou son `install.ps1`.
 
-Pour installer la 0.11.1 sur macOS, lancez `brew install helvesec/rmux/rmux`.
-Sous Windows, utilisez Scoop ou le ZIP.
 Le [guide Windows](../windows.md) couvre l'installation et la suppression du ZIP.
 
 <a id="claude-teammate-mode"></a>
