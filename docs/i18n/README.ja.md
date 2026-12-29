@@ -113,7 +113,7 @@ rmux diagnose --human
 
 | プラットフォーム / 管理ツール | コマンド |
 | :--- | :--- |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="../install/apple.svg"><img src="../install/apple-light.svg" width="28" alt="macOS"></picture> / [Homebrew Core](https://formulae.brew.sh/formula/rmux) (0.11.0) | `brew install rmux` |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="../install/apple.svg"><img src="../install/apple-light.svg" width="28" alt="macOS"></picture> / [Homebrew Core](https://formulae.brew.sh/formula/rmux) (0.11.1) | `brew install rmux` |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/windows.svg"><img src="../install/windows-light.svg" width="28" alt="Windows"></picture> / [WinGet](https://github.com/microsoft/winget-pkgs/tree/master/manifests/h/Helvesec/RMUX/0.11.1) (0.11.1) | `winget install rmux` |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/windows.svg"><img src="../install/windows-light.svg" width="28" alt="Windows"></picture> / Scoop | `scoop bucket add rmux https://github.com/Helvesec/scoop-rmux && scoop install rmux` |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/windows.svg"><img src="../install/windows-light.svg" width="28" alt="Windows"></picture> / [Chocolatey](https://community.chocolatey.org/packages/rmux/0.11.1) (0.11.1) | `choco install rmux` |
@@ -126,7 +126,6 @@ rmux diagnose --human
 `.tar.gz`、`.deb`、`.rpm`、`.zip` を直接ダウンロードできます。
 アーカイブの構成を保ったまま、付属の `install.sh` または `install.ps1` を実行してください。
 
-macOS で 0.11.1 をインストールするには `brew install helvesec/rmux/rmux` を実行してください。
 ZIP の導入と削除は [Windows ガイド](../windows.md)をご覧ください。
 
 <a id="claude-teammate-mode"></a>

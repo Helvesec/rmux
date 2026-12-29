@@ -40,6 +40,12 @@ class ReleaseMigrationDocs(unittest.TestCase):
         self.assertIn("## Before Upgrading", (ROOT / "docs/release/0.11.1.md").read_text(encoding="utf-8"))
 
     def test_readmes_link_the_published_release_and_matching_sdk(self):
+        version = published_version()
+        channels = {
+            "Homebrew Core": "https://formulae.brew.sh/formula/rmux",
+            "WinGet": f"https://github.com/microsoft/winget-pkgs/tree/master/manifests/h/Helvesec/RMUX/{version}",
+            "Chocolatey": f"https://community.chocolatey.org/packages/rmux/{version}",
+        }
         for path in [ROOT / "README.md", *sorted((ROOT / "docs/i18n").glob("README.*.md"))]:
             with self.subTest(document=path.relative_to(ROOT)):
                 text = path.read_text(encoding="utf-8")
@@ -49,10 +55,9 @@ class ReleaseMigrationDocs(unittest.TestCase):
                 self.assertIn("releases/tag/v0.11.1", text)
                 self.assertIn("rmux-0.11.1-informational.svg", text)
                 self.assertNotIn("rmux-0.11.0-informational.svg", text)
-                self.assertIn("[Homebrew Core](https://formulae.brew.sh/formula/rmux) (0.11.0)", text)
+                for name, url in channels.items():
+                    self.assertIn(f"[{name}]({url}) ({version})", text)
                 self.assertIn("`brew install rmux`", text)
-                self.assertIn("pull/520238", text)
-                self.assertIn("packages/rmux/0.11.0", text)
 
     def test_sdk_install_examples_select_the_matching_version(self):
         checkout = r"C:\src\review\rmux"

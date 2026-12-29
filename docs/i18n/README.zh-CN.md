@@ -113,7 +113,7 @@ rmux diagnose --human
 
 | 平台 / 包管理器 | 命令 |
 | :--- | :--- |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="../install/apple.svg"><img src="../install/apple-light.svg" width="28" alt="macOS"></picture> / [Homebrew Core](https://formulae.brew.sh/formula/rmux) (0.11.0) | `brew install rmux` |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="../install/apple.svg"><img src="../install/apple-light.svg" width="28" alt="macOS"></picture> / [Homebrew Core](https://formulae.brew.sh/formula/rmux) (0.11.1) | `brew install rmux` |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/windows.svg"><img src="../install/windows-light.svg" width="28" alt="Windows"></picture> / [WinGet](https://github.com/microsoft/winget-pkgs/tree/master/manifests/h/Helvesec/RMUX/0.11.1) (0.11.1) | `winget install rmux` |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/windows.svg"><img src="../install/windows-light.svg" width="28" alt="Windows"></picture> / Scoop | `scoop bucket add rmux https://github.com/Helvesec/scoop-rmux && scoop install rmux` |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="../install/windows.svg"><img src="../install/windows-light.svg" width="28" alt="Windows"></picture> / [Chocolatey](https://community.chocolatey.org/packages/rmux/0.11.1) (0.11.1) | `choco install rmux` |
@@ -126,7 +126,6 @@ rmux diagnose --human
 直接下载 `.tar.gz`、`.deb`、`.rpm` 和 `.zip`。
 请保留归档中的完整目录结构，并运行其中的 `install.sh` 或 `install.ps1`。
 
-在 macOS 上，运行 `brew install helvesec/rmux/rmux` 安装 0.11.1。
 ZIP 的安装和卸载方法见 [Windows 指南](../windows.md)。
 
 <a id="claude-teammate-mode"></a>

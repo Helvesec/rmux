@@ -113,7 +113,7 @@ Use `rmux -V` for the installed version.
 
 | Platform / manager | Command |
 | :--- | :--- |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/install/apple.svg"><img src="docs/install/apple-light.svg" width="28" alt="macOS"></picture> / [Homebrew Core](https://formulae.brew.sh/formula/rmux) (0.11.0) | `brew install rmux` |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/install/apple.svg"><img src="docs/install/apple-light.svg" width="28" alt="macOS"></picture> / [Homebrew Core](https://formulae.brew.sh/formula/rmux) (0.11.1) | `brew install rmux` |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/install/windows.svg"><img src="docs/install/windows-light.svg" width="28" alt="Windows"></picture> / [WinGet](https://github.com/microsoft/winget-pkgs/tree/master/manifests/h/Helvesec/RMUX/0.11.1) (0.11.1) | `winget install rmux` |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/install/windows.svg"><img src="docs/install/windows-light.svg" width="28" alt="Windows"></picture> / Scoop | `scoop bucket add rmux https://github.com/Helvesec/scoop-rmux && scoop install rmux` |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/install/windows.svg"><img src="docs/install/windows-light.svg" width="28" alt="Windows"></picture> / [Chocolatey](https://community.chocolatey.org/packages/rmux/0.11.1) (0.11.1) | `choco install rmux` |
@@ -126,7 +126,6 @@ Direct downloads (`.tar.gz`, `.deb`, `.rpm`, `.zip`) are available from the
 [v0.11.1 release](https://github.com/Helvesec/rmux/releases/tag/v0.11.1).
 Keep the full archive together and run its `install.sh` or `install.ps1`.
 
-For 0.11.1 on macOS, run `brew install helvesec/rmux/rmux`.
 See [Windows setup](docs/windows.md) for ZIP installation and removal.
 
 <a id="claude-teammate-mode"></a>
