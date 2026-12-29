@@ -2,7 +2,7 @@
 
 ## Install from the ZIP
 
-Download the Windows x86_64 ZIP from the [0.11.0 release](https://github.com/Helvesec/rmux/releases/tag/v0.11.0).
+Download the Windows x86_64 ZIP from the [0.11.1 release](https://github.com/Helvesec/rmux/releases/tag/v0.11.1).
 Extract the whole archive, then run its `install.ps1` or add the extracted
 package root to your `PATH`.
 
@@ -12,14 +12,14 @@ Set `RMUX_DISABLE_TINY_CLI=1` to use the full CLI helper while diagnosing a
 command compatibility issue.
 
 Before upgrading from 0.10, save your work and stop the old server. Stopping
-it ends its sessions. See the [release notes](release/0.11.0.md#before-upgrading).
+it ends its sessions. See the [release notes](release/0.11.1.md#before-upgrading).
 
 ## Remove an archive installation
 
 Use the installer from the same archive as the installed version:
 
 ```powershell
-& .\install.ps1 -Uninstall -InstallDir 'C:\rmux-local\bin' -PreviousPackageRoot 'C:\packages\rmux-0.11.0-windows-x86_64'
+& .\install.ps1 -Uninstall -InstallDir 'C:\rmux-local\bin' -PreviousPackageRoot 'C:\packages\rmux-0.11.1-windows-x86_64'
 ```
 
 `-InstallDir` names the directory containing `rmux.exe`, not its parent.
@@ -51,9 +51,7 @@ selects the command line instead of sending tmux 3.7b's `0x01` byte, regardless
 of `extended-keys`. Other shells use mode-dependent encoding, including `0x01`
 with `extended-keys=off`.
 
-Sending C-c through `send-keys` to Windows PowerShell has a known limitation;
-the follow-up is planned for 0.11.1. Do not treat it as a reliable interrupt
-for automation in 0.11.0.
+In 0.11.0, `send-keys C-c` could fail to interrupt Windows PowerShell.
 
 ## Bundled console runtime
 

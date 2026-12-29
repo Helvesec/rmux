@@ -50,12 +50,12 @@ policy checks do not qualify historical consumers against the final 1.0 daemon.
 
 ## Install
 
-Use the SDK version that matches your daemon. RMUX 0.11.0 uses wire 9;
+Use the SDK version that matches your daemon. RMUX 0.11.1 uses wire 9;
 the 0.10.0 SDK uses wire 8 and cannot connect to it.
 
 ```toml
 [dependencies]
-rmux-sdk = "0.11.0"
+rmux-sdk = "0.11.1"
 tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
 ```
 
@@ -68,8 +68,7 @@ and forward slashes if the path contains an apostrophe.
 rmux-sdk = { path = "C:/src/team's/rmux/crates/rmux-sdk", version = "0.11.1" }
 ```
 
-Once the matching SDK is published on crates.io, remove `path` and keep
-`version` to switch back to the registry.
+To use the version published on crates.io, remove `path` and keep `version`.
 
 ## Example
 

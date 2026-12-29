@@ -2,10 +2,10 @@
   "version": 1,
   "release": {
     "status": "published",
-    "url": "https://github.com/Helvesec/rmux/releases/tag/v0.11.0",
-    "source_ref": "d9f8563c07478319ed595c56cbe4cbeba1d483a7",
-    "receipt_ref": "1b1371c4c9a36010ca728aa380929a0876aaae59",
-    "receipt_path": ".github/release/publication/v0.11.0.json"
+    "url": "https://github.com/Helvesec/rmux/releases/tag/v0.11.1",
+    "source_ref": "b7078bfc1a43734727078059b1075190c14b7fb6",
+    "receipt_ref": "4a07073023857d2feed203bbc9d5a4e0a8b7f346",
+    "receipt_path": ".github/release/publication/v0.11.1.json"
   },
   "issue_forms": [
     ".github/ISSUE_TEMPLATE/bug_report.yml",

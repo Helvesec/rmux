@@ -1,7 +1,7 @@
 # RMUX Documentation
 
 Start with the [hosted documentation](https://rmux.io/docs/) or the guides below.
-The [0.11.0 release](https://github.com/Helvesec/rmux/releases/tag/v0.11.0)
+The [0.11.1 release](https://github.com/Helvesec/rmux/releases/tag/v0.11.1)
 includes downloads for Linux, macOS and Windows.
 
 - [Windows setup](windows.md)
@@ -22,7 +22,7 @@ local connection by default. See each guide for configuration and limitations.
 
 ## Published source snapshots
 
-These sources describe the installers and configuration shipped in 0.11.0.
+These sources describe the installers and configuration shipped in 0.11.1.
 The hosted documentation is updated separately; these links retain the original
 source version.
 

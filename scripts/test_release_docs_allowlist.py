@@ -85,7 +85,7 @@ class ReleaseDocsAllowlist(unittest.TestCase):
             subprocess.run(["git", "-C", str(repo), "add", "."], check=True)
             cases = [("docs/unlisted.md", "unlisted\n", "document absent from"),
                      (policy["issue_forms"][0], None, "allowlisted issue form missing")]
-            release_url = "https://github.com/Helvesec/rmux/releases/tag/v0.11.0"
+            release_url = "https://github.com/Helvesec/rmux/releases/tag/v0.11.1"
             for path in ("README.md", "docs/README.md"):
                 cases.append((path, (ROOT / path).read_text() + f"\n[Release]({release_url}?unverified)\n",
                               "published receipt evidence"))
@@ -158,6 +158,7 @@ class ReleaseDocsAllowlist(unittest.TestCase):
     def test_document_gate_checkouts_recover_frozen_sources(self):
         policy = json.loads((ROOT / ".github/release/docs-allowlist.json").read_text())
         source = policy["external_guides"]["unix_installation"]["source_ref"]
+        release_source = policy["release"]["source_ref"]
         checkouts = (("ci.yml", "linux-source-gates"),
                      ("ci.yml", "release-review-sections"),
                      ("release-candidate-delta.yml", "release-review-sections"),
@@ -188,6 +189,7 @@ class ReleaseDocsAllowlist(unittest.TestCase):
             head = git("rev-parse", "HEAD").stdout.strip()
             self.assertEqual(git("rev-parse", "--is-shallow-repository").stdout.strip(), "true")
             self.assertNotEqual(git("cat-file", "-t", source).returncode, 0)
+            self.assertNotEqual(git("cat-file", "-t", release_source).returncode, 0)
             # Public commit/tree witnesses bind the exact historical guide
             # bytes even when checkout has no historical objects.
             public = gate()
@@ -199,7 +201,7 @@ class ReleaseDocsAllowlist(unittest.TestCase):
             del manifest["guide_source_objects"]
             manifest_path.write_text(json.dumps(manifest))
             red = gate()
-            assert_historical_guide_gate(self, red, repo, source, present=False)
+            assert_historical_guide_gate(self, red, repo, release_source, present=False)
 
             depths = {}
             for workflow, job in checkouts:
@@ -218,6 +220,7 @@ class ReleaseDocsAllowlist(unittest.TestCase):
             recovered = git("fetch", "--quiet", "--unshallow", "--tags", "origin", tested)
             self.assertEqual(recovered.returncode, 0, recovered.stderr)
             self.assertEqual(git("rev-parse", "HEAD").stdout.strip(), head)
+            self.assertEqual(git("cat-file", "-t", release_source).stdout, "commit\n")
             historical = git("cat-file", "-t", source)
             if historical.returncode == 0:
                 self.assertEqual(historical.stdout, "commit\n")

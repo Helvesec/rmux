@@ -351,7 +351,7 @@
       "consumers": [
         "RMUX maintainers: declared responsibility to review this reference when changing its subject"
       ],
-      "freshness": "0.11.0 user documentation reviewed after publication; technical details linked from the concise README. Exact Git blob bound; historical blobs retained. This does not add native or performance evidence.",
+      "freshness": "Release links and installation commands checked for 0.11.1.",
       "owner": "RMUX maintainers",
       "role": "maintained reference for README.md",
       "source": [
@@ -384,7 +384,8 @@
         "65f3272bfb6ac14e2ead8fe998aa18e2c362601c",
         "de3103550094956b68b036ad7c44f93d3f849bfa",
         "3859294411f56156553f30a1376a9cd52b73c855",
-        "257641b5a9f54df780d947bbdaf36f6ab919d429"
+        "257641b5a9f54df780d947bbdaf36f6ab919d429",
+        "41e1819514e23ee12ec3f3a837cc12ed5b4c5b96"
       ]
     },
     "SECURITY.md": {
@@ -948,7 +949,7 @@
       "consumers": [
         "RMUX maintainers: declared responsibility to review this reference when changing its subject"
       ],
-      "freshness": "0.11.0 user documentation reviewed after publication; technical details linked from the concise README. Exact Git blob bound; historical blobs retained. This does not add native or performance evidence.",
+      "freshness": "Release links and installation commands checked for 0.11.1.",
       "owner": "RMUX maintainers",
       "role": "maintained reference for docs/README.md",
       "source": [
@@ -959,7 +960,8 @@
         "c8cefd0e094a8c10f51fbacde3a81a8859074578",
         "3fa7bd6ba97a9d865e696b9dfe2a5c32be8bfeba",
         "366714f9ce85f4a33d924548dd251f25f4d79f2e",
-        "95c77260be823956172c7da70e31b340edb2c96f"
+        "95c77260be823956172c7da70e31b340edb2c96f",
+        "4039166acac0ab35c268d0284fd5761506374980"
       ]
     },
     "docs/ROADMAP.md": {
@@ -1052,7 +1054,7 @@
       "consumers": [
         "RMUX maintainers: declared responsibility to review this reference when changing its subject"
       ],
-      "freshness": "0.11.0 user documentation reviewed after publication; technical details linked from the concise README. Exact Git blob bound; historical blobs retained. This does not add native or performance evidence.",
+      "freshness": "Release links and installation commands checked for 0.11.1.",
       "owner": "RMUX maintainers",
       "role": "maintained reference for docs/i18n/README.fr.md",
       "source": [
@@ -1070,7 +1072,8 @@
         "b2cdc58e23a3181412ed434d6070012ddc66c51f",
         "2ddea08f243cd5015229195dcfa9d7099b8ade8d",
         "fb02e22970f03a949799702227acebd66cc2c480",
-        "3157497c7bd6ca724cd076242d5c0f2676b154d0"
+        "3157497c7bd6ca724cd076242d5c0f2676b154d0",
+        "034578a9a7808cdde16d8c5d966697030e7b2f69"
       ]
     },
     "docs/i18n/README.ja.md": {
@@ -1078,7 +1081,7 @@
       "consumers": [
         "RMUX maintainers: declared responsibility to review this reference when changing its subject"
       ],
-      "freshness": "0.11.0 user documentation reviewed after publication; technical details linked from the concise README. Exact Git blob bound; historical blobs retained. This does not add native or performance evidence.",
+      "freshness": "Release links and installation commands checked for 0.11.1.",
       "owner": "RMUX maintainers",
       "role": "maintained reference for docs/i18n/README.ja.md",
       "source": [
@@ -1096,7 +1099,8 @@
         "828d70d77439adcc336583f8bd42270e7906bc35",
         "8a44606e5543b1d672927b2870b85fcee93ca203",
         "d23d1f0b96de86088683a70476f31c908e4e5799",
-        "3eec7f3efbbe8f592baa287fc10c64312f795c6e"
+        "3eec7f3efbbe8f592baa287fc10c64312f795c6e",
+        "8476d090e2b53ebd55cc1686ece95c55d41aa75c"
       ]
     },
     "docs/i18n/README.zh-CN.md": {
@@ -1104,7 +1108,7 @@
       "consumers": [
         "RMUX maintainers: declared responsibility to review this reference when changing its subject"
       ],
-      "freshness": "0.11.0 user documentation reviewed after publication; technical details linked from the concise README. Exact Git blob bound; historical blobs retained. This does not add native or performance evidence.",
+      "freshness": "Release links and installation commands checked for 0.11.1.",
       "owner": "RMUX maintainers",
       "role": "maintained reference for docs/i18n/README.zh-CN.md",
       "source": [
@@ -1122,7 +1126,8 @@
         "99a65294f961ab3dace40fc3698bd0c36b855cd1",
         "5dac881c1b6c73d924a784e820bbf1ec23f4eb98",
         "20edc25dd5d2d3ca7202c08b26bc308b54d96f1b",
-        "c27d06ff665b9642f5292ffc9991eb016020bfc2"
+        "c27d06ff665b9642f5292ffc9991eb016020bfc2",
+        "4b6bb547612fb8a1318f4c9559749c7ab2a449fe"
       ]
     },
     "docs/integrations/claude-code.md": {
@@ -1299,7 +1304,8 @@
         "1a71b8383f2c44e2a699594caabcef4c86751400",
         "052717a25747366333b4ad41f81bdf33c8d59cc5",
         "bb076b59342a5e9ee13bfa24bf2c626c137a1d02",
-        "29c2069c2c1d9173992585c210fdd3fa0411f2ad"
+        "29c2069c2c1d9173992585c210fdd3fa0411f2ad",
+        "32d5974aef6ad05c1c9d1780a19bba7102409c05"
       ]
     },
     "docs/specs/web-share-e2ee-protocol-v1.md": {
@@ -2995,7 +3001,7 @@
       "consumers": [
         "RMUX maintainers: declared responsibility to review this reference when changing its subject"
       ],
-      "freshness": "0.11.0 technical instructions moved from the README; exact Git blob bound. This is documentation review, not new native evidence.",
+      "freshness": "Archive layout and installation examples checked for 0.11.1.",
       "owner": "RMUX maintainers",
       "role": "Windows archive installation, removal and runtime limitations",
       "source": [
@@ -3003,7 +3009,8 @@
       ],
       "source_blobs": [
         "beb5f1eb80c0e31c22e0f5718bd417755dda91d6",
-        "40dde4d8c0a542acaf3df91f47b8cddb38129e64"
+        "40dde4d8c0a542acaf3df91f47b8cddb38129e64",
+        "2f968878754219bcb1273db7cfefa4b6d7f611ae"
       ]
     },
     "docs/terminal-graphics.md": {

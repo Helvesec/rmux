@@ -36,8 +36,8 @@ class ReleaseMigrationDocs(unittest.TestCase):
             with self.subTest(document=path.relative_to(ROOT)):
                 self.assertNotIn("migration/0.10-to-0.11.md", path.read_text(encoding="utf-8"))
         windows = (ROOT / "docs/windows.md").read_text(encoding="utf-8")
-        self.assertIn("](release/0.11.0.md#before-upgrading)", windows)
-        self.assertIn("## Before Upgrading", NOTES.read_text(encoding="utf-8"))
+        self.assertIn("](release/0.11.1.md#before-upgrading)", windows)
+        self.assertIn("## Before Upgrading", (ROOT / "docs/release/0.11.1.md").read_text(encoding="utf-8"))
 
     def test_readmes_link_the_published_release_and_matching_sdk(self):
         for path in [ROOT / "README.md", *sorted((ROOT / "docs/i18n").glob("README.*.md"))]:
@@ -45,13 +45,13 @@ class ReleaseMigrationDocs(unittest.TestCase):
                 text = path.read_text(encoding="utf-8")
                 commands = re.findall(r"^cargo add [^\n]*rmux-sdk[^\n]*$", text, re.M)
                 self.assertEqual([shlex.split(line) for line in commands],
-                                 [["cargo", "add", "rmux-sdk@0.11.0"]])
-                self.assertIn("releases/tag/v0.11.0", text)
-                self.assertIn("rmux-0.11.0-informational.svg", text)
-                self.assertNotIn("rmux-0.10.0-informational.svg", text)
+                                 [["cargo", "add", "rmux-sdk@0.11.1"]])
+                self.assertIn("releases/tag/v0.11.1", text)
+                self.assertIn("rmux-0.11.1-informational.svg", text)
+                self.assertNotIn("rmux-0.11.0-informational.svg", text)
                 self.assertIn("[Homebrew Core](https://formulae.brew.sh/formula/rmux) (0.11.0)", text)
                 self.assertIn("`brew install rmux`", text)
-                self.assertIn("pull/494018", text)
+                self.assertIn("pull/520238", text)
                 self.assertIn("packages/rmux/0.11.0", text)
 
     def test_sdk_install_examples_select_the_matching_version(self):
