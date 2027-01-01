@@ -12,47 +12,47 @@ pub(crate) struct WindowIdAllocator {
 
 impl WindowIdAllocator {
     pub(crate) fn new(next: u32) -> Self {
-        Self {
-            next: Arc::new(AtomicU32::new(next)),
-        }
+	Self {
+	    next: Arc::new(AtomicU32::new(next)),
+	}
     }
 
     pub(crate) fn peek(&self) -> u32 {
-        self.next.load(Ordering::Relaxed)
+	self.next.load(Ordering::Relaxed)
     }
 
     pub(crate) fn allocate(&self) -> WindowId {
-        let next = self
-            .next
-            .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |value| {
-                (value != u32::MAX).then_some(value + 1)
-            })
-            .expect("window id space exhausted");
-        assert_ne!(next, u32::MAX, "window id space exhausted");
-        WindowId::new(next)
+	let next = self
+	    .next
+	    .try_update(Ordering::Relaxed, Ordering::Relaxed, |value| {
+		(value != u32::MAX).then_some(value + 1)
+	    })
+	    .expect("window id space exhausted");
+	assert_ne!(next, u32::MAX, "window id space exhausted");
+	WindowId::new(next)
     }
 
     pub(crate) fn bump_to(&self, next: u32) {
-        let _ = self
-            .next
-            .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |current| {
-                (current < next).then_some(next)
-            });
+	let _ = self
+	    .next
+	    .try_update(Ordering::Relaxed, Ordering::Relaxed, |current| {
+		(current < next).then_some(next)
+	    });
     }
 }
 
 impl std::fmt::Debug for WindowIdAllocator {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        formatter
-            .debug_struct("WindowIdAllocator")
-            .field("next", &self.peek())
-            .finish()
+	formatter
+	    .debug_struct("WindowIdAllocator")
+	    .field("next", &self.peek())
+	    .finish()
     }
 }
 
 impl PartialEq for WindowIdAllocator {
     fn eq(&self, other: &Self) -> bool {
-        self.peek() == other.peek()
+	self.peek() == other.peek()
     }
 }
 
@@ -67,22 +67,22 @@ pub struct KillPaneOutcome {
 
 impl KillPaneOutcome {
     pub(super) fn new(removed_pane_ids: Vec<PaneId>, window_destroyed: bool) -> Self {
-        Self {
-            removed_pane_ids,
-            window_destroyed,
-        }
+	Self {
+	    removed_pane_ids,
+	    window_destroyed,
+	}
     }
 
     /// Returns the stable pane identities removed by the operation.
     #[must_use]
     pub fn removed_pane_ids(&self) -> &[PaneId] {
-        &self.removed_pane_ids
+	&self.removed_pane_ids
     }
 
     /// Returns whether removing the pane also destroyed its window.
     #[must_use]
     pub const fn window_destroyed(&self) -> bool {
-        self.window_destroyed
+	self.window_destroyed
     }
 }
 
@@ -97,28 +97,28 @@ impl SessionPaneTarget {
     /// Creates a pane address from its containing window and pane indexes.
     #[must_use]
     pub const fn new(window_index: u32, pane_index: u32) -> Self {
-        Self {
-            window_index,
-            pane_index,
-        }
+	Self {
+	    window_index,
+	    pane_index,
+	}
     }
 
     /// Returns the containing window index.
     #[must_use]
     pub const fn window_index(&self) -> u32 {
-        self.window_index
+	self.window_index
     }
 
     /// Returns the pane index inside the containing window.
     #[must_use]
     pub const fn pane_index(&self) -> u32 {
-        self.pane_index
+	self.pane_index
     }
 }
 
 impl From<&PaneTarget> for SessionPaneTarget {
     fn from(value: &PaneTarget) -> Self {
-        Self::new(value.window_index(), value.pane_index())
+	Self::new(value.window_index(), value.pane_index())
     }
 }
 
@@ -133,10 +133,10 @@ impl PaneSwapOptions {
     /// Creates a pane-swap option set.
     #[must_use]
     pub const fn new(detached: bool, preserve_zoom: bool) -> Self {
-        Self {
-            detached,
-            preserve_zoom,
-        }
+	Self {
+	    detached,
+	    preserve_zoom,
+	}
     }
 }
 
@@ -154,19 +154,19 @@ impl PaneJoinOptions {
     /// Creates a pane-join option set.
     #[must_use]
     pub const fn new(
-        direction: SplitDirection,
-        detached: bool,
-        before: bool,
-        full_size: bool,
-        size: Option<PaneSplitSize>,
+	direction: SplitDirection,
+	detached: bool,
+	before: bool,
+	full_size: bool,
+	size: Option<PaneSplitSize>,
     ) -> Self {
-        Self {
-            direction,
-            detached,
-            before,
-            full_size,
-            size,
-        }
+	Self {
+	    direction,
+	    detached,
+	    before,
+	    full_size,
+	    size,
+	}
     }
 }
 
@@ -184,18 +184,18 @@ impl BreakPaneOptions {
     /// Creates a pane-break option set.
     #[must_use]
     pub fn new(
-        target_window_index: Option<u32>,
-        name: Option<String>,
-        detached: bool,
-        after: bool,
-        before: bool,
+	target_window_index: Option<u32>,
+	name: Option<String>,
+	detached: bool,
+	after: bool,
+	before: bool,
     ) -> Self {
-        Self {
-            target_window_index,
-            name,
-            detached,
-            after,
-            before,
-        }
+	Self {
+	    target_window_index,
+	    name,
+	    detached,
+	    after,
+	    before,
+	}
     }
 }
