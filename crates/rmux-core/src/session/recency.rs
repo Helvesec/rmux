@@ -41,14 +41,14 @@ pub struct SessionRecency(u64);
 impl SessionRecency {
     /// Mints the next token in the process-local total order.
     pub(super) fn next() -> Self {
-        // `fetch_update` rather than `fetch_add` so exhaustion aborts instead
-        // of wrapping a live ordering key back behind existing sessions.
-        let sequence = NEXT_SESSION_RECENCY
-            .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |current| {
-                current.checked_add(1)
-            })
-            .expect("session recency sequence exhausted");
-        Self(sequence)
+	// `try_update` rather than `fetch_add` so exhaustion aborts instead
+	// of wrapping a live ordering key back behind existing sessions.
+	let sequence = NEXT_SESSION_RECENCY
+	    .try_update(Ordering::Relaxed, Ordering::Relaxed, |current| {
+		current.checked_add(1)
+	    })
+	    .expect("session recency sequence exhausted");
+	Self(sequence)
     }
 }
 
@@ -58,23 +58,23 @@ mod tests {
 
     #[test]
     fn atomic64_recency_is_unique_across_threads() {
-        let mut tokens = std::thread::scope(|scope| {
-            let threads: Vec<_> = (0..4)
-                .map(|_| {
-                    scope.spawn(|| (0..128).map(|_| SessionRecency::next()).collect::<Vec<_>>())
-                })
-                .collect();
-            threads
-                .into_iter()
-                .flat_map(|thread| {
-                    let tokens = thread.join().expect("recency thread");
-                    assert!(tokens.windows(2).all(|pair| pair[0] < pair[1]));
-                    tokens
-                })
-                .collect::<Vec<_>>()
-        });
-        tokens.sort_unstable();
-        tokens.dedup();
-        assert_eq!(tokens.len(), 512);
+	let mut tokens = std::thread::scope(|scope| {
+	    let threads: Vec<_> = (0..4)
+		.map(|_| {
+		    scope.spawn(|| (0..128).map(|_| SessionRecency::next()).collect::<Vec<_>>())
+		})
+		.collect();
+	    threads
+		.into_iter()
+		.flat_map(|thread| {
+		    let tokens = thread.join().expect("recency thread");
+		    assert!(tokens.windows(2).all(|pair| pair[0] < pair[1]));
+		    tokens
+		})
+		.collect::<Vec<_>>()
+	});
+	tokens.sort_unstable();
+	tokens.dedup();
+	assert_eq!(tokens.len(), 512);
     }
 }
