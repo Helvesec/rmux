@@ -3,6 +3,15 @@ use std::time::{Duration, Instant};
 
 const OBSERVATION_INTERVAL: Duration = Duration::from_millis(1);
 
+/// Converts a macOS `proc_listpids` return value to a PID count.
+///
+/// Unlike its `proc_listpgrppids` wrapper, `proc_listpids` reports how many
+/// bytes it wrote (or would write), not how many PIDs that is.
+#[cfg(any(target_os = "macos", test))]
+fn macos_pid_count(listed_bytes: i32) -> usize {
+    usize::try_from(listed_bytes).unwrap_or_default() / std::mem::size_of::<i32>()
+}
+
 pub(super) fn wait_for_no_live_members(process_group: i32, timeout: Duration) -> io::Result<bool> {
     let started = Instant::now();
     let mut consecutive_empty_observations = 0_u8;
@@ -129,31 +138,44 @@ mod platform {
         Ok(Some(false))
     }
 
-    fn macos_process_group_members(process_group: i32) -> io::Result<Vec<i32>> {
+    /// Selector for `proc_listpids` from `<sys/proc_info.h>`; the libc crate
+    /// does not export it.
+    const PROC_PGRP_ONLY: u32 = 2;
+
+    pub(super) fn macos_process_group_members(process_group: i32) -> io::Result<Vec<i32>> {
+        // `proc_listpgrppids` would list the group directly, but that wrapper
+        // only exists since macOS 10.7, so linking it breaks macOS 10.6
+        // builds. It forwards to `proc_listpids(PROC_PGRP_ONLY, ...)`, which
+        // exists since macOS 10.5; only the return unit differs (bytes from
+        // `proc_listpids`, PID count from the wrapper).
+        let process_group = u32::try_from(process_group)
+            .map_err(|_| io::Error::other("process group id is negative"))?;
         let required = unsafe {
-            // SAFETY: A null buffer with zero length requests the required count.
-            libc::proc_listpgrppids(process_group, std::ptr::null_mut(), 0)
+            // SAFETY: A null buffer with zero length requests the required size.
+            libc::proc_listpids(PROC_PGRP_ONLY, process_group, std::ptr::null_mut(), 0)
         };
         if required < 0 {
             return Err(io::Error::last_os_error());
         }
-        let mut capacity = usize::try_from(required)
-            .unwrap_or_default()
-            .saturating_add(16)
-            .max(16);
+        let mut capacity = super::macos_pid_count(required).saturating_add(16).max(16);
         loop {
             let mut pids = vec![0_i32; capacity];
             let byte_len = i32::try_from(capacity.saturating_mul(std::mem::size_of::<i32>()))
                 .map_err(|_| io::Error::other("process group list exceeds i32"))?;
             let listed = unsafe {
                 // SAFETY: `pids` is writable for `byte_len` bytes and libproc
-                // returns at most the number of entries that fit in the buffer.
-                libc::proc_listpgrppids(process_group, pids.as_mut_ptr().cast(), byte_len)
+                // writes at most the number of entries that fit in the buffer.
+                libc::proc_listpids(
+                    PROC_PGRP_ONLY,
+                    process_group,
+                    pids.as_mut_ptr().cast(),
+                    byte_len,
+                )
             };
             if listed < 0 {
                 return Err(io::Error::last_os_error());
             }
-            let listed = usize::try_from(listed).unwrap_or_default();
+            let listed = super::macos_pid_count(listed);
             if listed < capacity {
                 pids.truncate(listed);
                 pids.retain(|pid| *pid > 0);
@@ -176,10 +198,38 @@ mod platform {
     }
 }
 
-#[cfg(all(test, target_os = "linux"))]
+#[cfg(test)]
 mod tests {
+    #[cfg(target_os = "linux")]
     use super::platform::{linux_process_group_and_state, process_vanished};
 
+    #[test]
+    fn macos_pid_count_converts_listed_bytes_to_pid_count() {
+        // Regression test for #280: the macOS 10.5 `proc_listpids` call that
+        // replaced the 10.7-only `proc_listpgrppids` reports bytes, so four
+        // listed bytes are one PID, not four.
+        assert_eq!(super::macos_pid_count(0), 0);
+        assert_eq!(super::macos_pid_count(4), 1);
+        assert_eq!(super::macos_pid_count(20), 5);
+        assert_eq!(super::macos_pid_count(-4), 0);
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn macos_process_group_members_include_current_process() {
+        // SAFETY: `getpid` and `getpgrp` only read this process's own IDs.
+        let (pid, process_group) = unsafe { (libc::getpid(), libc::getpgrp()) };
+
+        let members = super::platform::macos_process_group_members(process_group)
+            .expect("list current process group");
+
+        assert!(
+            members.contains(&pid),
+            "current pid {pid} missing from its process group {members:?}"
+        );
+    }
+
+    #[cfg(target_os = "linux")]
     #[test]
     fn process_reaped_between_stat_open_and_read_is_not_an_observation_error() {
         use std::io::Read as _;
@@ -202,6 +252,7 @@ mod tests {
         );
     }
 
+    #[cfg(target_os = "linux")]
     #[test]
     fn linux_stat_parser_handles_parentheses_in_process_names() {
         let stat = "123 (worker) with spaces) R 42 789 789 0 -1";
@@ -209,6 +260,7 @@ mod tests {
         assert_eq!(linux_process_group_and_state(stat), Some((789, 'R')));
     }
 
+    #[cfg(target_os = "linux")]
     #[test]
     fn linux_stat_parser_preserves_zombie_state() {
         let stat = "123 (worker) Z 42 789 789 0 -1";
